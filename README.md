@@ -7,7 +7,7 @@
 
 ## Overview
 
-This repository holds the standalone 37-page preprint proving the 2006 Miranda–Paolini–Stepanov horseshoe conjecture (that among connected compact sets covering the unit disk in the plane, the horseshoe minimizes length).
+This repository holds the standalone 37-page preprint proving that the 2006 Miranda–Paolini–Stepanov horseshoe conjecture is true: for every circle $\partial B_R(0)$ and every covering radius $0 < r < R$, every maximal distance minimizer (a compact connected set of minimal one-dimensional Hausdorff measure whose closed $r$-neighborhood covers $\partial B_R(0)$) is a horseshoe.
 
 ## Files
 
