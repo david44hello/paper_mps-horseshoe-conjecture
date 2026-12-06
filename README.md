@@ -1,7 +1,9 @@
 # The Miranda–Paolini–Stepanov (2006) Horseshoe Conjecture Is True
 
 **Author:** Dave Goel  
-**Version:** 1.10 (December 6, 2026)
+**Version:** 1.10 (December 6, 2026)  
+**Preprint (Zenodo, all versions):** https://doi.org/10.5281/zenodo.24907225  
+**Version 1.10 record:** https://doi.org/10.5281/zenodo.24907226
 
 ## Overview
 
