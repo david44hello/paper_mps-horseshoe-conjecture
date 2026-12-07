@@ -19,7 +19,7 @@
 
 ## 3. Standalone Palomar Challenge (`RegistryChallenge.lean` / `RegistrySolution.lean`)
 
-`lean/RegistryChallenge.lean` (259 lines, pure term-mode, `0` `:= by`, `0` `ExternalInputs`, Mathlib-only imports) states five flagship 100%-unconditional core theorems of the paper (`thm_4_3_Fmaster_admissible`, `thm_5_2_R_elim`, `thm_5_3_lambda_star_props`, `thm_5_4_single_attach`, `thm_8_1_steiner_surplus`), paired with zero-hole proofs in `lean/RegistrySolution.lean` and configured in `lean/comparator.json`.
+`lean/RegistryChallenge.lean` (265 lines, pure term-mode, `0` `:= by`, `0` `ExternalInputs`, Mathlib-only imports) states five 100%-unconditional core theorems of the paper (`thm_4_3_Fmaster_admissible`, `thm_5_2_R_elim`, `thm_5_3_lambda_star_props`, `thm_5_4_single_attach`, `thm_8_1_steiner_surplus`), paired with zero-hole proofs in `lean/RegistrySolution.lean` and configured in `lean/comparator.json`.
 
 ## 4. Statement-Fidelity & Hygiene Notes
 

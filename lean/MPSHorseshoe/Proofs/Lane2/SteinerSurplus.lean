@@ -21,8 +21,10 @@ public import MPSHorseshoe.Proofs.Lane2.SteinerSurplusBounds
 # Quantitative Circle-Steiner Surplus (Theorem 8.1 / Appendix C)
 
 100%-unconditional proof of `thm_8_1_steiner_surplus_proof`:
-for every `κ ≥ 3`, every `S : CircleTerminals κ`, every genuine full planar Euclidean Steiner tree
-`T : CircleSteinerTree S`, and every maximum-gap index `iMax`,
+for every `κ ≥ 3`, every `S : CircleTerminals κ`, every planar embedded straight-line tree
+`T : CircleSteinerTree S` satisfying `T.IsFull` and `T.IsPlanar` (covering both full
+length-minimizing Euclidean Steiner trees and stationary `120°` trivalent configurations),
+and every maximum-gap index `iMax`,
 `(780 / 10000 : ℝ) < T.length - gapSumOmit Phi064 S iMax`.
 -/
 
@@ -1788,8 +1790,10 @@ private lemma iterated_surplus_induction : ∀ (n : ℕ) (S : CircleTerminals (n
             fun _ => ⟨hxRlt, hBRpi⟩, by linarith⟩
 
 /-- **Theorem 8.1 (Quantitative Circle-Steiner Surplus — 100% Unconditional):**
-    for every `κ ≥ 3`, every `S : CircleTerminals κ`, every genuine full planar Euclidean
-    Steiner tree `T : CircleSteinerTree S`, and every maximum-gap index `iMax`,
+    for every `κ ≥ 3`, every `S : CircleTerminals κ`, every planar embedded straight-line tree
+    `T : CircleSteinerTree S` satisfying `T.IsFull` and `T.IsPlanar` (covering both full
+    length-minimizing Euclidean Steiner trees and stationary `120°` trivalent configurations),
+    and every maximum-gap index `iMax`,
     `(780 / 10000 : ℝ) < T.length - gapSumOmit Phi064 S iMax`. -/
 theorem thm_8_1_steiner_surplus_proof
     {κ : ℕ} (hκ : 3 ≤ κ) (S : CircleTerminals κ)

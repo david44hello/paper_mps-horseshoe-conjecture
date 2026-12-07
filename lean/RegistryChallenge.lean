@@ -16,17 +16,19 @@ public import Mathlib.Data.Finset.Max
 # Standalone Challenge: Unconditional Analytic & Circle-Steiner Core of the MPS Horseshoe Conjecture
 
 Standalone Mathlib-only challenge file defining the dimensionless universal exterior cover
-`Ω̃_1 = [1, ∞) × ℝ` with its exact intrinsic metric `dExt`, the `R`-independent end- and
-middle-component functionals (`Mfunc`, `Lend`, `LambdaTilde`, `LambdaStar`, `etaEnd`, `deficitE`),
+`Ω̃_1 = [1, ∞) × ℝ` with its exact intrinsic metric `dExt`, the radius-dependent end cost
+`Lend` (`L_end(u, v; R)`) and radius-dependent deficit `deficitE` (`E(u, v; R)`), the
+radius-independent functionals (`Mfunc`, `LambdaTilde`, `etaEnd`, and the radius-independent
+lower bound `LambdaStar` on the adjusted end cost `Lend u v R - u + halfG1 R`),
 the Melzak–Ptolemy concave barrier `melzakB`, admissibility `(A1)–(A4)` (`AdmissibleW`), the
-least concave majorant `Fmaster`, the capped potentials `phi064`, `Phi064`, `c064`, and finite
-planar Euclidean Steiner trees on `S¹` (`CircleTerminals`, `CircleSteinerTree`), together with
+least concave majorant `Fmaster`, the capped potentials `phi064`, `Phi064`, `c064`, and planar
+embedded straight-line trees on `S¹` (`CircleTerminals`, `CircleSteinerTree`), together with
 the five flagship 100%-unconditional core theorems of the paper:
 - `thm_4_3_Fmaster_admissible` (Theorem 4.3 — Admissibility & outward breakpoints of `F_master`),
-- `thm_5_2_R_elim` (Theorem 5.2 — Universal `R`-Elimination `L_end - u + G_1(R)/2 ≥ Λ_*(v)`),
+- `thm_5_2_R_elim` (Theorem 5.2 — Universal `R`-Elimination: one-sided half-plane upper bound under `φ ≤ δ_*(s)` and radius-independent lower bound `Λ_*(v) ≤ L_end(u, v; R) - u + G_1(R)/2`),
 - `thm_5_3_lambda_star_props` (Theorem 5.3 — Exactness, strictness `η_end > 0`, and `< 0.03890` deficit),
 - `thm_5_4_single_attach` (Theorem 5.4 — Single-attachment separation `M(α, β) ≥ c_{0.64}(α) + c_{0.64}(β)`),
-- `thm_8_1_steiner_surplus` (Theorem 8.1 — Quantitative circle-Steiner surplus `> 0.0780 > 0.07780`).
+- `thm_8_1_steiner_surplus` (Theorem 8.1 — Quantitative surplus `> 0.0780 > 0.07780` for embedded `120°` trivalent trees on `S¹`, including full length-minimizing Euclidean Steiner trees).
 -/
 
 @[expose] public section
@@ -215,7 +217,9 @@ theorem thm_4_3_Fmaster_admissible :
     AdmissibleW Fmaster :=
   sorry
 
-/-- **Theorem 5.2:** Universal `R`-elimination `LambdaStar v ≤ Lend u v R - u + halfG1 R`. -/
+/-- **Theorem 5.2:** Universal `R`-elimination: disk lower bound, one-sided half-plane upper bound
+at `u_* = deltaStar s - φ ≥ 0` under `φ ≤ deltaStar s`, and radius-independent lower bound
+`LambdaStar v ≤ Lend u v R - u + halfG1 R` on the adjusted radius-dependent end cost. -/
 theorem thm_5_2_R_elim :
     (∀ (X : ℝ × ℝ) (R u : ℝ), InOtildeOne X → 1 < R → 0 ≤ u →
       X.2 + xiElim X.1 ≤ distDiskExt R (-u) X - u + halfG1 R) ∧
@@ -246,8 +250,10 @@ theorem thm_5_4_single_attach (α β : ℝ) (hα : 0 ≤ α) (hβ : 0 ≤ β) :
     c064 α + c064 β ≤ Mfunc α β :=
   sorry
 
-/-- **Theorem 8.1:** Quantitative circle-Steiner surplus `> 0.0780 > 0.07780` for every full
-planar Euclidean Steiner tree on `κ ≥ 3` terminals of `S¹`. -/
+/-- **Theorem 8.1:** Quantitative circle-Steiner surplus `> 0.0780 > 0.07780` for every planar
+embedded straight-line tree on `κ ≥ 3` degree-1 terminals of `S¹` with nonzero edges and `120°`
+trivalent interior vertices (`IsFull` and `IsPlanar`), covering both full length-minimizing
+Euclidean Steiner trees and stationary non-minimizing configurations satisfying the same hypotheses. -/
 theorem thm_8_1_steiner_surplus
     {κ : ℕ} (hκ : 3 ≤ κ) (S : CircleTerminals κ)
     (T : CircleSteinerTree S) (hFull : T.IsFull) (hPlanar : T.IsPlanar)

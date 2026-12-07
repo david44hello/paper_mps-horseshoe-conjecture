@@ -19,8 +19,10 @@ public import Mathlib.MeasureTheory.Measure.Hausdorff
 Pure term-mode definitions for maximal distance minimizers of a circle in `ℂ ≃ ℝ²`,
 the optimal horseshoe `Σ_H(R, r)`, the universal exterior cover `Ω̃_1 = [1, ∞) × ℝ` with its
 exact intrinsic path metric `dExt`, global unit-norm involute calibrations `Φ_±^{(1)}, Ψ_±^{(1)}`,
-and the `R`-independent end- and middle-component functionals `M`, `L_end`, `Λ̃`, `Λ_*`,
-`Λ_loose`, `φ_{1/2}`, `M_dual`, and `D(v, ψ)`.
+the radius-dependent end-component cost `L_end(u, v; R)`, and the radius-independent
+middle- and end-component functionals `M`, `Λ̃`, `Λ_*` (the radius-independent lower bound
+on the adjusted end cost `L_end(u, v; R) - u + G_1(R)/2`), `Λ_loose`, `φ_{1/2}`, `M_dual`,
+and `D(v, ψ)`.
 -/
 
 @[expose] public section

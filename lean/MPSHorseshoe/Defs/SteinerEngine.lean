@@ -124,10 +124,12 @@ noncomputable def CircleSteinerTree.deg {k : ℕ} {S : CircleTerminals k}
   open Classical in
   (Finset.univ.filter (fun w => T.graph.Adj v w)).card
 
-/-- A genuine full Euclidean Steiner component on `k ≥ 2` terminals of `S¹`:
+/-- Full `120°` trivalent embedded-tree condition on `k ≥ 2` terminals of `S¹`:
     every terminal has degree `1`, every Steiner vertex lies strictly in `B_1(0)` with
     degree `3` and exact `120°` unit-vector force balance `∑_{w ~ s} (w - s)/‖w - s‖ = 0`,
-    and all adjacent vertices are distinct in `ℂ`. -/
+    and all adjacent vertices are distinct in `ℂ` (covering both full length-minimizing
+    Euclidean Steiner trees and stationary non-minimizing configurations satisfying the same
+    local hypotheses). -/
 def CircleSteinerTree.IsFull {k : ℕ} {S : CircleTerminals k}
     (T : CircleSteinerTree S) : Prop :=
   open Classical in

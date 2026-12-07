@@ -4,42 +4,51 @@ project:
     Unconditional Analytic and Circle-Steiner Core of the Miranda-Paolini-Stepanov (2006)
     Horseshoe Conjecture
   description: >-
-    A Lean 4.35.0 formalization of all 29 numbered results of "The Miranda-Paolini-Stepanov
-    (2006) Horseshoe Conjecture Is True" (Dave Goel, v1.10, 37 pp.), resolving the 20-year-old
-    2006 maximal-distance-minimizer conjecture for every circle M = dB_R(0) and every 0 < r < R.
-    The standalone Mathlib-only Palomar challenge (lean/RegistryChallenge.lean, 259 lines,
-    pure term-mode with zero external hypotheses) compares five flagship 100%-unconditional
-    core theorems proved in lean/MPSHorseshoe/ and lean/RegistrySolution.lean from Lean's three
-    standard axioms (propext, Classical.choice, Quot.sound) alone, with zero custom Lean axioms
-    and zero proof holes anywhere in lean/MPSHorseshoe/ or lean/RegistrySolution.lean:
+    This Palomar submission compares five unconditional analytic and circle-Steiner core theorems
+    from "The Miranda-Paolini-Stepanov (2006) Horseshoe Conjecture Is True" (Dave Goel, v1.10,
+    37 pp.) in Lean 4.35.0 via the standalone Mathlib-only Palomar challenge
+    (lean/RegistryChallenge.lean, pure term-mode with zero external hypotheses) against
+    lean/RegistrySolution.lean, proved strictly from Lean's three standard axioms (propext,
+    Classical.choice, Quot.sound) with zero custom Lean axioms, zero native_decide, and zero
+    proof holes anywhere in lean/MPSHorseshoe/ or lean/RegistrySolution.lean:
     (1) Theorem 4.3 (thm_4_3_Fmaster_admissible): exact outward breakpoint enclosures
     psi_0 in (0.666239, 0.666240), b_super in (0.394219, 0.394220), u_C in (0.885780, 0.885781),
     three-piece least-concave-majorant characterization of F_master along the common tangent
     segment [psi_a, psi_b] with psi_a in (0.235603, 0.235604), psi_b in (0.301291, 0.301292),
     m_ab in (1.674589, 1.674590), and full Melzak-Ptolemy admissibility (A1)-(A4);
     (2) Theorem 5.2 (thm_5_2_R_elim): universal R-elimination in the dimensionless universal
-    exterior cover Omega_tilde_1 = [1, infty) x R, proving Lambda_*(v) <= L_end(u, v; R) - u +
-    G_1(R)/2 for all R > 1, u >= 0, and v in [0, pi];
+    exterior cover Omega_tilde_1 = [1, infty) x R, proving the radius-independent lower bound
+    Lambda_*(v) <= L_end(u, v; R) - u + G_1(R)/2 on the adjusted radius-dependent end cost
+    L_end(u, v; R) for all R > 1, u >= 0, and v in [0, pi], together with the one-sided
+    half-plane upper bound distHalfPlaneExt (-u_*) X - u_* + pi/2 - 1 <= phi + xi(s) at
+    u_* = delta_*(s) - phi >= 0 under phi <= delta_*(s);
     (3) Theorem 5.3 (thm_5_3_lambda_star_props): exact formulas Lambda_*(v) = Lambda_tilde(v) on
     [3pi/8, pi], strict uniform end-component margin eta_end(v) > 0 strictly increasing on
-    (0, pi/2], zero deficit outside the trapezoid B(R), and the universal 6-row deficit bound
-    E(u, v; R) <= max(0, c_{0.64}(v) - Lambda_*(v)) < 0.03890;
+    (0, pi/2], zero radius-dependent deficit E(u, v; R) outside the trapezoid B(R), and the
+    universal 6-row deficit bound E(u, v; R) <= max(0, c_{0.64}(v) - Lambda_*(v)) < 0.03890;
     (4) Theorem 5.4 (thm_5_4_single_attach): global single-attachment middle-component
     separation M(alpha, beta) >= c_{0.64}(alpha) + c_{0.64}(beta) for all alpha, beta >= 0; and
     (5) Theorem 8.1 (thm_8_1_steiner_surplus): quantitative circle-Steiner surplus
-    T.length (H^1(T)) - sum_{i != iMax} Phi_{0.64}(psi_i) > 0.0780 > 0.07780 for every genuine
-    full planar Euclidean Steiner tree T spanning kappa >= 3 terminals on S^1.
+    T.length - sum_{i != iMax} Phi_{0.64}(psi_i) > 0.0780 > 0.07780 for every planar embedded
+    straight-line tree T in the closed unit disk with kappa >= 3 degree-1 terminal leaves on S^1,
+    nonzero edges, and trivalent interior vertices in the open unit disk satisfying exact
+    120-degree unit-vector force balance (which covers both full length-minimizing Euclidean
+    Steiner trees and non-minimizing stationary configurations satisfying the same local
+    120-degree hypotheses).
     The companion 29-declaration library (MPSHorseshoe.Paper.Statements and comparator/)
     additionally proves 11 further 100%-unconditional results (Proposition 2.1 outer-disk
     containment via Mathlib's hausdorffMeasure, Lemma 2.2 global involute calibrations,
     Lemma 4.1 non-full splitting, Theorem 5.1 end reduction, Theorem 6.5 planar forest
-    gap-assignment bijection, Lemmas B.1-B.2, Theorem B.3, Corollary B.4, Lemma B.5, and
-    Corollary B.6), 4 results with 100%-unconditional primary parts (Theorem 4.2 Part 1,
-    Theorem 5.5 Parts 1-2, Lemma 5.6 Parts 1-4, Lemma 6.1 Part 1), and the 9 global geometric
-    closure results (Theorems 3.1, 6.3, 6.4, 7.1, 8.2, 1.1, Lemmas 6.2, B.7, and Corollary 1.2)
-    taking explicit project-specific named Prop bridge records motivated by classical 1D
-    geometric measure theory, planar Jordan cross-cut separation, and Blaschke/Golab/Gilbert-Pollak
-    existence theorems in MPSHorseshoe/Defs/ExternalInputs.lean (excluded from RegistryChallenge.lean).
+    gap-assignment bijection, Lemmas B.1-B.2, Theorem B.3, Corollary B.4 half-plane limit
+    lim_{R -> 1+} L_end(u, v; R) = M(u, v), Lemma B.5, and Corollary B.6) and 4 results with
+    100%-unconditional primary parts (Theorem 4.2 Part 1, Theorem 5.5 Parts 1-2, Lemma 5.6
+    Parts 1-4, Lemma 6.1 Part 1). The companion Lean classification of all maximal distance
+    minimizers (Theorem 1.1 and Corollary 1.2, together with Theorems 3.1, 6.3, 6.4, 7.1, 8.2,
+    and Lemmas 6.2, B.7) is conditional on three explicit project-specific Prop hypothesis
+    records in MPSHorseshoe/Defs/ExternalInputs.lean (PlanarContinuumH1, PlanarJordanTopology,
+    MDMExistenceAndSMT; excluded from RegistryChallenge.lean) that supply substantive geometric-measure
+    and planar-topology steps including finite-forest approximation, annulus ordering, and
+    continuum/chord length lower bounds.
   authors:
   - Dave Goel
   license: Apache-2.0
@@ -116,17 +125,20 @@ sources:
     rectifiability and arcwise connectivity of finite-H^1 continua cited in ExternalInputs.lean.
 status:
   scope: >-
-    Complete Lean 4.35.0 formalization of all 29 numbered results of the paper, with five
-    flagship 100%-unconditional core theorems (Theorems 4.3, 5.2, 5.3, 5.4, and 8.1) compared
-    directly via standalone Mathlib-only lean/RegistryChallenge.lean (259 lines, pure term-mode,
-    zero ExternalInputs) and lean/RegistrySolution.lean. All 29 declarations in MPSHorseshoe
-    and all 5 declarations in MPSHorseshoeRegistry depend strictly on Lean's three standard
-    axioms (propext, Classical.choice, Quot.sound) with zero custom Lean axioms, zero
-    native_decide, and zero proof holes in lean/MPSHorseshoe/ or lean/RegistrySolution.lean.
-    The companion library isolates explicit project-specific named Prop bridge records motivated
-    by classical 1D geometric measure theory, planar Jordan curve separation, and
-    Blaschke/Golab/Gilbert-Pollak existence theorems in MPSHorseshoe/Defs/ExternalInputs.lean
-    (excluded from RegistryChallenge.lean).
+    Compares five unconditional analytic and circle-Steiner core theorems (Theorems 4.3, 5.2,
+    5.3, 5.4, and 8.1) directly via standalone Mathlib-only lean/RegistryChallenge.lean (pure
+    term-mode, zero ExternalInputs) and lean/RegistrySolution.lean, proved in Lean 4.35.0
+    strictly from Lean's three standard axioms (propext, Classical.choice, Quot.sound) with zero
+    custom Lean axioms, zero native_decide, and zero proof holes in lean/MPSHorseshoe/ or
+    lean/RegistrySolution.lean. The companion 29-declaration library (MPSHorseshoe.Paper.Statements
+    and comparator/) maps all 29 numbered results of the v1.10 paper: 16 unconditional results
+    plus 4 results with unconditional primary parts, while the companion Lean classification of
+    all maximal distance minimizers (Theorem 1.1 and Corollary 1.2, along with Theorems 3.1, 6.3,
+    6.4, 7.1, 8.2 and Lemmas 6.2, B.7) is conditional on three explicit project-specific Prop
+    hypothesis records in MPSHorseshoe/Defs/ExternalInputs.lean (PlanarContinuumH1,
+    PlanarJordanTopology, MDMExistenceAndSMT; excluded from RegistryChallenge.lean) supplying
+    substantive geometric-measure and planar-topology steps such as finite-forest approximation,
+    annulus ordering, and continuum/chord length lower bounds.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -198,17 +210,25 @@ alignment:
     status: proved
     note: Unconditional proof in RegistrySolution.lean from Lean's three standard axioms alone.
   - source: >-
-      Theorem 5.2 (Universal R-Elimination): phi + xi(s) <= d(X, D_{-u}(R)) - u + G_1(R)/2,
-      limiting half-plane attainment at u_* = delta_*(s) - phi, and Lambda_*(v) <= L_end(u, v; R)
-      - u + G_1(R)/2 for all R > 1, u >= 0, v in [0, pi]
+      Theorem 5.2 (Universal R-Elimination): phi + xi(s) <= distDiskExt R (-u) X - u + G_1(R)/2
+      for all R > 1, u >= 0; one-sided half-plane upper bound
+      distHalfPlaneExt (-u_*) X - u_* + pi/2 - 1 <= phi + xi(s) at u_* = delta_*(s) - phi >= 0
+      under the angular condition phi <= delta_*(s); and radius-independent lower bound
+      Lambda_*(v) <= L_end(u, v; R) - u + G_1(R)/2 on the adjusted radius-dependent end cost
+      L_end(u, v; R) for all R > 1, u >= 0, v in [0, pi]
     lean: MPSHorseshoeRegistry.thm_5_2_R_elim
     module: RegistryChallenge
     status: proved
-    note: Unconditional proof in RegistrySolution.lean from Lean's three standard axioms alone.
+    note: >-
+      Unconditional proof in RegistrySolution.lean from Lean's three standard axioms alone.
+      Note: thm_5_2_R_elim proves the one-sided half-plane upper bound at u_* = delta_*(s) - phi
+      under phi <= delta_*(s); the limiting equality lim_{R -> 1+} L_end(u, v; R) = M(u, v) is
+      established separately in Corollary B.4 (MPSHorseshoe.cor_B_4_halfplane_limit) in the
+      companion library.
   - source: >-
       Theorem 5.3: Lambda_*(v) = Lambda_tilde(v) on [3pi/8, pi], strict increasing margin
-      eta_end(v) > 0 on (0, pi/2], zero deficit outside B(R), and universal 6-row deficit bound
-      E(u, v; R) <= max(0, c_{0.64}(v) - Lambda_*(v)) < 0.03890
+      eta_end(v) > 0 on (0, pi/2], zero radius-dependent deficit E(u, v; R) outside B(R), and
+      universal 6-row deficit bound E(u, v; R) <= max(0, c_{0.64}(v) - Lambda_*(v)) < 0.03890
     lean: MPSHorseshoeRegistry.thm_5_3_lambda_star_props
     module: RegistryChallenge
     status: proved
@@ -222,9 +242,15 @@ alignment:
     note: Unconditional proof in RegistrySolution.lean from Lean's three standard axioms alone.
   - source: >-
       Theorem 8.1 (Quantitative Circle-Steiner Surplus):
-      0.0780 < T.length (H^1(T)) - sum_{i != iMax} Phi_{0.64}(psi_i) for every full planar
-      Euclidean Steiner tree T spanning kappa >= 3 terminals on S^1
+      0.0780 < T.length - sum_{i != iMax} Phi_{0.64}(psi_i) for every planar embedded
+      straight-line tree T in the closed unit disk with kappa >= 3 degree-1 terminal leaves on
+      S^1, nonzero edges, and trivalent interior vertices in the open unit disk satisfying exact
+      120-degree unit-vector force balance
     lean: MPSHorseshoeRegistry.thm_8_1_steiner_surplus
     module: RegistryChallenge
     status: proved
-    note: Unconditional proof in RegistrySolution.lean from Lean's three standard axioms alone.
+    note: >-
+      Unconditional proof in RegistrySolution.lean from Lean's three standard axioms alone.
+      The hypotheses (CircleSteinerTree.IsFull and IsPlanar) cover both full length-minimizing
+      Euclidean Steiner trees on S^1 and stationary non-minimizing configurations satisfying the
+      same embedded 120-degree trivalent hypotheses.

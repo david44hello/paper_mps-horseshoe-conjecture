@@ -463,8 +463,11 @@ theorem thm_7_1_chord_only
 /-! ### Section 8 & Section 1: Quantitative Circle-Steiner Surplus, Main Theorem, and Opaque Disk -/
 
 /-- **Theorem 8.1 (Quantitative Circle-Steiner Surplus):**
-100% unconditional: for every `κ ≥ 3`, every `S : CircleTerminals κ`, and every genuine
-full planar Euclidean Steiner tree `T` spanning `S`, omitting one maximum gap `iMax`,
+100% unconditional: for every `κ ≥ 3`, every `S : CircleTerminals κ`, and every planar
+embedded straight-line tree `T` spanning `S` with nonzero edges, degree-1 terminal leaves on `S¹`,
+and `120°` force-balanced trivalent interior vertices in `B_1(0)` (`T.IsFull` and `T.IsPlanar`,
+covering both full length-minimizing Euclidean Steiner trees and stationary non-minimizing
+configurations satisfying the same hypotheses), omitting one maximum gap `iMax`,
 `(780 / 10000 : ℝ) < T.length - gapSumOmit Phi064 S iMax`. -/
 theorem thm_8_1_steiner_surplus
     {κ : ℕ} (hκ : 3 ≤ κ) (S : CircleTerminals κ)
