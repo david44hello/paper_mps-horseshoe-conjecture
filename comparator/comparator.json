@@ -1,0 +1,41 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "MPSHorseshoe",
+  "theorem_names": [
+    "MPSHorseshoe.prop_2_1_outer_disk",
+    "MPSHorseshoe.lem_2_2_calibrations",
+    "MPSHorseshoe.thm_3_1_exterior_rigidity",
+    "MPSHorseshoe.lem_4_1_nonfull_split",
+    "MPSHorseshoe.thm_4_2_master_engine",
+    "MPSHorseshoe.thm_4_3_Fmaster_admissible",
+    "MPSHorseshoe.lem_B_1_M_dual",
+    "MPSHorseshoe.lem_B_2_M_half_pi",
+    "MPSHorseshoe.thm_B_3_outside_B",
+    "MPSHorseshoe.cor_B_4_halfplane_limit",
+    "MPSHorseshoe.lem_B_5_lambda_dual",
+    "MPSHorseshoe.thm_5_1_end_reduction",
+    "MPSHorseshoe.thm_5_2_R_elim",
+    "MPSHorseshoe.thm_5_3_lambda_star_props",
+    "MPSHorseshoe.thm_5_4_single_attach",
+    "MPSHorseshoe.cor_B_6_uncapped_sep",
+    "MPSHorseshoe.lem_B_7_pairing3",
+    "MPSHorseshoe.thm_5_5_multi_attach",
+    "MPSHorseshoe.lem_5_6_lambda_loose",
+    "MPSHorseshoe.lem_6_1_pockets",
+    "MPSHorseshoe.lem_6_2_no_two_comp",
+    "MPSHorseshoe.thm_6_3_forest_reduction",
+    "MPSHorseshoe.thm_6_4_annulus_order",
+    "MPSHorseshoe.thm_6_5_forest_bijection",
+    "MPSHorseshoe.thm_7_1_chord_only",
+    "MPSHorseshoe.thm_8_1_steiner_surplus",
+    "MPSHorseshoe.thm_8_2_completion",
+    "MPSHorseshoe.thm_1_1_main",
+    "MPSHorseshoe.cor_1_2_opaque"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

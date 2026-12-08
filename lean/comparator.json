@@ -1,0 +1,17 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "theorem_names": [
+    "MPSHorseshoeRegistry.thm_4_3_Fmaster_admissible",
+    "MPSHorseshoeRegistry.thm_5_2_R_elim",
+    "MPSHorseshoeRegistry.thm_5_3_lambda_star_props",
+    "MPSHorseshoeRegistry.thm_5_4_single_attach",
+    "MPSHorseshoeRegistry.thm_8_1_steiner_surplus"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
