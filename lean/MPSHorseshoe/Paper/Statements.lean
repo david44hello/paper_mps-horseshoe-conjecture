@@ -220,7 +220,7 @@ theorem lem_B_5_lambda_dual
   Proofs.lem_B_5_lambda_dual v ψ hv0 hv hψ1 hψ2 hLow hHigh
 
 /-- **Theorem 5.1 (Multi-Attachment End-Component Reduction):**
-100% unconditional: for any `R > 1`, `Δ ≥ 0`, `θ₁⁻ ≥ 0`, `θ₁⁺ ∈ [0, π]`, and any branch
+Proved given the branch point `hBranch`: for any `R > 1`, `Δ ≥ 0`, `θ₁⁻ ≥ 0`, `θ₁⁺ ∈ [0, π]`, and any branch
 point `X ∈ Ω̃_1` with `dExt (1, Δ) X + dExt(X, D_{-θ₁⁻}(R)) + dExt(X, H̃_{Δ + θ₁⁺}) ≤ L_C`,
 shifting polar angles by `-Δ` yields
 `Lend (θ₁⁻ + Δ) θ₁⁺ R - (θ₁⁻ + Δ) + halfG1 R ≤ L_C - Δ - θ₁⁻ + halfG1 R`. -/

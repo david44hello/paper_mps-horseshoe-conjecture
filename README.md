@@ -1,29 +1,31 @@
 # The Miranda–Paolini–Stepanov (2006) Horseshoe Conjecture Is True
 
-**Author:** Dave Goel  
-**Version:** 2.01 (December 8, 2026)  
+**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v3  
+**Permanent record:** https://mathpreprints.org/HBXKE.RROLB  
+**Preprint (Zenodo, v3):** https://doi.org/10.5281/zenodo.25542763  
 **Hexagon Math:** https://hexagonmath.org/2612.00770  
 **Preprint (Zenodo, all versions):** https://doi.org/10.5281/zenodo.24907225
 
 ## Overview
 
-This repository holds the standalone 37-page preprint proving that the 2006 Miranda–Paolini–Stepanov horseshoe conjecture is true: for every circle $\partial B_R(0)$ and every covering radius $0 < r < R$, every maximal distance minimizer (a compact connected set of minimal one-dimensional Hausdorff measure whose closed $r$-neighborhood covers $\partial B_R(0)$) is a horseshoe.
+This repository holds the standalone 37-page preprint proving that the 2006 Miranda–Paolini–Stepanov horseshoe conjecture is true: for every circle $`\partial B_R(0)`$ and every covering radius $`0 < r < R`$, every maximal distance minimizer (a compact connected set of minimal one-dimensional Hausdorff measure whose closed $`r`$-neighborhood covers $`\partial B_R(0)`$) is a horseshoe.
 
-## Lean 4 Formalization and Palomar Registry
+## Lean 4 Verification
 
-- **Palomar entry:** [`PALOMAR-2026-12-08-000028` (version 1)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-08-000028&version=1) — registered on commit `e145eacb` (tag `v2.02`, `high` trust / Mathlib-only challenge), comparing five 100%-unconditional analytic and circle-Steiner core theorems (`thm_4_3_Fmaster_admissible`, `thm_5_2_R_elim`, `thm_5_3_lambda_star_props`, `thm_5_4_single_attach`, and `thm_8_1_steiner_surplus`) directly in `lean/RegistryChallenge.lean` vs. `lean/RegistrySolution.lean` via `lake comparator` using `nanoda 0.4.32` (and `con-ron`). The `lean/` and `comparator/` trees on `main` and [tag `v2.00`](https://github.com/david44hello/paper_mps-horseshoe-conjecture/tree/v2.00/lean) are byte-identical to registered tag `v2.02`.
-- **[lean/](lean/)** — Lean 4.35.0 formalization (library `MPSHorseshoe`, Mathlib `v4.35.0`): maps all 29 numbered results in `MPSHorseshoe.Paper.Statements` (16 proved 100% unconditionally including the 5 Palomar flagships, 4 with unconditional primary parts, and the companion minimizer classification taking three explicit project-specific `Prop` hypothesis records `PlanarContinuumH1`, `PlanarJordanTopology`, and `MDMExistenceAndSMT` in `MPSHorseshoe/Defs/ExternalInputs.lean`, excluded from `RegistryChallenge.lean`), all proved from Lean's three standard kernel axioms alone (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero `native_decide`, and zero `sorry` in `lean/MPSHorseshoe/` and `lean/RegistrySolution.lean`. Start with [lean/README.md](lean/README.md) and [lean/WHAT_TO_READ.md](lean/WHAT_TO_READ.md).
-- **[comparator/](comparator/)** — Full 29-target `lake comparator` challenge and configuration for `MPSHorseshoe.Paper.Statements`. See [comparator/README.md](comparator/README.md).
+Lean 4 source: https://github.com/david44hello/paper_mps-horseshoe-conjecture/tree/v2.00/lean (checked with `lake comparator` using `nanoda` 0.4.32; Palomar entry `PALOMAR-2026-12-08-000028` v1 at https://palomar-registry.org/entry?id=PALOMAR-2026-12-08-000028&version=1 registers 5 selected statements, Theorems 4.3, 5.2, 5.3, 5.4, and 8.1, on tag https://github.com/david44hello/paper_mps-horseshoe-conjecture/tree/v2.02/lean ). 14 of 29 checked statements are proved unconditionally (Proposition 2.1, Lemmas 2.2, B.1, B.2, and B.5, Lemma 4.1 for a split inside one gap, Theorems 4.3, 5.2–5.4, 8.1, and B.3, and Corollaries B.4 and B.6), and 15 (including Theorem 1.1, Corollary 1.2, Theorem 3.1, Theorem 4.2 for general continua, and Theorems 5.1, 5.5, 6.3–6.5, 7.1, and 8.2) are proved from facts on planar continua, Jordan curves, and Steiner trees that this paper proves by hand or cites, among them Theorem 6.3, Lemmas 6.1(2) and B.7, and most of Theorem 6.4 themselves, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem 1.1, Corollary 1.2, the other 13 statements proved from such facts, parts of Lemmas 2.2 and B.1, and the uniqueness in Theorem 4.3 are not formalized as stated.
+
+Start with [lean/README.md](lean/README.md).
 
 ## Contents
 
-- `paper/Goel_MPS_Horseshoe_Conjecture_v2.01.pdf` — Preprint PDF (37 pages, 5 figures, v2.01; `MD5: 0e977e6ea7177bea9726f5fc7f8720e5`).
-- `tex/mps_horseshoe.tex` — Single-source LaTeX file compiling identically to the PDF above.
+- `paper/Goel_MPS_Horseshoe_Conjecture_v3.pdf` — Preprint PDF (v3, 37 pages, 5 figures).
+- `tex/Goel_MPS_Horseshoe_Conjecture_v3.tex` — Single-source LaTeX file.
 - `lean/` — Lean 4 formalization, Palomar registry challenge/solution pair (`RegistryChallenge.lean`, `RegistrySolution.lean`, `formalization.yaml`), and verification scripts.
 - `comparator/` — Full 29-target `lake comparator` challenge and configuration.
 - `LICENSE` and `NOTICE` — Apache License 2.0 (applies to repository code, Lean 4 formalization, and comparator infrastructure).
 
 ## Rights
 
-- **Paper PDF and LaTeX source (`paper/Goel_MPS_Horseshoe_Conjecture_v2.01.pdf`, `tex/mps_horseshoe.tex`):** Copyright (C) 2026 Dave Goel. All rights reserved.
-- **Lean 4 formalization, comparator, and repository code (`lean/`, `comparator/`):** Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+- **Paper PDF and LaTeX source (`paper/Goel_MPS_Horseshoe_Conjecture_v3.pdf`, `tex/Goel_MPS_Horseshoe_Conjecture_v3.tex`):** Copyright (C) 2026 Dave Goel. All rights reserved.
+- **Lean 4 formalization, comparator, and repository code (`lean/`, `comparator/`):** Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
