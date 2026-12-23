@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-23 17:41:48 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `d752c29946f754256790e5917b756cd464db998e10864fd9055a5cd2cf090660`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-23 17:41:36 UTC** (signed by DigiCert, serial `0x6F7BAAD16316DA43718D9617663DE657`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-23 17:41 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981332 at 2026-12-23 18:01:27 UTC** (block hash `0000000000000000000002a5beb1e48824d5019623462edd12c3b82c582758c0`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -21,8 +21,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `d752c29946f754256790e5917b756cd464db998e10864fd9055a5cd2cf090660`) at **`2026-12-23 17:41:36 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `Goel_MPS_Horseshoe_Conjecture_v4.pdf.tsr` certifies `Goel_MPS_Horseshoe_Conjecture_v4.pdf` (SHA-256 `8e5f9c2a95e15a9bef3f538341f7c7a75b374448af046213a706f0f12c64f0cc`) at **`2026-12-23 17:41:36 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `d752c29946f754256790e5917b756cd464db998e10864fd9055a5cd2cf090660`) — **Pending Bitcoin confirmation — submitted 2026-12-23 17:41 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `Goel_MPS_Horseshoe_Conjecture_v4.pdf.ots` certifies `Goel_MPS_Horseshoe_Conjecture_v4.pdf` (SHA-256 `8e5f9c2a95e15a9bef3f538341f7c7a75b374448af046213a706f0f12c64f0cc`) — **Pending Bitcoin confirmation — submitted 2026-12-23 17:41 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `d752c29946f754256790e5917b756cd464db998e10864fd9055a5cd2cf090660`) — **Confirmed in Bitcoin block #981332 at `2026-12-23 18:01:27 UTC`** (block `0000000000000000000002a5beb1e48824d5019623462edd12c3b82c582758c0`).
+- **OpenTimestamps (`.ots`):** `Goel_MPS_Horseshoe_Conjecture_v4.pdf.ots` certifies `Goel_MPS_Horseshoe_Conjecture_v4.pdf` (SHA-256 `8e5f9c2a95e15a9bef3f538341f7c7a75b374448af046213a706f0f12c64f0cc`) — **Confirmed in Bitcoin block #981332 at `2026-12-23 18:01:27 UTC`** (block `0000000000000000000002a5beb1e48824d5019623462edd12c3b82c582758c0`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25565877
