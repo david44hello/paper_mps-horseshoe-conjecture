@@ -9,7 +9,7 @@ public import MPSHorseshoe.Proofs.Pairing2Base
 /-!
 # Pairing 2 Region 4 — Subcase 4A (`V`-Tree Regime: `X_M ≤ h^*(S)`)
 
-Proves 100% unconditionally Subcase 4A of Theorem 5.5 Part 2 (TeX lines 1765–1780):
+Proves Subcase 4A of Theorem 5.5 Part 2:
 for `0 ≤ α ≤ β`, `α < 0.26`, `β < 0.40`, `α > β/2`, `0 < Δ < 0.90`, `U.2 ∈ (0, Δ)`,
 and `X_M ≤ h^*(S)`, we have `c064 α + c064 β ≤ pairing2Len Δ α β U V - Δ`.
 -/
@@ -42,7 +42,7 @@ private lemma sec_sub_one_ge_quartic {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 78 / 
     nlinarith only [hid, hfac, hx6]
   nlinarith only [hc4, hpos, hprod]
 
-/-- Exact `E(θ, λ)` supporting-tangent lower bound via Cauchy–Schwarz (zero derivatives!). -/
+/-- Exact `E(θ, λ)` supporting-tangent lower bound via Cauchy–Schwarz (zero derivatives). -/
 private lemma E_tangent_lb {θ lam θ0 R : ℝ}
     (_hθ0 : 0 ≤ θ0) (_hlam : 0 ≤ lam) (hR_pos : 0 < R) (hR_sq : R ^ 2 = θ0 ^ 2 / 3 + 4 * lam ^ 2) :
     (√3 + 12 * lam ^ 2 / R - 6 * lam - (236 / 1000 : ℝ) * θ0 ^ 2) -
@@ -153,7 +153,7 @@ private lemma sub4A_case_i_ii {γ0 k ξ0 S XM : ℝ}
   set t := XM + 4 * XM ^ 2 / S ^ 2 with ht_def
   have ht0 : 0 ≤ t := by positivity
   -- Core algebraic step: for any `ct > 0` with `1 + ct * t ≤ √(1 + t)`,
-  -- `S * √(1 + t) - 2 k γ0 ≥ (ct * (1/(2k) + 2 + 4k + 4k² + 3/2 k³) - k³/3) * γ0³`!
+  -- `S * √(1 + t) - 2 k γ0 ≥ (ct * (1/(2k) + 2 + 4k + 4k² + 3/2 k³) - k³/3) * γ0³`.
   have hcore : ∀ ct : ℝ, 0 < ct → 1 + ct * t ≤ √(1 + t) →
       (ct * (1 / (2 * k) + 2 + 4 * k + 4 * k ^ 2 + (3 / 2 : ℝ) * k ^ 3) - k ^ 3 / 3) * γ0 ^ 3 ≤
         S * √(1 + t) - 2 * k * γ0 := by
@@ -199,9 +199,9 @@ private lemma sub4A_case_i_ii {γ0 k ξ0 S XM : ℝ}
     have htot : (1 / (2 * k) + 2 + 4 * k + 4 * k ^ 2 + (3 / 2 : ℝ) * k ^ 3) * γ0 ^ 3 ≤ S * XM + 4 * XM ^ 2 / S := by
       rw [← hsum_id]; linarith
     nlinarith only [h1, h2, hS_sub, htot, hct]
-  -- Now split on `k ≥ 0.50` vs `k < 0.50`!
+  -- Now split on `k ≥ 0.50` vs `k < 0.50`.
   rcases le_or_gt (1 / 2 : ℝ) k with hk50 | hk50
-  · -- `k ≥ 0.50`: `t ≤ 0.62`, so `ct = 439/1000` works, and `f_{0.439}(k) ≥ 8/3`!
+  · -- `k ≥ 0.50`: `t ≤ 0.62`, so `ct = 439/1000` works, and `f_{0.439}(k) ≥ 8/3`.
     have ht_ub : t ≤ 62 / 100 := by
       have hkg : k * γ0 < 45 / 100 := by linarith
       have hrt3 : (1732 / 1000 : ℝ) ≤ √3 := by rw [Real.le_sqrt (by norm_num) (by norm_num)]; norm_num
@@ -239,7 +239,7 @@ private lemma sub4A_case_i_ii {γ0 k ξ0 S XM : ℝ}
     have hξ_ub : 2 + 6 * ξ0 ^ 2 ≤ 8 / 3 := by nlinarith only [hξ0, hξ_lt]
     have hγ3 : 0 ≤ γ0 ^ 3 := by positivity
     nlinarith only [hval, hpoly, hξ_ub, hγ3]
-  · -- `k < 0.50`: `t ≤ 0.433`, so `ct = 455/1000` works!
+  · -- `k < 0.50`: `t ≤ 0.433`, so `ct = 455/1000` works.
     have ht_ub : t ≤ 433 / 1000 := by
       have hkg : k * γ0 < 165 / 1000 := by nlinarith only [hk50, hγ0_pos, hγ0_le, hk_pos]
       have hrt3 : (1732 / 1000 : ℝ) ≤ √3 := by rw [Real.le_sqrt (by norm_num) (by norm_num)]; norm_num
@@ -277,7 +277,7 @@ private lemma sub4A_case_i_ii {γ0 k ξ0 S XM : ℝ}
         rw [hid]; positivity
       have hξ_ub : 2 + 6 * ξ0 ^ 2 ≤ 8 / 3 := by nlinarith only [hξ0, hξ_lt]
       nlinarith only [hval, hpoly, hξ_ub, hγ3]
-    · -- `ξ0 ≤ 1/4`, `2 + 6 ξ0² ≤ 2.375`!
+    · -- `ξ0 ≤ 1/4`, `2 + 6 ξ0² ≤ 2.375`.
       have hpoly : (2375 / 1000 : ℝ) ≤ (455 / 1000 : ℝ) * (1 / (2 * k) + 2 + 4 * k + 4 * k ^ 2 + (3 / 2 : ℝ) * k ^ 3) - k ^ 3 / 3 := by
         suffices hmul : 0 ≤ k * ((455 / 1000 : ℝ) * (1 / (2 * k) + 2 + 4 * k + 4 * k ^ 2 + (3 / 2 : ℝ) * k ^ 3) - k ^ 3 / 3 - 2375 / 1000) by
           nlinarith only [hmul, hk_pos]
@@ -1060,14 +1060,14 @@ lemma pairing2_region4_sub4A {Δ α β : ℝ} {U V : ℝ × ℝ}
     have h1 := minkowski_sqrt_bound hh0 hS1_nn hS2_nn
     have h2 := vtree_min_at_XM hh0 hhM hS_pos (by linarith) hVtree
     rw [← hS_def] at h1; linarith
-  -- Exhaust the 4 cases of Subcase 4A!
+  -- The 4 cases of Subcase 4A.
   rcases le_or_gt (48 / 100 : ℝ) k with hk48 | hk48
   · have h := sub4A_case_i_ii hγ0_pos hγ0_le hk_pos (by linarith) hξ0 hξ_lt hS_lo hS_hi hXM_lo hXM_hi (Or.inl hk48)
     linarith
   rcases le_or_gt ξ0 (1 / 4 : ℝ) with hξ25 | hξ25
   · have h := sub4A_case_i_ii hγ0_pos hγ0_le hk_pos (by linarith) hξ0 hξ_lt hS_lo hS_hi hXM_lo hXM_hi (Or.inr hξ25)
     linarith
-  -- Now `k < 0.48` and `ξ0 ∈ (0.25, 1/3)`: helper bound `XM ≥ 1 - cos(β + Δ2) ≥ (479/1000) * (β + Δ2)²`!
+  -- Now `k < 0.48` and `ξ0 ∈ (0.25, 1/3)`: helper bound `XM ≥ 1 - cos(β + Δ2) ≥ (479/1000) * (β + Δ2)²`.
   have hXM_cos : (479 / 1000 : ℝ) * (β + Δ2) ^ 2 ≤ XM := by
     have hdual : 1 - Real.cos (β + Δ2) ≤ XM := by
       simpa using Mfunc_ge_dual (α := α + Δ1) (β := β + Δ2) (lam := 0) (mu := 1)

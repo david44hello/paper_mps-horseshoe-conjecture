@@ -9,9 +9,9 @@ public import MPSHorseshoe.Proofs.Pairing2Sub4A
 /-!
 # Pairing 2 Region 4 — Subcase 4B (`Y`-Tree Regime) and Complete Theorem 5.5
 
-Proves 100% unconditionally Subcase 4B (`X_M ≥ h^*(S)`) of Region 4 and assembles
+Proves Subcase 4B (`X_M ≥ h^*(S)`) of Region 4 and assembles
 **Theorem 5.5 (`thm_5_5_multi_attach`)**: complete multi-attachment middle-component separation
-for Pairing 1 & Pairing 2 (100% unconditional) and Pairing 3 (given `PlanarJordanTopology`).
+for Pairing 1 and Pairing 2. Pairing 3 is reduced to them in `Cover/Pairing.lean`.
 -/
 
 @[expose] public section
@@ -22,7 +22,7 @@ open Real
 
 /-! ### 1. Exact Completing-the-Square `Y`-Tree Bound & Universal `(B1)/(B2)` -/
 
-/-- Exact algebraic completing-the-square identity: for ALL `h ≥ 0` and `S ∈ [0, 4]`,
+/-- Exact algebraic completing-the-square identity: for all `h ≥ 0` and `S ∈ [0, 4]`,
     `h + (√3/2) S √(1 - S²/16) + S²/8 ≤ √(4 h² + (1 + h) S²)`. -/
 private lemma ytree_exact_min {h S : ℝ} (hh0 : 0 ≤ h) (hS0 : 0 ≤ S) (hS4 : S ≤ 4) :
     h + (√3 / 2) * S * √(1 - S ^ 2 / 16) + S ^ 2 / 8 ≤ √(4 * h ^ 2 + (1 + h) * S ^ 2) := by
@@ -1040,14 +1040,13 @@ private lemma thm_5_5_pairing2 {Δ α β : ℝ} {U V : ℝ × ℝ}
   -- Region 4: `α < 0.26`, `β < 0.40`, `α > β / 2`
   rcases le_or_gt (9 / 10 : ℝ) Δ with hΔ90 | hΔ90
   · exact pairing2_region4_large_delta hΔ90 hα0 hα26 hβ0 hβ40 hU hV
-  -- Region 4 Small `Δ < 0.90`: split on `V`-tree vs `Y`-tree!
+  -- Region 4 Small `Δ < 0.90`: split on `V`-tree vs `Y`-tree.
   set S := 2 * Real.sin (U.2 / 2) + 2 * Real.sin ((Δ - U.2) / 2)
   rcases le_or_gt (Mfunc (α + U.2) (β + (Δ - U.2))) (S * √(1 - S ^ 2 / 16) / (2 * √3) - S ^ 2 / 8) with hVtree | hYtree
   · exact pairing2_region4_sub4A hΔ hΔ90 hα0 hαβ hα26 hβ40 hα_half hU hV hU0 hUΔ hVtree
   · exact pairing2_region4_sub4B hΔ hΔ90 hα0 hαβ hα26 hβ40 hα_half hU hV hU0 hUΔ hYtree.le
 
-/-- **Theorem 5.5 (`thm_5_5_multi_attach`):** unconditional for Pairing 1 and Pairing 2;
-    full 3-pairing separation given `PlanarJordanTopology`. -/
+/-- **Theorem 5.5 for Pairing 1 and Pairing 2**, and both together. -/
 theorem thm_5_5_multi_attach
     (Δ α β : ℝ) (hΔ : 0 < Δ) (hα0 : 0 ≤ α) (hαpi : α ≤ Real.pi)
     (hβ0 : 0 ≤ β) (hβpi : β ≤ Real.pi) :
@@ -1055,20 +1054,16 @@ theorem thm_5_5_multi_attach
       c064 α + c064 β ≤ pairing1Len Δ α β Y X - Δ) ∧
     (∀ U V : ℝ × ℝ, InOtildeOne U → InOtildeOne V →
       c064 α + c064 β ≤ pairing2Len Δ α β U V - Δ) ∧
-    (PlanarJordanTopology → ∀ L : ℝ,
+    (∀ L : ℝ,
       ((∃ Y X, InOtildeOne Y ∧ InOtildeOne X ∧ pairing1Len Δ α β Y X ≤ L) ∨
-       (∃ U V, InOtildeOne U ∧ InOtildeOne V ∧ pairing2Len Δ α β U V ≤ L) ∨
-       (∃ Y X, InOtildeOne Y ∧ InOtildeOne X ∧ pairing3Len Δ α β Y X ≤ L)) →
+       (∃ U V, InOtildeOne U ∧ InOtildeOne V ∧ pairing2Len Δ α β U V ≤ L)) →
       c064 α + c064 β ≤ L - Δ) := by
   refine ⟨fun Y X hY hX => thm_5_5_pairing1 hΔ hα0 hαpi hβ0 hβpi hY hX,
     fun U V hU hV => thm_5_5_pairing2 hΔ hα0 hαpi hβ0 hβpi hU hV, ?_⟩
-  intro hJor L hcases
+  intro L hcases
   have h12 : (∃ Y X, InOtildeOne Y ∧ InOtildeOne X ∧ pairing1Len Δ α β Y X ≤ L) ∨
       (∃ U V, InOtildeOne U ∧ InOtildeOne V ∧ pairing2Len Δ α β U V ≤ L) := by
-    rcases hcases with h1 | h2 | h3
-    · exact Or.inl h1
-    · exact Or.inr h2
-    · exact lem_B_7_pairing3 hJor Δ α β L hΔ hα0 hαpi hβ0 hβpi h3
+    exact hcases
   rcases h12 with ⟨Y, X, hY, hX, hle⟩ | ⟨U, V, hU, hV, hle⟩
   · linarith [thm_5_5_pairing1 hΔ hα0 hαpi hβ0 hβpi hY hX]
   · linarith [thm_5_5_pairing2 hΔ hα0 hαpi hβ0 hβpi hU hV]

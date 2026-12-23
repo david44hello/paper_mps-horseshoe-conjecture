@@ -10,7 +10,7 @@ public import MPSHorseshoe.Proofs.EndDualBase
 /-!
 # Appendix B Bounds: Theorem B.3, Corollary B.4, and Lemma B.5
 
-Establishes 100% unconditionally:
+Proves:
 - **Theorem B.3 (`thm_B_3_outside_B`)**: `u - halfG1 R + LambdaTilde v ≤ Lend u v R` outside `ℬ(R)`;
 - **Corollary B.4 (`cor_B_4_halfplane_limit`)**: `Tendsto (Lend u v ·) (nhdsWithin 1 (Ioi 1)) (nhds (Mfunc u v))`
   and `LambdaTilde v ≤ Mfunc u v - u + π/2 - 1` outside `ℬ_0`;
@@ -106,7 +106,7 @@ lemma Mfunc_le_Lend {R : ℝ} (hR : 1 < R) (u v : ℝ) : Mfunc u v ≤ Lend u v 
   have hd := distHalfPlaneExt_le_distDiskExt (θ := -u) hR hX
   linarith
 
-/-- Supporting half-plane bound at `Q_{-u}^*`: for EVERY `Q ∈ InDiskExt R (-u)` and `X ∈ Ω̃_1`,
+/-- Supporting half-plane bound at `Q_{-u}^*`: for every `Q ∈ InDiskExt R (-u)` and `X ∈ Ω̃_1`,
     `t1Star R + X.1 * sin (X.2 + u - α*) ≤ dExt X Q`, hence also `≤ distDiskExt R (-u) X`. -/
 lemma distDiskExt_ge_support_halfplane_pt {R u : ℝ} {X Q : ℝ × ℝ}
     (hR : 1 < R) (hX : InOtildeOne X) (hQ : InDiskExt R (-u) Q) :
@@ -232,7 +232,7 @@ lemma LambdaTilde_le_distHalfPlaneExt_of_lt_neg_gamma {X : ℝ × ℝ} {v : ℝ}
         nlinarith [Real.cos_le_one v]
       · exact h1c
     rcases le_or_gt (-(Real.pi / 2)) X.2 with hge | hlt
-    · -- `-π/2 ≤ X.2 < -γ(X.1)`: `X.1 cos X.2 < 1` and `X.1 sin X.2 ≤ 0`!
+    · -- `-π/2 ≤ X.2 < -γ(X.1)`: `X.1 cos X.2 < 1` and `X.1 sin X.2 ≤ 0`.
       have hlin := distHalfPlaneExt_ge_linear (θ := v) hX
       have hcos_lt : Real.cos X.2 < 1 / X.1 := by
         rw [← cos_gammaRad hX1, ← Real.cos_neg X.2]
@@ -483,7 +483,7 @@ private lemma thm_B_3_part1 {R u v : ℝ} (hR : 1 < R) (hu : alphaStar R 1 ≤ u
     have hcal := ((lem_2_2_calibrations R hR X hX).1 u (by linarith [alphaStar_pos hR])).1
     have hHv := LambdaTilde_le_distHalfPlaneExt_of_lt_neg_gamma hX hlt hv0 hvpi
     linarith
-  · -- `φ ≥ -γ(s)`: compare `distDiskExt R (-u) X` against `(u - halfG1 R) + g_0(X)`!
+  · -- `φ ≥ -γ(s)`: compare `distDiskExt R (-u) X` against `(u - halfG1 R) + g_0(X)`.
     set g0 := if gammaRad X.1 ≤ X.2 then X.2 + F1 X.1 else X.1 * Real.sin X.2 with hg0_def
     have hg0_le : u - halfG1 R + g0 ≤ distDiskExt R (-u) X := by
       have hsup := distDiskExt_ge_support_halfplane (R := R) (u := u) hR hX
@@ -507,7 +507,7 @@ private lemma thm_B_3_part1 {R u v : ℝ} (hR : 1 < R) (hu : alphaStar R 1 ≤ u
         rw [hg0_def, ite_eq_right_iff.mpr (fun h => absurd h hnotge)]
         have hm := sin_shift_sub_mono hX1 hge hτ0 hwrap.le
         linarith
-    -- Now prove `LambdaTilde v ≤ dExt (1, 0) X + g0 + distHalfPlaneExt v X`!
+    -- Now prove `LambdaTilde v ≤ dExt (1, 0) X + g0 + distHalfPlaneExt v X`.
     suffices hcore : LambdaTilde v ≤ dExt (1, 0) X + g0 + distHalfPlaneExt v X by linarith
     rcases le_or_gt 0 X.2 with hφ0 | hφneg
     · have hM := Mfunc_le_of_witness (u := Real.pi / 2) (v := v) hX
@@ -580,7 +580,7 @@ lemma halfG1_gt_alphaStar_sub_one {R : ℝ} (hR : 1 < R) :
     field_simp [ne_of_gt hcα]; ring
   rw [hrw]; linarith [div_pos (by linarith : 0 < 1 - Real.sin α) hcα]
 
-/-- **Theorem B.3 (`thm_B_3_outside_B`):** 100% unconditional. -/
+/-- **Theorem B.3 (`thm_B_3_outside_B`):** -/
 theorem thm_B_3_outside_B
     (R u v : ℝ) (hR : 1 < R) (hu : 0 ≤ u) (hv0 : 0 ≤ v) (hvpi : v ≤ Real.pi)
     (hOut : ¬TrapezoidB R u v) :
@@ -608,7 +608,7 @@ theorem thm_B_3_outside_B
         have hcal := ((lem_2_2_calibrations R hR (1, 0) le_rfl).1 u hu).1
         rw [F1_one] at hcal
         linarith [distHalfPlaneExt_nonneg (θ := 0) hX]
-      · -- Now `halfG1 R < u < α*` and `0 < v`, so `α* + π/6 - u ≤ v`!
+      · -- Now `halfG1 R < u < α*` and `0 < v`, so `α* + π/6 - u ≤ v`.
         have hsum : alphaStar R 1 + Real.pi / 6 ≤ u + v := by
           by_contra hlt; push Not at hlt
           exact hOut ⟨hu_gt, hu_lt, hv_pos, by linarith⟩
@@ -815,7 +815,7 @@ lemma tendsto_halfG1_nhdsWithin_one :
     ha.sub tendsto_const_nhds
   simpa using hsub.add hfrac
 
-/-- **Corollary B.4 (`cor_B_4_halfplane_limit`):** 100% unconditional. -/
+/-- **Corollary B.4 (`cor_B_4_halfplane_limit`):** -/
 theorem cor_B_4_halfplane_limit
     (u v : ℝ) (hu : 0 ≤ u) (hv0 : 0 ≤ v) (hvpi : v ≤ Real.pi) :
     Tendsto (fun R => Lend u v R) (nhdsWithin 1 (Set.Ioi 1)) (nhds (Mfunc u v)) ∧
@@ -1034,7 +1034,7 @@ private lemma Ddual_le_g_func {v ψ x : ℝ}
     have hgx : g x0 ≤ g x := by nlinarith only [hslope, hder_ge, hgt]
     exact hgx
 
-/-- **Lemma B.5 (`lem_B_5_lambda_dual`):** 100% unconditional. -/
+/-- **Lemma B.5 (`lem_B_5_lambda_dual`):** -/
 theorem lem_B_5_lambda_dual
     (v ψ : ℝ) (hv0 : 0 < v) (hv : v ≤ Real.pi / 2)
     (hψ1 : Real.pi / 3 ≤ ψ) (hψ2 : ψ ≤ Real.pi / 2)

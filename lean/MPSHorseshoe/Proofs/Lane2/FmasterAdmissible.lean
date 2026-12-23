@@ -16,13 +16,13 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import MPSHorseshoe.Defs.SteinerEngine
+public import MPSHorseshoe.Defs.Auxiliary
 public import MPSHorseshoe.Proofs.Lane2.TrigBounds
 
 /-!
 # Admissibility and Outward Breakpoints of `F_master` (Theorem 4.3)
 
-100%-unconditional proof of Theorem 4.3 (`thm_4_3_Fmaster_admissible`), including:
+Proof of Theorem 4.3 (`thm_4_3_Fmaster_admissible`), including:
 - Exact outward brackets for `ψ_0`, `b_super`, `u_C`, and the unique common tangent `(ψ_a, ψ_b, m_ab)`;
 - Exact 3-piece formula for `Fmaster`, concavity on `[0, ∞)`, and the least-concave-majorant
   universal property;
@@ -695,8 +695,8 @@ lemma Fmaster_eq_three_piece :
     if t ≤ ψa then g1Deriv t
     else if t ≤ ψb then mab
     else Phi0Deriv t
-  -- Show `f3` majorizes `g1Func` on `[0, 0.30]` and `Phi0Func` on `[0, ∞)` AND every tangent to `f3`
-  -- is an admissible affine majorant of BOTH `g1Func` (on `[0, 0.30]`) and `Phi0Func` (on `[0, ∞)`):
+  -- Show `f3` majorizes `g1Func` on `[0, 0.30]` and `Phi0Func` on `[0, ∞)` and every tangent to `f3`
+  -- is an admissible affine majorant of both `g1Func` (on `[0, 0.30]`) and `Phi0Func` (on `[0, ∞)`):
   have hCommonMaj_g1 : ∀ t ∈ Set.Icc (0 : ℝ) (3 / 10 : ℝ),
       g1Func t ≤ g1Func ψa + mab * (t - ψa) := by
     intro t ht
@@ -709,16 +709,12 @@ lemma Fmaster_eq_three_piece :
       (Phi0Func_hasDerivAt (ψ := ψb) (by linarith))
     rw [hpb] at h1
     linarith
-  -- Every tangent to `g1Func` at `x0 ∈ [0, ψa]` ALSO majorizes `Phi0Func` on `[0, ∞)`!
-  -- Proof: for `x0 ≤ ψa`, `g1Deriv x0 ≥ mab`! And at `x0`: `g1Func x0 + g1'(x0)(t - x0)`:
-  --   Wait: for `t ≥ ψa`, `g1Func x0 + g1'(x0)(t - x0) ≥ g1Func ψa + g1'(x0)(t - ψa) ≥ g1Func ψa + mab (t - ψa) ≥ Phi0Func t`!
-  --   And for `t ≤ ψa`: `Phi0Func t ≤ g1Func t ≤ g1Func x0 + g1'(x0)(t - x0)` (since `Phi0Func ≤ g1Func` on `[0, π/12]` and `ψa < 0.236 < 0.261 < π/12`!)!
   have hPhi0_le_g1_left : ∀ t ∈ Set.Icc (0 : ℝ) ψa, Phi0Func t ≤ g1Func t := by
     intro t ht
     have ht_psi0 : t ≤ psi0 := by linarith [ht.2, psi0_bounds.1]
     simp only [Phi0Func, ht_psi0, ↓reduceIte, g1Func]
     -- `g1 t - Phi0 t = (1/cos t - 1) - 4 sin t (1 - cos t) = ((1 - cos t)/cos t) * (1 - 2 sin(2t)) ≥ 0`
-    -- since `2t ≤ 2 ψa < 0.472 < π/6` (`sin(2t) ≤ 2t < 0.5`)!
+    -- since `2t ≤ 2 ψa < 0.472 < π/6` (`sin(2t) ≤ 2t < 0.5`).
     have hcos_pos : 0 < Real.cos t :=
       Real.cos_pos_of_mem_Ioo ⟨by linarith [ht.1, Real.pi_pos], by linarith [ht.2, pi_gt_31415926]⟩
     have h1mc : 0 ≤ 1 - Real.cos t := by linarith [Real.cos_le_one t]
@@ -751,9 +747,9 @@ lemma Fmaster_eq_three_piece :
       calc Phi0Func t ≤ g1Func ψa + mab * (t - ψa) := hCommonMaj_Phi0 t ht
         _ ≤ (g1Func x0 + g1Deriv x0 * (ψa - x0)) + g1Deriv x0 * (t - ψa) := by nlinarith
         _ = g1Func x0 + g1Deriv x0 * (t - x0) := by ring
-  -- Every tangent to `Phi0Func` at `x0 ≥ ψb` ALSO majorizes `g1Func` on `[0, 0.30]`!
+  -- Every tangent to `Phi0Func` at `x0 ≥ ψb` ALSO majorizes `g1Func` on `[0, 0.30]`.
   -- Proof: for `x0 ≥ ψb`, `Phi0Deriv x0 ≤ mab`, and for `t ∈ [0, 0.30]`, `t < ψb`, so
-  -- `g1Func t ≤ g1Func ψa + mab * (t - ψa) = Phi0Func ψb + mab * (t - ψb) ≤ Phi0Func ψb + Phi0'(x0)*(t - ψb) ≤ Phi0Func x0 + Phi0'(x0)*(t - x0)`!
+  -- `g1Func t ≤ g1Func ψa + mab * (t - ψa) = Phi0Func ψb + mab * (t - ψb) ≤ Phi0Func ψb + Phi0'(x0)*(t - ψb) ≤ Phi0Func x0 + Phi0'(x0)*(t - x0)`.
   have hTan_right : ∀ x0 : ℝ, ψb ≤ x0 →
       (∀ t ∈ Set.Icc (0 : ℝ) (3 / 10 : ℝ), g1Func t ≤ Phi0Func x0 + Phi0Deriv x0 * (t - x0)) ∧
       (∀ t : ℝ, 0 ≤ t → Phi0Func t ≤ Phi0Func x0 + Phi0Deriv x0 * (t - x0)) := by
@@ -770,7 +766,7 @@ lemma Fmaster_eq_three_piece :
       _ ≤ Phi0Func ψb + Phi0Deriv x0 * (t - ψb) := by nlinarith [ht.2, hb1]
       _ ≤ (Phi0Func x0 + Phi0Deriv x0 * (ψb - x0)) + Phi0Deriv x0 * (t - ψb) := by linarith
       _ = Phi0Func x0 + Phi0Deriv x0 * (t - x0) := by ring
-  -- Now prove `Fmaster t = f3 t` for ALL `t ≥ 0`!
+  -- Now prove `Fmaster t = f3 t` for all `t ≥ 0`.
   have hBddBelow : ∀ t : ℝ, 0 ≤ t →
       BddBelow {y : ℝ | ∃ a b : ℝ,
         (∀ u ∈ Set.Icc (0 : ℝ) (3 / 10 : ℝ), g1Func u ≤ a * u + b) ∧
@@ -842,8 +838,6 @@ lemma Fmaster_eq_three_piece :
 lemma Fmaster_concaveOn : ConcaveOn ℝ (Set.Ici (0 : ℝ)) Fmaster := by
   obtain ⟨ψa, ψb, mab, ha1, ha2, hb1, hb2, hm1, hm2, hga, hpb, htan, hL, hM, hR⟩ :=
     Fmaster_eq_three_piece
-  -- Every `t ≥ 0` has an admissible affine majorant `a*u + b` equal to `Fmaster t` at `t`!
-  -- Actually even simpler: directly from `Fmaster` as pointwise `sInf` of affine majorants!
   refine ⟨convex_Ici 0, fun x hx y hy a b ha hb hab => ?_⟩
   have hne : {v : ℝ | ∃ m c : ℝ,
       (∀ u ∈ Set.Icc (0 : ℝ) (3 / 10 : ℝ), g1Func u ≤ m * u + c) ∧
@@ -1079,7 +1073,7 @@ lemma melzakBDeriv_zero : melzakBDeriv 0 = 2 := by
   nlinarith
 
 lemma g1_lt_melzakB {ψ : ℝ} (h0 : 0 < ψ) (h30 : ψ ≤ 3 / 10) : g1Func ψ < melzakB ψ := by
-  -- Show `(B - g1)''(x) > 0` on `(0, 0.30]`, with `(B - g1)(0) = 0` and `(B - g1)'(0) = 0`!
+  -- Show `(B - g1)''(x) > 0` on `(0, 0.30]`, with `(B - g1)(0) = 0` and `(B - g1)'(0) = 0`.
   have hpi := pi_gt_31415926
   have hDeriv2 : ∀ x ∈ Set.Ioo (0 : ℝ) (3 / 10 : ℝ),
       0 < (-(2 * (rhoTri x ^ 4 - 1)) / (rhoTri x ^ 2 * Real.sqrt (4 * rhoTri x ^ 2 - 1))) -
@@ -1090,15 +1084,6 @@ lemma g1_lt_melzakB {ψ : ℝ} (h0 : 0 < ψ) (h30 : ψ ≤ 3 / 10) : g1Func ψ <
     have hsin_pos : 0 < Real.sin x := Real.sin_pos_of_pos_of_lt_pi hx.1 (by linarith [hx.2])
     have hcos_gt : (95 / 100 : ℝ) < Real.cos x := by
       have hc := cos_ge_deg2 (le_of_lt hx.1); nlinarith [hx.1, hx.2]
-    -- Show `2 * (ρ^4 - 1) / (ρ^2 * √(4ρ^2 - 1)) < 8 * sin x`, while `-g1''(x) > 11 * sin x`!
-    -- Indeed `ρ - 1 = cos x - 1 + √3 sin x ≤ √3 sin x`, and `ρ^4 - 1 = (ρ - 1)(ρ + 1)(ρ^2 + 1)`.
-    -- For `ρ ≥ 1`: `(ρ + 1)(ρ^2 + 1) ≤ 4 ρ^3` (actually `(ρ+1)(ρ^2+1)/(ρ^2 √(4ρ^2-1)) ≤ 4/√3`! Check:
-    -- `3 (ρ+1)^2 (ρ^2+1)^2 ≤ 16 ρ^4 (4ρ^2 - 1)` ↔ `(ρ-1)(61ρ^5 + 55ρ^4 + 27ρ^3 + 3ρ^2 - 9ρ - 3) + 16(ρ-1)...`
-    -- Even simpler: on `ρ ∈ [1, 1.55]` (`x ≤ 0.30` -> `ρ ≤ 1 + 1.74 * 0.30 = 1.522`),
-    -- `√(4ρ^2 - 1) ≥ √3 * ρ`? NO: `4ρ^2 - 1 ≥ 3ρ^2` ↔ `ρ^2 ≥ 1`!! YES!! `√(4ρ^2 - 1) ≥ √3 * ρ` FOR ALL `ρ ≥ 1`!!
-    -- AND `(ρ + 1)(ρ^2 + 1) / ρ^3 = (1 + 1/ρ)(1 + 1/ρ^2) ≤ 2 * 2 = 4` FOR ALL `ρ ≥ 1`!!
-    -- THEREFORE `2(ρ^4 - 1)/(ρ^2 √(4ρ^2 - 1)) ≤ 2(ρ - 1) * 4ρ^3 / (ρ^2 * √3 * ρ) = (8/√3)(ρ - 1) ≤ (8/√3)(√3 sin x) = 8 sin x`!!
-    -- OMG!! ZERO DEGREE-6 POLYNOMIALS — LITERALLY 3 LINES!!
     have hsq3 : Real.sqrt 3 * rhoTri x ≤ Real.sqrt (4 * rhoTri x ^ 2 - 1) := by
       have h1 : (Real.sqrt 3 * rhoTri x) ^ 2 ≤ 4 * rhoTri x ^ 2 - 1 := by
         rw [mul_pow, Real.sq_sqrt (by norm_num)]; nlinarith
@@ -1167,8 +1152,6 @@ lemma g1_lt_melzakB {ψ : ℝ} (h0 : 0 < ψ) (h30 : ψ ≤ 3 / 10) : g1Func ψ <
 lemma melzakB_ge_of_rho_ge {x rLo : ℝ} (hrLo : 1 ≤ rLo) (hGe : rLo ≤ rhoTri x) :
     Real.sqrt (rLo ^ 2 - 1 / 4) - Real.sqrt 3 / 2 + x / 2 - Real.pi / 12 +
       (1 / 2) * Real.arcsin (1 / (2 * rLo)) ≤ melzakB x := by
-  -- Actually `f(r) = √(r² - 1/4) + (1/2) arcsin(1/(2r))` is strictly increasing for `r ≥ 1`
-  -- (`f'(r) = r/√(r² - 1/4) - 1/(4 r² √(1 - 1/(4r²))) = (2r² - 1/2)/(2r √(r² - 1/4)) > 0`)!
   let f (r : ℝ) : ℝ := Real.sqrt (r ^ 2 - 1 / 4) + (1 / 2) * Real.arcsin (1 / (2 * r))
   have hMono : MonotoneOn f (Set.Ici 1) := by
     apply monotoneOn_of_deriv_nonneg (convex_Ici 1)
@@ -1458,7 +1441,7 @@ lemma Phi0_lt_melzakB {ψ : ℝ} (h0 : 0 < ψ) (hpi3 : ψ ≤ Real.pi / 3) : Phi
   have hpiu := pi_lt_31415927
   have h3l := sqrt3_gt
   have h3u := sqrt3_lt
-  -- Region 1: `(0, 0.20]` via `(B - Phi0)'' > 0` (`-B'' < 0.98 < 1 ≤ -Phi0''`)!
+  -- Region 1: `(0, 0.20]` via `(B - Phi0)'' > 0` (`-B'' < 0.98 < 1 ≤ -Phi0''`).
   by_cases h1 : ψ ≤ 2 / 10
   · have hD2 : ∀ x ∈ Set.Ioo (0 : ℝ) (2 / 10 : ℝ),
         0 < (-(2 * (rhoTri x ^ 4 - 1)) / (rhoTri x ^ 2 * Real.sqrt (4 * rhoTri x ^ 2 - 1))) -
@@ -1570,7 +1553,7 @@ lemma two_sin_gt_Phi0 {ψ : ℝ} (h0 : 0 < ψ) (hpi2 : ψ ≤ Real.pi / 2) : Phi
   have hpil := pi_gt_31415926
   have hpiu := pi_lt_31415927
   by_cases hle : ψ ≤ psi0
-  · -- On `(0, psi0]`, show `d(t) = 2 sin t - (2t - (1/cos t - 1))` has `d(0) = 0` and `d'(t) > 0`!
+  · -- On `(0, psi0]`, show `d(t) = 2 sin t - (2t - (1/cos t - 1))` has `d(0) = 0` and `d'(t) > 0`.
     let d (t : ℝ) : ℝ := 2 * Real.sin t - (2 * t - (1 / Real.cos t - 1))
     have hMono : StrictMonoOn d (Set.Icc 0 psi0) := by
       apply strictMonoOn_of_deriv_pos (convex_Icc _ _)
@@ -1594,7 +1577,7 @@ lemma two_sin_gt_Phi0 {ψ : ℝ} (h0 : 0 < ψ) (hpi2 : ψ ≤ Real.pi / 2) : Phi
         rw [hd.deriv]
         -- `2 cos x - 2 + sin x / cos^2 x = (sin x - 2 cos^2 x (1 - cos x)) / cos^2 x > 0`
         -- Since `1 - cos x = sin^2 x / (1 + cos x)`, `2 cos^2 x (1 - cos x) = sin x * (2 cos^2 x sin x / (1 + cos x))`
-        -- and `sin x ≤ sin psi0 < 0.62`, `cos^2 x ≤ 1`, `1 + cos x > 1.78`, so `2 cos^2 x sin x / (1 + cos x) < 1.24 / 1.78 < 0.70 < 1`!
+        -- and `sin x ≤ sin psi0 < 0.62`, `cos^2 x ≤ 1`, `1 + cos x > 1.78`, so `2 cos^2 x sin x / (1 + cos x) < 1.24 / 1.78 < 0.70 < 1`.
         have hsin_pos : 0 < Real.sin x := Real.sin_pos_of_pos_of_lt_pi hx.1 (by linarith [hx.2, psi0_bounds.2])
         have hsin_le : Real.sin x < 62 / 100 := by
           have h1 := Real.sin_lt_sin_of_lt_of_le_pi_div_two (by linarith [hx.1]) (le_of_lt psi0_mem.2) hx.2
@@ -1606,7 +1589,7 @@ lemma two_sin_gt_Phi0 {ψ : ℝ} (h0 : 0 < ψ) (hpi2 : ψ ≤ Real.pi / 2) : Phi
         have hcs := Real.cos_sq_add_sin_sq x
         have hNum : 0 < Real.sin x - 2 * Real.cos x ^ 2 * (1 - Real.cos x) := by
           -- Multiply by `1 + cos x > 0`:
-          -- `(1 + cos x) * (sin x - 2 cos^2 x (1 - cos x)) = sin x * (1 + cos x - 2 cos^2 x * sin x)`!
+          -- `(1 + cos x) * (sin x - 2 cos^2 x (1 - cos x)) = sin x * (1 + cos x - 2 cos^2 x * sin x)`.
           have hId : (1 + Real.cos x) * (Real.sin x - 2 * Real.cos x ^ 2 * (1 - Real.cos x)) =
               Real.sin x * (1 + Real.cos x - 2 * Real.cos x ^ 2 * Real.sin x) := by nlinarith
           have hFac : 0 < 1 + Real.cos x - 2 * Real.cos x ^ 2 * Real.sin x := by
@@ -1625,7 +1608,7 @@ lemma two_sin_gt_Phi0 {ψ : ℝ} (h0 : 0 < ψ) (hpi2 : ψ ≤ Real.pi / 2) : Phi
     simp only [Phi0Func, hle, ↓reduceIte]
     dsimp only [d] at h1
     linarith
-  · -- On `(psi0, π/2]`: strictly concave `2 sin t - (bSuper + t)` is positive at both endpoints `psi0` and `π/2`!
+  · -- On `(psi0, π/2]`: strictly concave `2 sin t - (bSuper + t)` is positive at both endpoints `psi0` and `π/2`.
     push Not at hle
     have hSinConc : ConcaveOn ℝ (Set.Icc 0 (Real.pi / 2)) (fun t => 2 * Real.sin t) := by
       refine AntitoneOn.concaveOn_of_deriv (convex_Icc _ _)
@@ -1660,7 +1643,7 @@ lemma two_sin_gt_Phi0 {ψ : ℝ} (h0 : 0 < ψ) (hpi2 : ψ ≤ Real.pi / 2) : Phi
     have hlt0 : 0 < lam := div_pos (by linarith) hden
     nlinarith
 
-/-- **Theorem 4.3 (Admissibility and Outward Breakpoints of `F_master`):** 100% unconditional! -/
+/-- **Theorem 4.3 (Admissibility and Outward Breakpoints of `F_master`):** -/
 theorem thm_4_3_Fmaster_admissible_proof :
     (666239 / 1000000 : ℝ) < psi0 ∧ psi0 < (666240 / 1000000 : ℝ) ∧
     (394219 / 1000000 : ℝ) < bSuper ∧ bSuper < (394220 / 1000000 : ℝ) ∧
@@ -1721,7 +1704,7 @@ theorem thm_4_3_Fmaster_admissible_proof :
           linarith
         · simp [Phi0Deriv, hle]
     have hPiece : ∀ t : ℝ, 0 ≤ t → ∀ u : ℝ, t ≤ u → (u - t) ≤ Fmaster u - Fmaster t := by
-      -- Combine the 3 monotone pieces `[0, ψa]`, `[ψa, ψb]`, `[ψb, ∞)`!
+      -- Combine the 3 monotone pieces `[0, ψa]`, `[ψa, ψb]`, `[ψb, ∞)`.
       have hStep1 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ ψa → b - a ≤ Fmaster b - Fmaster a := by
         intro a b ha hab hb
         rw [hL a ⟨ha, le_trans hab hb⟩, hL b ⟨le_trans ha hab, hb⟩]
@@ -1843,7 +1826,7 @@ lemma Fmaster_monotoneOn : MonotoneOn Fmaster (Set.Ici (0 : ℝ)) := by
     thm_4_3_Fmaster_admissible_proof
   intro x hx y hy hxy
   -- Since `Fmaster` is `g1Func` (`g1' ≥ 1.4 > 0`), tangent (`mab > 1`), `Phi0Func` (`Phi0' ≥ 1 > 0`),
-  -- `Fmaster` is monotone on `[0, ∞)`!
+  -- `Fmaster` is monotone on `[0, ∞)`.
   have h1 : ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ ψa → Fmaster a ≤ Fmaster b := by
     intro a b ha hab hb
     rw [hL a ⟨ha, le_trans hab hb⟩, hL b ⟨le_trans ha hab, hb⟩]
@@ -1926,10 +1909,6 @@ lemma phi064_add_le_Phi064_half {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
 
 lemma Fmaster_le_L031 {ψ : ℝ} (h0 : 0 ≤ ψ) :
     Fmaster ψ ≤ (5423 / 100000 : ℝ) + (166364 / 100000 : ℝ) * ψ := by
-  -- Directly from the affine-envelope definition of `Fmaster`: just check `L_{0.31}^+` majorizes
-  -- `g1Func` on `[0, 0.30]` and `Phi0Func` on `[0, ∞)`!
-  -- Actually `L_{0.31}^+` lies strictly above the tangent to `Phi0Func` at `0.31`, which lies above `Phi0Func`
-  -- everywhere on `[0, ∞)` and above `g1Func` on `[0, 0.30]`!
   have hTanP : ∀ t : ℝ, 0 ≤ t →
       Phi0Func t ≤ Phi0Func (31 / 100) + Phi0Deriv (31 / 100) * (t - 31 / 100) := fun t ht =>
     concaveIci_le_tangent Phi0Func_concaveOn (x0 := 31 / 100) (by norm_num) ht
@@ -1988,7 +1967,7 @@ lemma Fmaster_le_L031 {ψ : ℝ} (h0 : 0 ≤ ψ) :
       norm_num at hc1l hc1u hc2l hc2u ⊢
       constructor <;> linarith
     nlinarith [ht.1, ht.2]
-  -- Apply `Fmaster_least_concave` to the affine (hence concave!) function `t ↦ 0.05423 + 1.66364 * t`:
+  -- Apply `Fmaster_least_concave` to the affine (hence concave) function `t ↦ 0.05423 + 1.66364 * t`:
   have hAffConc : ConcaveOn ℝ (Set.Ici (0 : ℝ)) (fun t => (5423 / 100000 : ℝ) + (166364 / 100000 : ℝ) * t) := by
     refine ⟨convex_Ici 0, fun x _ y _ a b _ _ hab => ?_⟩
     simp only [smul_eq_mul]

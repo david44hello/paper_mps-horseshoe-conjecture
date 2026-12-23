@@ -9,22 +9,19 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import MPSHorseshoe.Defs.SteinerEngine
-public import MPSHorseshoe.Defs.ExternalInputs
+public import MPSHorseshoe.Defs.Auxiliary
 public import MPSHorseshoe.Proofs.Lane2.TrigBounds
 public import MPSHorseshoe.Proofs.Lane2.FmasterAdmissible
 public import MPSHorseshoe.Proofs.Lane2.SteinerSplit
 public import MPSHorseshoe.Proofs.Lane2.SteinerCherry
 
 /-!
-# Master Circle-Steiner Lower Bound (Theorem 4.2)
+# Master Circle-Steiner Lower Bound for trees (first part of Theorem 4.2)
 
-Proves `thm_4_2_master_engine_proof`:
-- Part (1) (100% unconditional): for every `W` satisfying `AdmissibleW W` (`(A1)–(A4)`), every `k ≥ 2`,
-  every `S : CircleTerminals k`, every maximum-gap index `iMax`, and every minimal planar
-  Euclidean Steiner tree `T : CircleSteinerTree S`, `gapSumOmit W S iMax < T.length`;
-- Part (2) (via `MDMExistenceAndSMT.smt_dominates_continuum`): extension to every compact connected
-  finite-`ℋ¹` continuum `T ⊂ ℂ` spanning `S`.
+`thm_4_2_master_engine_tree`: for every `W` satisfying `AdmissibleW W` (`(A1)–(A4)`), every `k ≥ 2`,
+every `S : CircleTerminals k`, every maximum-gap index `iMax`, and every planar tree
+`T : CircleSteinerTree S` with the local conditions `IsMinimalPlanar`, `gapSumOmit W S iMax < T.length`.
+The step to every compact connected set that contains the terminals is in `Rows/Master.lean`.
 -/
 
 @[expose] public section
@@ -125,7 +122,7 @@ private lemma cherry_step_ineq (W : ℝ → ℝ) (hW : AdmissibleW W)
       halfGap S_red t = halfGap (shiftTerminals S i) ⟨t.val + 1, by omega⟩)
     (iMax_red : Fin (k - 1)) (hiMax_red : IsMaxGapIdx S_red iMax_red) :
     gapSumOmit W S iMax - gapSumOmit W S_red iMax_red < dist (unitPt ϑ) (rhoTri (halfGap S i) : ℂ) := by
-  -- Work on `S' := shiftTerminals S i` (so cherry `i` is gap `0`, `ψ_R = halfGap S' 1`, `ψ_L = halfGap S' (k-1)`!):
+  -- Work on `S' := shiftTerminals S i` (so cherry `i` is gap `0`, `ψ_R = halfGap S' 1`, `ψ_L = halfGap S' (k-1)`.):
   let S' := shiftTerminals S i
   obtain ⟨hiMax', hGapShift⟩ := shiftTerminals_gapSumOmit W S i iMax hiMax
   let iM : Fin k := ⟨(iMax.val + k - i.val) % k, Nat.mod_lt _ (by omega)⟩
@@ -169,7 +166,7 @@ private lemma cherry_step_ineq (W : ℝ → ℝ) (hW : AdmissibleW W)
   have ht0NeL : t0 ≠ tL := fun h => by have := congrArg Fin.val h; simp [t0, tL] at this; omega
   let sMid : Finset (Fin (k - 1)) := (Finset.univ.erase t0).erase tL
   let sMidS' : Finset (Fin k) := ((Finset.univ.erase ⟨0, by omega⟩).erase ⟨1, by omega⟩).erase ⟨k - 1, by omega⟩
-  -- Sum of `W` over `sMid` equals sum of `W` over `sMidS'`!
+  -- Sum of `W` over `sMid` equals sum of `W` over `sMidS'`.
   have hMidSum : (∑ t ∈ sMid, W (halfGap S_red t)) = ∑ j ∈ sMidS', W (halfGap S' j) := by
     refine Finset.sum_bij (fun t _ => (⟨t.val + 1, by have := t.isLt; omega⟩ : Fin k)) ?_ ?_ ?_ ?_
     · intro t ht
@@ -212,14 +209,14 @@ private lemma cherry_step_ineq (W : ℝ → ℝ) (hW : AdmissibleW W)
         hS'0]
     ring
   rw [← hGapShift]
-  -- Now split into Case I (`iM = 1` or `iM = k - 1`) vs Case II & III (`1 < iM < k - 1`)!
+  -- Now split into Case I (`iM = 1` or `iM = k - 1`) vs Case II & III (`1 < iM < k - 1`).
   have hGapRed_eq_add : ∀ t : Fin (k - 1), gapSumOmit W S_red iMax_red + W (halfGap S_red iMax_red) =
       W (halfGap S_red t0) + W (halfGap S_red tL) + ∑ x ∈ sMid, W (halfGap S_red x) := fun _ => by
     unfold gapSumOmit; rw [Finset.sum_erase_add _ _ (Finset.mem_univ iMax_red), hSumAllR]
   have hGapS'_eq_add : gapSumOmit W S' iM + W (halfGap S' iM) =
       W ψ + W (halfGap S' ⟨1, by omega⟩) + W (halfGap S' ⟨k - 1, by omega⟩) + ∑ j ∈ sMidS', W (halfGap S' j) := by
     unfold gapSumOmit; rw [Finset.sum_erase_add _ _ (Finset.mem_univ iM), hSumAllS']
-  -- Helper: check `(i - 1) % k = iMax` iff `iM = k - 1`, and `(i + 1) % k = iMax` iff `iM = 1`!
+  -- Helper: check `(i - 1) % k = iMax` iff `iM = k - 1`, and `(i + 1) % k = iMax` iff `iM = 1`.
   have hiM_adj : (iM.val = 1 ∨ iM.val = k - 1) → ψ ≤ Real.pi / 3 := by
     intro h
     apply hAdjOrSmall
@@ -240,13 +237,13 @@ private lemma cherry_step_ineq (W : ℝ → ℝ) (hW : AdmissibleW W)
         rw [Nat.mod_eq_of_lt (by omega)]; omega
       · rw [Nat.mod_eq_of_lt (by omega)] at hL
         rw [show i.val + k - 1 = (i.val - 1) + k by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]; omega
-  -- Helper: in `S'`, every gap `j ∈ sMidS'` satisfies `halfGap S' j ≤ halfGap S' iM`!
+  -- Helper: in `S'`, every gap `j ∈ sMidS'` satisfies `halfGap S' j ≤ halfGap S' iM`.
   by_cases hCaseI : iM.val = 1 ∨ iM.val = k - 1
-  · -- **CASE I (`iM ∈ {1, k - 1}`):** here `ψ ≤ π / 3`!
+  · -- **CASE I (`iM ∈ {1, k - 1}`):** here `ψ ≤ π / 3`.
     have hψ_pi3 : ψ ≤ Real.pi / 3 := hiM_adj hCaseI
     have hA3 : W ψ < melzakB ψ := hW.2.2.2.2.1 ψ hψ_pos hψ_pi3
-    -- Note that in `S_red`, EVERY gap `t ∈ sMid` equals `halfGap S' (t+1) ≤ halfGap S' iM < halfGap S_red t0` or `tL`!
-    -- Therefore `iMax_red` is EITHER `t0` OR `tL` (up to equal-value ties — pick max of `t0, tL`)!
+    -- Note that in `S_red`, every gap `t ∈ sMid` equals `halfGap S' (t+1) ≤ halfGap S' iM < halfGap S_red t0` or `tL`.
+    -- Therefore `iMax_red` is EITHER `t0` OR `tL` (up to equal-value ties — pick max of `t0, tL`).
     have hMaxIn0L : IsMaxGapIdx S_red t0 ∨ IsMaxGapIdx S_red tL := by
       have hMaxT : ∀ t : Fin (k - 1), halfGap S_red t ≤ max (halfGap S_red t0) (halfGap S_red tL) := by
         intro t
@@ -286,7 +283,7 @@ private lemma cherry_step_ineq (W : ℝ → ℝ) (hW : AdmissibleW W)
             (le_of_lt (halfGap_pos S' _)) (by linarith [hGapLast]) htLLe
           linarith [hGapLast]
         rw [hGapS', hGapR, hMidSum]; linarith
-      · -- Subcase Ib (`tL` is largest in `S_red`, flip!):
+      · -- Subcase Ib (`tL` is largest in `S_red`, flip):
         rw [gapSumOmit_eq_of_isMax W S_red hiMax_red hML]
         have hGapR : gapSumOmit W S_red tL = W (halfGap S_red t0) + ∑ t ∈ sMid, W (halfGap S_red t) := by
           unfold gapSumOmit
@@ -301,12 +298,12 @@ private lemma cherry_step_ineq (W : ℝ → ℝ) (hW : AdmissibleW W)
             (le_of_lt (halfGap_pos S' _)) (by linarith [hGap0]) ht0Le
           linarith [hGap0]
         rw [hGapS', hGapR, hMidSum]; linarith
-    · -- `iM = k - 1` (`ψ_L` was largest): symmetric!
+    · -- `iM = k - 1` (`ψ_L` was largest): symmetric.
       have hiMEq : iM = ⟨k - 1, by omega⟩ := Fin.ext hiML
       have hGapS' : gapSumOmit W S' iM = W ψ + W (halfGap S' ⟨1, by omega⟩) + ∑ j ∈ sMidS', W (halfGap S' j) := by
         rw [hiMEq] at hGapS'_eq_add ⊢; linarith
       rcases hMaxIn0L with hM0 | hML
-      · -- Subcase Ib (`t0` is largest in `S_red`, flip!):
+      · -- Subcase Ib (`t0` is largest in `S_red`, flip):
         rw [gapSumOmit_eq_of_isMax W S_red hiMax_red hM0]
         have hGapR : gapSumOmit W S_red t0 = W (halfGap S_red tL) + ∑ t ∈ sMid, W (halfGap S_red t) := by
           unfold gapSumOmit
@@ -333,7 +330,7 @@ private lemma cherry_step_ineq (W : ℝ → ℝ) (hW : AdmissibleW W)
             (le_of_lt (halfGap_pos S' _)) (by linarith [hGap0]) ht0Le
           linarith [hGap0]
         rw [hGapS', hGapR, hMidSum]; linarith
-  · -- **CASES II & III (`iM ∈ sMidS'`, i.e., `1 < iM.val < k - 1`, so `k ≥ 4`!):**
+  · -- **CASES II & III (`iM ∈ sMidS'`, i.e., `1 < iM.val < k - 1`, so `k ≥ 4`.):**
     push Not at hCaseI
     have hiM_gt1 : 1 < iM.val := by omega
     have hiM_ltL : iM.val < k - 1 := by have := iM.isLt; omega
@@ -357,7 +354,7 @@ private lemma cherry_step_ineq (W : ℝ → ℝ) (hW : AdmissibleW W)
       have h2 := Finset.sum_erase_add sMidS' (fun j => W (halfGap S' j)) hiM_memS'
       linarith [hGapS'_eq_add]
     by_cases hCaseII : max (halfGap S_red t0) (halfGap S_red tL) ≤ halfGap S' iM
-    · -- **CASE II (`tM` stays largest in `S_red`!):**
+    · -- **CASE II (`tM` stays largest in `S_red`):**
       have hMaxTM : IsMaxGapIdx S_red tM := by
         intro t
         rw [htM_gap]
@@ -399,7 +396,7 @@ private lemma cherry_step_ineq (W : ℝ → ℝ) (hW : AdmissibleW W)
         linarith [melzakB_pi_div_three_sub_lt, sqrt3_gt]
     · -- **CASE III (`max (halfGap S_red t0) (halfGap S_red tL) > halfGap S' iM`):**
       push Not at hCaseII
-      -- `iMax_red` is EITHER `t0` OR `tL`!
+      -- `iMax_red` is EITHER `t0` OR `tL`.
       have hMax0L : IsMaxGapIdx S_red t0 ∨ IsMaxGapIdx S_red tL := by
         have hAll : ∀ t : Fin (k - 1), halfGap S_red t ≤ max (halfGap S_red t0) (halfGap S_red tL) := by
           intro t
@@ -454,7 +451,7 @@ private lemma cherry_step_ineq (W : ℝ → ℝ) (hW : AdmissibleW W)
           have hMgeψ : ψ ≤ halfGap S' iM := by rw [← hS'0]; exact hiMax' ⟨0, by omega⟩
           have hC3 := melzakB_caseIII_bound (le_of_lt hpi3) hψ_le
           linarith
-      · -- `tL` is largest in `S_red`: symmetric!
+      · -- `tL` is largest in `S_red`: symmetric.
         rw [gapSumOmit_eq_of_isMax W S_red hiMax_red hML]
         have hGapR : gapSumOmit W S_red tL =
             W (halfGap S_red t0) + W (halfGap S' iM) + ∑ t ∈ sMid.erase tM, W (halfGap S_red t) := by
@@ -495,7 +492,7 @@ private lemma cherry_step_ineq (W : ℝ → ℝ) (hW : AdmissibleW W)
 
 /-! ### Theorem 4.2: Master Circle-Steiner Lower Bound -/
 
-/-- Part (1) of Theorem 4.2 (100% unconditional): strong induction on `k ≥ 2`! -/
+/-- Part (1) of Theorem 4.2: strong induction on `k ≥ 2`. -/
 theorem thm_4_2_master_engine_tree (W : ℝ → ℝ) (hW : AdmissibleW W) :
     ∀ (k : ℕ) (S : CircleTerminals k) (iMax : Fin k), IsMaxGapIdx S iMax →
       ∀ (T : CircleSteinerTree S), T.IsMinimalPlanar → gapSumOmit W S iMax < T.length := by
@@ -506,7 +503,7 @@ theorem thm_4_2_master_engine_tree (W : ℝ → ℝ) (hW : AdmissibleW W) :
     by_cases hk2 : k = 2
     · subst hk2; exact master_base_k2 W hW S iMax hiMax T
     · have hk3 : 3 ≤ k := by have := S.hk; omega
-      -- Step 1: check if some terminal has degree `2` (non-full)!
+      -- Step 1: check if some terminal has degree `2` (non-full).
       by_cases hDeg2 : ∃ p : Fin k, T.deg ⟨p.val, Nat.lt_add_right T.nSteiner p.isLt⟩ = 2
       · obtain ⟨p, hpDeg⟩ := hDeg2
         have hWMono : MonotoneOn W (Set.Icc 0 (Real.pi / 2)) :=
@@ -516,7 +513,7 @@ theorem thm_4_2_master_engine_tree (W : ℝ → ℝ) (hW : AdmissibleW W) :
         have hIH1 := ih k₁ hk₁ S₁ iMax₁ hMax₁ T₁ hMin₁
         have hIH2 := ih k₂ hk₂' S₂ iMax₂ hMax₂ T₂ hMin₂
         linarith
-      · -- Step 2: `T.IsFull` (every terminal has degree `1`)!
+      · -- Step 2: `T.IsFull` (every terminal has degree `1`).
         push Not at hDeg2
         have hFull : T.IsFull := ⟨hMin.2.1, fun i => by
           have h12 := hMin.2.2.1 i
@@ -529,7 +526,7 @@ theorem thm_4_2_master_engine_tree (W : ℝ → ℝ) (hW : AdmissibleW W) :
           by_cases hk3eq : k = 3
           · subst hk3eq
             obtain ⟨j₀, hAll⟩ := full_k3_all_cherries S T hFull
-            -- Pick the smaller of the two non-max gaps of `Fin 3` (`≤ π / 3`)!
+            -- Pick the smaller of the two non-max gaps of `Fin 3` (`≤ π / 3`).
             let sOther : Finset (Fin 3) := Finset.univ.erase iMax
             have hne : sOther.Nonempty := by
               have hcard : sOther.card = 2 := by rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
@@ -537,7 +534,7 @@ theorem thm_4_2_master_engine_tree (W : ℝ → ℝ) (hW : AdmissibleW W) :
             obtain ⟨i, hiMem, hiMin⟩ := Finset.exists_min_image sOther (halfGap S) hne
             have hiNe : i ≠ iMax := (Finset.mem_erase.1 hiMem).1
             refine ⟨i, j₀, hiNe, hAll i, fun _ => ?_⟩
-            -- Sum of the 3 gaps is `π`, and `halfGap S i ≤ halfGap S j` for both other gaps `j ≠ i`, so `3 * halfGap S i ≤ π`!
+            -- Sum of the 3 gaps is `π`, and `halfGap S i ≤ halfGap S j` for both other gaps `j ≠ i`, so `3 * halfGap S i ≤ π`.
             have hLeAll : ∀ j : Fin 3, halfGap S i ≤ halfGap S j := fun j => by
               by_cases hj : j = iMax
               · rw [hj]; exact hiMax i
@@ -551,11 +548,11 @@ theorem thm_4_2_master_engine_tree (W : ℝ → ℝ) (hW : AdmissibleW W) :
             obtain ⟨i₁, i₂, j₁, j₂, _, h12, h12a, h21a, hC1, hC2⟩ :=
               full_has_two_cherries hk4 S T hFull hMin.1
             by_cases h1Max : i₁ = iMax
-            · -- `i₁ = iMax`, so `i₂ ≠ iMax` is strictly NON-ADJACENT to `iMax`!
+            · -- `i₁ = iMax`, so `i₂ ≠ iMax` is strictly NON-ADJACENT to `iMax`.
               refine ⟨i₂, j₂, fun h => h12 (h1Max.trans h.symm), hC2, fun hAdj => ?_⟩
               exfalso
               rcases hAdj with hL | hR
-              · -- `(i₂ + k - 1) % k = i₁` implies `(i₁ + 1) % k = i₂`, contradicting `h12a`!
+              · -- `(i₂ + k - 1) % k = i₁` implies `(i₁ + 1) % k = i₂`, contradicting `h12a`.
                 rw [← h1Max] at hL
                 have hi1 := i₁.isLt; have hi2 := i₂.isLt
                 by_cases h0 : i₂.val = 0
@@ -580,7 +577,7 @@ theorem thm_4_2_master_engine_tree (W : ℝ → ℝ) (hW : AdmissibleW W) :
                     have : (i₂.val + 1) % k = i₁.val := by rw [Nat.mod_eq_of_lt (by omega)]; omega
                     exact h21a this
                 · rw [← h2Max] at hR; exact h12a hR
-              · -- Neither `i₁` nor `i₂` is `iMax`! Pick the smaller one (`≤ π / 3`)!
+              · -- Neither `i₁` nor `i₂` is `iMax`. Pick the smaller one (`≤ π / 3`).
                 have hSum3 : halfGap S i₁ + halfGap S i₂ + halfGap S iMax ≤ Real.pi := by
                   have hSub : ({i₁, i₂, iMax} : Finset (Fin k)) ⊆ Finset.univ := Finset.subset_univ _
                   have hS := Finset.sum_le_sum_of_subset_of_nonneg hSub (fun j _ _ => le_of_lt (halfGap_pos S j))
@@ -605,20 +602,6 @@ theorem thm_4_2_master_engine_tree (W : ℝ → ℝ) (hW : AdmissibleW W) :
         have hStep := cherry_step_ineq W hW hk3 S i iMax hiMax hiNeMax hAdjSmall S_red ϑ hϑ1 hϑ2
           hGap0 hGapLast hGapMid iMax_red hiMax_red
         linarith
-
-/-- **Theorem 4.2 (Master Circle-Steiner Lower Bound):** exact statement matching `Paper/Statements.lean`! -/
-theorem thm_4_2_master_engine_proof
-    (W : ℝ → ℝ) (hW : AdmissibleW W)
-    {k : ℕ} (S : CircleTerminals k)
-    (iMax : Fin k) (hiMax : IsMaxGapIdx S iMax) :
-    (∀ (T : CircleSteinerTree S), T.IsMinimalPlanar → gapSumOmit W S iMax < T.length) ∧
-    (MDMExistenceAndSMT → ∀ (T : Set ℂ), IsCompact T → IsConnected T →
-      (∀ i : Fin k, unitPt (S.angle i) ∈ T) → H1 T ≠ ⊤ →
-      gapSumOmit W S iMax < H1Real T) := by
-  refine ⟨fun T hMin => thm_4_2_master_engine_tree W hW k S iMax hiMax T hMin,
-    fun hMDM T hComp hConn hSpan hFin => ?_⟩
-  obtain ⟨T', hMin', hLe⟩ := hMDM.smt_dominates_continuum S T hComp hConn hSpan hFin
-  exact lt_of_lt_of_le (thm_4_2_master_engine_tree W hW k S iMax hiMax T' hMin') hLe
 
 end Lane2
 

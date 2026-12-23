@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# Copyright (c) 2026 Dave Goel. Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
+# Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
+
+if [[ ${1:-} == --test ]]; then
+    exec python3 -B scripts/audit.py --test
+fi
 
 for file in lean-toolchain lakefile.toml lake-manifest.json MPSHorseshoe.lean CLAIM_MAP.tsv; do
     if [[ ! -s "$file" ]]; then
@@ -10,7 +14,12 @@ for file in lean-toolchain lakefile.toml lake-manifest.json MPSHorseshoe.lean CL
     fi
 done
 
-export LEAN_NUM_THREADS="${LEAN_NUM_THREADS:-1}"
+if [[ ! -s FROZEN_STATEMENTS_SHA256SUMS ]]; then
+    echo "Missing or empty release input: FROZEN_STATEMENTS_SHA256SUMS" >&2
+    exit 1
+fi
+(cd .. && sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS)
+
 python3 -B scripts/audit.py --scan
 
 if [[ ! -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean ]]; then

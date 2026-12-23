@@ -11,14 +11,14 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import MPSHorseshoe.Defs.HorseshoeGeom
+public import MPSHorseshoe.Defs.Auxiliary
 public import MPSHorseshoe.Proofs.Lane2.TrigBounds
 public import MPSHorseshoe.Proofs.Lane2.OuterDiskAndPockets
 
 /-!
 # Elementary Polygonal Cross-Cut Separation in the Unit Disk
 
-100%-unconditional complex winding-number proof of `polygonal_crosscut_separates`:
+Winding-number proof of `polygonal_crosscut_separates`:
 any polygonal path `γ = [v_0, ..., v_m]` in `cl(B_1(0))` joining `unitPt α` to `unitPt β`
 (`0 < β - α < 2π`) whose interior stays strictly inside `B_1(0)` separates the two open
 arcs `(α, β)` and `(β, α + 2π)` of `S¹` inside `cl(B_1(0))`.
@@ -157,7 +157,7 @@ lemma polyWind_mem_two_pi_int {verts : List ℂ} {z : ℂ} (hz : z ∉ polyTrace
       unfold polyWind
       push_cast
       rw [Finset.sum_mul, Complex.exp_sum]
-      -- Each factor `exp (arg w * I) = w / ‖w‖` for `w ≠ 0`!
+      -- Each factor `exp (arg w * I) = w / ‖w‖` for `w ≠ 0`.
       have hFac : ∀ i : Fin verts.length,
           Complex.exp ((segAngle z (verts.get i) (verts.get (next i)) : ℂ) * Complex.I) =
           ((verts.get (next i) - z) / (verts.get i - z)) /
@@ -215,7 +215,7 @@ lemma polyWind_const_on_preconnected {verts : List ℂ} {K : Set ℂ}
   have hCont : ContinuousOn (polyWind verts) K := fun z hz =>
     (continuousAt_polyWind (Set.disjoint_left.1 hDisj hz)).continuousWithinAt
   have hImgConn : IsPreconnected (polyWind verts '' K) := hK.image _ hCont
-  -- Any two distinct values in `polyWind verts '' K` differ by at least `2π`, contradicting connectedness!
+  -- Any two distinct values in `polyWind verts '' K` differ by at least `2π`, contradicting connectedness.
   by_contra hne
   have hIcc : Set.Icc (min (polyWind verts x) (polyWind verts y))
       (max (polyWind verts x) (polyWind verts y)) ⊆ polyWind verts '' K := by
@@ -256,7 +256,7 @@ lemma polyWind_const_on_preconnected {verts : List ℂ} {K : Set ℂ}
     exact_mod_cast hreal
   omega
 
-/-- For `‖z‖` sufficiently large, `polyWind verts z = 0`! -/
+/-- For `‖z‖` sufficiently large, `polyWind verts z = 0`. -/
 lemma polyWind_eq_zero_of_large (verts : List ℂ) :
     ∃ R : ℝ, 0 < R ∧ ∀ z : ℂ, R ≤ ‖z‖ → z ∉ polyTrace verts ∧ polyWind verts z = 0 := by
   by_cases hlen : verts.length = 0
@@ -273,11 +273,6 @@ lemma polyWind_eq_zero_of_large (verts : List ℂ) :
     have hM_pos : 0 < M := lt_of_le_of_lt (norm_nonneg _) (hM_ge ⟨0, hpos⟩)
     let N : ℝ := (verts.length : ℝ)
     have hN_pos : 0 < N := by dsimp only [N]; exact_mod_cast hpos
-    -- Choose `R = (4 * N + 2) * M`! For `‖z‖ ≥ R` and any two vertices `p, q` with `‖p‖, ‖q‖ < M`:
-    -- `(q - z)/(p - z) = 1 + (q - p)/(p - z)` has `‖(q - p)/(p - z)‖ ≤ 2 M / (R - M) < 1 / (2 N)`!
-    -- For `w = 1 + u` with `‖u‖ ≤ 1 / (2 N) ≤ 1 / 2`: `|arg w| ≤ π * ‖u‖ / 2`? Even simpler:
-    -- `w.re ≥ 1 - 1/(2N) ≥ 1/2` and `|w.im| ≤ 1/(2N)`, so `|arg w| = arctan(|w.im|/w.re) ≤ |w.im|/w.re ≤ 1/N`!
-    -- Summing `N` terms gives `|polyWind verts z| ≤ N * (1 / N) = 1 < 2π`, so `k = 0`, `polyWind = 0`!!
     let R : ℝ := (4 * N + 2) * M
     refine ⟨R, by positivity, fun z hz => ?_⟩
     have hzNot : z ∉ polyTrace verts := by
@@ -401,7 +396,7 @@ lemma polyWind_eq_zero_of_large (verts : List ℂ) :
 /-! ### Main Polygonal Cross-Cut Separation Theorem in `cl(B_1(0))` -/
 
 /-- Crossing the single transverse segment `[2 e^{i(θ₁ + δ)}, 2 e^{i(θ₁ - δ)}]` along the ray
-    `t ↦ t • unitPt θ₁` from `t = 2 cos δ - ε` to `t = 2 cos δ + ε` changes `segAngle` by `+2π`! -/
+    `t ↦ t • unitPt θ₁` from `t = 2 cos δ - ε` to `t = 2 cos δ + ε` changes `segAngle` by `+2π`. -/
 lemma segAngle_cross_jump (θ₁ δ : ℝ) (hδ0 : 0 < δ) (hδ : δ < Real.pi / 4) :
     let p : ℂ := (2 : ℝ) • unitPt (θ₁ + δ)
     let q : ℂ := (2 : ℝ) • unitPt (θ₁ - δ)
@@ -411,7 +406,7 @@ lemma segAngle_cross_jump (θ₁ δ : ℝ) (hδ0 : 0 < δ) (hδ : δ < Real.pi /
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (2 * Real.pi)) := by
   intro p q
   have hsin_pos : 0 < Real.sin δ := Real.sin_pos_of_pos_of_lt_pi hδ0 (by linarith [Real.pi_pos])
-  -- Compute `(q - z) / (p - z)` for `z = (2 cos δ + s) • unitPt θ₁` (cancelling `unitPt θ₁`!):
+  -- Compute `(q - z) / (p - z)` for `z = (2 cos δ + s) • unitPt θ₁` (cancelling `unitPt θ₁`.):
   have hRatio : ∀ s : ℝ, s ≠ 0 →
       (q - ((2 * Real.cos δ + s) : ℝ) • unitPt θ₁) /
       (p - ((2 * Real.cos δ + s) : ℝ) • unitPt θ₁) =
@@ -438,9 +433,9 @@ lemma segAngle_cross_jump (θ₁ δ : ℝ) (hδ0 : 0 < δ) (hδ : δ < Real.pi /
     have hD : s ^ 2 + 4 * Real.sin δ ^ 2 ≠ 0 := by positivity
     apply Complex.ext <;> simp <;> field_simp <;> ring
   -- For `0 < ε < 2 sin δ`:
-  -- at `+ε`: `re < 0`, `im > 0`, so `arg = π - arctan(im / (-re)) → π`!
-  -- at `-ε`: `re < 0`, `im < 0`, so `arg = -π + arctan((-im) / (-re)) → -π`!
-  -- Therefore difference `= 2π - 2 * arctan(4 ε sin δ / (4 sin² δ - ε²)) → 2π`!
+  -- at `+ε`: `re < 0`, `im > 0`, so `arg = π - arctan(im / (-re)) → π`.
+  -- at `-ε`: `re < 0`, `im < 0`, so `arg = -π + arctan((-im) / (-re)) → -π`.
+  -- Therefore difference `= 2π - 2 * arctan(4 ε sin δ / (4 sin² δ - ε²)) → 2π`.
   have hDiff : ∀ ε : ℝ, 0 < ε → ε < 2 * Real.sin δ →
       segAngle (((2 * Real.cos δ + ε) : ℝ) • unitPt θ₁) p q -
       segAngle (((2 * Real.cos δ - ε) : ℝ) • unitPt θ₁) p q =
@@ -459,7 +454,7 @@ lemma segAngle_cross_jump (θ₁ δ : ℝ) (hδ0 : 0 < δ) (hδ : δ < Real.pi /
       div_neg_of_neg_of_pos (by linarith) hDpos
     have hImPos : 0 < (4 * ε * Real.sin δ) / (ε ^ 2 + 4 * Real.sin δ ^ 2) :=
       div_pos (by positivity) hDpos
-    -- Use `Complex.arg_of_re_neg_of_im_nonneg` / `arg_of_re_neg_of_im_neg` (or `arg (conj w) = -arg w`!):
+    -- Use `Complex.arg_of_re_neg_of_im_nonneg` / `arg_of_re_neg_of_im_neg` (or `arg (conj w) = -arg w`):
     set wP : ℂ := ⟨(ε ^ 2 - 4 * Real.sin δ ^ 2) / (ε ^ 2 + 4 * Real.sin δ ^ 2),
       (4 * ε * Real.sin δ) / (ε ^ 2 + 4 * Real.sin δ ^ 2)⟩
     set wM : ℂ := ⟨(ε ^ 2 - 4 * Real.sin δ ^ 2) / (ε ^ 2 + 4 * Real.sin δ ^ 2),
@@ -526,7 +521,7 @@ lemma segAngle_cross_jump (θ₁ δ : ℝ) (hδ0 : 0 < δ) (hδ : δ < Real.pi /
   exact (hDiff ε hε0 hεlt).symm
 
 /-- Helper: a chord `[2 unitPt a, 2 unitPt b]` with `0 < b - a < π/2` lies strictly outside `cl(B_1(0))`
-    and only meets a ray `{t • unitPt θ : t > 0}` when `unitPt θ` lies in the minor arc `[a, b]`! -/
+    and only meets a ray `{t • unitPt θ : t > 0}` when `unitPt θ` lies in the minor arc `[a, b]`. -/
 lemma outer_chord_disjoint_disk {a b : ℝ} (h0 : 0 < b - a) (hpi : b - a < Real.pi / 2) :
     ∀ z ∈ cSeg ((2 : ℝ) • unitPt a) ((2 : ℝ) • unitPt b), 1 < ‖z‖ := by
   rintro z ⟨t, ht, rfl⟩
@@ -539,7 +534,7 @@ lemma outer_chord_disjoint_disk {a b : ℝ} (h0 : 0 < b - a) (hpi : b - a < Real
       linarith
     linarith
   -- Compute `‖(1 - t) • (2 unitPt a) + t • (2 unitPt b)‖^2 = 4 ((1 - t)^2 + t^2 + 2 t (1 - t) cos(b - a))`
-  -- `= 4 (1 - 2 t (1 - t) (1 - cos(b - a))) ≥ 4 (1 - (1/2) * (1 - cos(b - a))) = 2 (1 + cos(b - a)) = 4 cos^2((b - a)/2) > 1`!
+  -- `= 4 (1 - 2 t (1 - t) (1 - cos(b - a))) ≥ 4 (1 - (1/2) * (1 - cos(b - a))) = 2 (1 + cos(b - a)) = 4 cos^2((b - a)/2) > 1`.
   have hSq : 1 < ‖(1 - t) • ((2 : ℝ) • unitPt a) + t • ((2 : ℝ) • unitPt b)‖ ^ 2 := by
     rw [Complex.sq_norm, Complex.normSq_apply]
     simp only [unitPt, Complex.add_re, Complex.add_im, Complex.real_smul, Complex.mul_re, Complex.mul_im,
@@ -569,13 +564,13 @@ lemma outer_chord_disjoint_disk {a b : ℝ} (h0 : 0 < b - a) (hpi : b - a < Real
   exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) (by simpa using hSq)
 
 /-- Helper: if `0 < b - a < π/2` and `θ ∉ [a, b] (mod 2π)`, then the positive ray `{r • unitPt θ | r > 0}`
-    is disjoint from `cSeg (2 • unitPt a) (2 • unitPt b)`! -/
+    is disjoint from `cSeg (2 • unitPt a) (2 • unitPt b)`. -/
 lemma outer_chord_disjoint_ray {a b θ : ℝ} (h0 : 0 < b - a) (hpi : b - a < Real.pi / 2)
     (hOut : ∀ k : ℤ, ¬(a ≤ θ + k * (2 * Real.pi) ∧ θ + k * (2 * Real.pi) ≤ b)) :
     ∀ r : ℝ, 0 < r → r • unitPt θ ∉ cSeg ((2 : ℝ) • unitPt a) ((2 : ℝ) • unitPt b) := by
   intro r hr ⟨t, ht, heq⟩
   -- Multiply both sides by `unitPt (-θ)`: then `Im((1 - t) * 2 unitPt (a - θ) + t * 2 unitPt (b - θ)) = 0`
-  -- AND `Re(...) = r > 0`!
+  -- and `Re(...) = r > 0`.
   have hMul : (r : ℂ) = (2 * (1 - t) : ℝ) • unitPt (a - θ) + (2 * t : ℝ) • unitPt (b - θ) := by
     have hu : unitPt θ * unitPt (-θ) = 1 := by
       rw [← unitPt_add, add_neg_cancel]; apply Complex.ext <;> simp [unitPt]
@@ -624,14 +619,6 @@ lemma outer_chord_disjoint_ray {a b θ : ℝ} (h0 : 0 < b - a) (hpi : b - a < Re
     rw [this, Real.sin_add_int_mul_two_pi, Real.sin_neg]
   rw [hcosA, hcosB] at hRe
   rw [hsinA, hsinB] at hIm
-  -- Now `φ ∈ (b - a, 2π)` with `0 < b - a < π/2`:
-  -- Case 1: `φ ≤ π`: both `φ` and `φ - (b - a)` lie in `(0, π]`, with `sin(φ - (b - a)) > 0` and `sin φ ≥ 0`!
-  --   Wait: if `φ = π`, `cos φ = -1` and `cos(π - (b - a)) = -cos(b - a) < 0`, contradicting `hRe > 0`!
-  --   If `φ < π`, BOTH `sin φ > 0` AND `sin(φ - (b - a)) > 0`, contradicting `hIm = 0`!
-  -- Case 2: `π < φ < π + (b - a)`: BOTH `cos φ < 0` and `cos(φ - (b - a)) < 0` (since `φ - (b-a) ∈ (π - π/2, π)`!), contradicting `hRe > 0`!
-  -- Case 3: `π + (b - a) ≤ φ < 2π`: BOTH `φ` and `φ - (b - a)` lie in `[π, 2π)`, so `sin φ < 0` and `sin(φ - (b - a)) ≤ 0`!
-  --   If `φ - (b - a) = π`, `cos(φ - (b - a)) = -1` and `cos φ = -cos(b - a) < 0`, contradicting `hRe > 0`!
-  --   If `φ - (b - a) > π`, BOTH `sin φ < 0` AND `sin(φ - (b - a)) < 0`, contradicting `hIm = 0`!
   by_cases hC1 : φ < Real.pi
   · have hs1 : 0 < Real.sin φ := Real.sin_pos_of_pos_of_lt_pi (by linarith) hC1
     have hs2 : 0 < Real.sin (φ - (b - a)) := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
@@ -697,11 +684,11 @@ private lemma outerCapVerts_get_l (γ : List ℂ) (α β θ₁ δ : ℝ) (j : �
   simp_rw [hsub]
   simp only [List.getElem_ofFn]
 
-/-- **Polygonal Cross-Cut Separation in the Unit Disk (100% Unconditional):**
+/-- **Polygonal Cross-Cut Separation in the Unit Disk:**
     Let `γ = [v_0, v_1, ..., v_m]` (`m ≥ 1`) be a polygonal path in `cl(B_1(0))` with
     `v_0 = unitPt α`, `v_m = unitPt β` (`0 < β - α < 2π`), and all open edges strictly inside `B_1(0)`.
     Then for any `θ₁ ∈ (α, β)` and `θ₂ ∈ (β, α + 2π)`, no preconnected subset `K ⊆ cl(B_1(0))`
-    disjoint from `γ` can contain both `unitPt θ₁` and `unitPt θ₂`! -/
+    disjoint from `γ` can contain both `unitPt θ₁` and `unitPt θ₂`. -/
 theorem polygonal_crosscut_separates
     (γ : List ℂ) (hγ_len : 2 ≤ γ.length)
     (α β : ℝ) (hαβ : 0 < β - α) (hβ2pi : β - α < 2 * Real.pi)
@@ -739,7 +726,7 @@ theorem polygonal_crosscut_separates
       verts.get ⟨γ.length + 9 + j, by omega⟩ = (2 : ℝ) • unitPt ((θ₁ - δ) - (j : ℝ) * (((θ₁ - δ) - α) / 8)) :=
     outerCapVerts_get_l γ α β θ₁ δ
   -- Helper: radial segment `[unitPt φ, 2 • unitPt φ]` is disjoint from `r • unitPt ψ` whenever `unitPt ψ ≠ unitPt φ`,
-  -- and meets `cl(B_1(0))` ONLY at `unitPt φ`!
+  -- and meets `cl(B_1(0))` only at `unitPt φ`.
   have hRad_disj_ray : ∀ (φ ψ : ℝ), (∀ k : ℤ, ψ + k * (2 * Real.pi) ≠ φ) →
       ∀ r : ℝ, 0 < r → r • unitPt ψ ∉ cSeg (unitPt φ) ((2 : ℝ) • unitPt φ) ∧
         r • unitPt ψ ∉ cSeg ((2 : ℝ) • unitPt φ) (unitPt φ) := by
@@ -787,13 +774,13 @@ theorem polygonal_crosscut_separates
       have ht1 : t = 1 := by linarith [ht.2]
       rw [ht1] at hzne
       norm_num at hzne
-  -- Helper: `cSeg p q = cSeg q p`!
+  -- Helper: `cSeg p q = cSeg q p`.
   have hcSeg_symm : ∀ p q : ℂ, cSeg p q = cSeg q p := by
     intro p q; ext z; simp only [cSeg, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨t, ht, rfl⟩; exact ⟨1 - t, ⟨by linarith [ht.2], by linarith [ht.1]⟩, by simp only [sub_sub_cancel]; abel⟩
     · rintro ⟨t, ht, rfl⟩; exact ⟨1 - t, ⟨by linarith [ht.2], by linarith [ht.1]⟩, by simp only [sub_sub_cancel]; abel⟩
-  -- 1. Prove `Disjoint K (polyTrace verts)`!
+  -- 1. Prove `Disjoint K (polyTrace verts)`.
   have hK_disj_trace : Disjoint K (polyTrace verts) := by
     rw [Set.disjoint_left]
     intro z hzK hzTrace
@@ -821,7 +808,7 @@ theorem polygonal_crosscut_separates
       rw [he1, he2] at hi
       exact Set.disjoint_left.1 (hK_disj ⟨i.val, by omega⟩) hzK hi
     · by_cases h2 : i.val = γ.length - 1
-      · -- Radial leg `γ[m] = unitPt β → 2 • unitPt β = rightPts[0]`:
+      · -- Radial leg from `unitPt β` to `2 • unitPt β`:
         have he1 : verts.get i = unitPt β := by
           have hcast : i = ⟨γ.length - 1, by omega⟩ := Fin.ext h2
           rw [hcast, hGet_γ (γ.length - 1) (by omega), hEnd]
@@ -834,7 +821,7 @@ theorem polygonal_crosscut_separates
         rw [he1, he2] at hi
         exact (hRad_disj_disk β z hz1 hNotVm).1 hi
       · by_cases h3 : i.val < γ.length + 8
-        · -- Outer right chord `rightPts[j] → rightPts[j+1]` (`0 ≤ j < 8`):
+        · -- Outer chord number `j` (`0 ≤ j < 8`) of the right side:
           let j : ℕ := i.val - γ.length
           have he1 : verts.get i = (2 : ℝ) • unitPt (β - (j : ℝ) * ((β - (θ₁ + δ)) / 8)) := by
             have hcast : i = ⟨γ.length + j, by omega⟩ := Fin.ext (by simp [j]; omega)
@@ -868,7 +855,7 @@ theorem polygonal_crosscut_separates
             linarith [outer_chord_disjoint_disk (by linarith : 0 < (θ₁ + δ) - (θ₁ - δ))
               (by linarith [Real.pi_pos] : (θ₁ + δ) - (θ₁ - δ) < Real.pi / 2) z hi]
           · by_cases h5 : i.val < γ.length + 17
-            · -- Outer left chord `leftPts[j] → leftPts[j+1]` (`0 ≤ j < 8`):
+            · -- Outer chord number `j` (`0 ≤ j < 8`) of the left side:
               let j : ℕ := i.val - (γ.length + 9)
               have he1 : verts.get i = (2 : ℝ) • unitPt ((θ₁ - δ) - (j : ℝ) * (((θ₁ - δ) - α) / 8)) := by
                 have hcast : i = ⟨γ.length + 9 + j, by omega⟩ := Fin.ext (by simp [j]; omega)
@@ -887,7 +874,7 @@ theorem polygonal_crosscut_separates
                   ((θ₁ - δ) - ((j + 1 : ℕ) : ℝ) * (((θ₁ - δ) - α) / 8)) < Real.pi / 2 := by
                 push_cast; linarith
               linarith [outer_chord_disjoint_disk hspan_pos hspan_lt z hi]
-            · -- Final radial leg `leftPts[8] = 2 • unitPt α → unitPt α = γ[0]`:
+            · -- Final radial leg from `2 • unitPt α` to `unitPt α`:
               have hiLast : i.val = γ.length + 17 := by omega
               have he1 : verts.get i = (2 : ℝ) • unitPt α := by
                 have hcast : i = ⟨γ.length + 9 + 8, by omega⟩ := Fin.ext (by omega)
@@ -900,10 +887,10 @@ theorem polygonal_crosscut_separates
                 rw [hcast, hGet_γ 0 (by omega), hStart]
               rw [he1, he2] at hi
               exact (hRad_disj_disk α z hz1 hNotV0).2 hi
-  -- Therefore `polyWind verts (unitPt θ₁) = polyWind verts (unitPt θ₂)`!
+  -- Therefore `polyWind verts (unitPt θ₁) = polyWind verts (unitPt θ₂)`.
   have hWindEq : polyWind verts (unitPt θ₁) = polyWind verts (unitPt θ₂) :=
     polyWind_const_on_preconnected hK_conn hK_disj_trace hc hd
-  -- Helper: no ray `{r • unitPt ψ | r ≥ 1}` with `unitPt ψ ∈ K` hits `γ`!
+  -- Helper: no ray `{r • unitPt ψ | r ≥ 1}` with `unitPt ψ ∈ K` hits `γ`.
   have hRayDisjGammaK : ∀ (ψ : ℝ), unitPt ψ ∈ K → ∀ (r : ℝ), 1 ≤ r →
       ∀ (i : Fin (γ.length - 1)),
         r • unitPt ψ ∉ cSeg (γ.get ⟨i.val, by omega⟩) (γ.get ⟨i.val + 1, by omega⟩) := by
@@ -925,7 +912,7 @@ theorem polygonal_crosscut_separates
           _ = 1 := by ring
       rw [heq] at h1
       linarith
-  -- Unified ray-disjointness for ANY `ψ` with `unitPt ψ ∈ K` avoiding `[θ₁ + δ, β]` and `[α, θ₁ - δ]` (mod 2π):
+  -- Unified ray-disjointness for any `ψ` with `unitPt ψ ∈ K` avoiding `[θ₁ + δ, β]` and `[α, θ₁ - δ]` (mod 2π):
   have hRay_disj_other : ∀ (ψ : ℝ), unitPt ψ ∈ K →
       (∀ a b : ℝ, θ₁ + δ ≤ a → b ≤ β → ∀ k : ℤ, ¬(a ≤ ψ + k * (2 * Real.pi) ∧ ψ + k * (2 * Real.pi) ≤ b)) →
       (∀ a b : ℝ, α ≤ a → b ≤ θ₁ - δ → ∀ k : ℤ, ¬(a ≤ ψ + k * (2 * Real.pi) ∧ ψ + k * (2 * Real.pi) ≤ b)) →
@@ -1000,7 +987,7 @@ theorem polygonal_crosscut_separates
       have hcast : (⟨(iCross.val + 1) % verts.length, Nat.mod_lt _ hVertsPos⟩ : Fin verts.length) =
           ⟨γ.length + 9 + 0, by omega⟩ := Fin.ext hmod
       rw [hcast, hGet_l 0 (by omega)]; simp
-  -- 2. Prove `polyWind verts (unitPt θ₂) = 0` via ray `{r • unitPt θ₂ | r ≥ 1}`!
+  -- 2. Prove `polyWind verts (unitPt θ₂) = 0` via ray `{r • unitPt θ₂ | r ≥ 1}`.
   obtain ⟨Rbig, hRbig_pos, hRbig⟩ := polyWind_eq_zero_of_large verts
   let R2 : ℝ := max 1 Rbig
   have hθ2_out : ∀ a b : ℝ, α ≤ a → b ≤ β → ∀ k : ℤ, ¬(a ≤ θ₂ + k * (2 * Real.pi) ∧ θ₂ + k * (2 * Real.pi) ≤ b) := by
@@ -1033,7 +1020,7 @@ theorem polygonal_crosscut_separates
         rw [norm_smul, norm_unitPt, mul_one, Real.norm_eq_abs, abs_of_pos (by linarith [le_max_left 1 Rbig])]
         exact le_max_right 1 Rbig)).2
     rw [hEq, hBig]
-  -- 3. Prove `polyWind verts (unitPt θ₁) = -2π` by crossing the single edge `iCross` at `r_* = 2 cos δ`!
+  -- 3. Prove `polyWind verts (unitPt θ₁) = -2π` by crossing the single edge `iCross` at `r_* = 2 cos δ`.
   have hcosδ_gt : (1 : ℝ) < 2 * Real.cos δ := by
     have h1 : Real.cos (Real.pi / 4) < Real.cos δ :=
       Real.cos_lt_cos_of_nonneg_of_le_pi (le_of_lt hδ0) (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
@@ -1071,8 +1058,8 @@ theorem polygonal_crosscut_separates
       Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at hRe
     exact hr (by linarith)
   -- So for every `ε ∈ (0, min (2 cos δ - 1) 1)`:
-  -- `polyWind verts ((2 cos δ - ε) • unitPt θ₁) = polyWind verts (unitPt θ₁)` AND
-  -- `polyWind verts ((2 cos δ + ε) • unitPt θ₁) = 0`!
+  -- `polyWind verts ((2 cos δ - ε) • unitPt θ₁) = polyWind verts (unitPt θ₁)` and
+  -- `polyWind verts ((2 cos δ + ε) • unitPt θ₁) = 0`.
   have hConstLeft : ∀ ε : ℝ, 0 < ε → ε < 2 * Real.cos δ - 1 →
       polyWind verts (((2 * Real.cos δ - ε) : ℝ) • unitPt θ₁) = polyWind verts (unitPt θ₁) := by
     intro ε hε0 hε1
@@ -1113,10 +1100,10 @@ theorem polygonal_crosscut_separates
         exact le_max_right _ _)).2
     rw [hEq, hBig]
   -- Now take the limit as `ε → 0⁺` of `polyWind verts ((2 cos δ + ε) • unitPt θ₁) - polyWind verts ((2 cos δ - ε) • unitPt θ₁)`:
-  -- On one hand, it is eventually constant `0 - polyWind verts (unitPt θ₁) = -polyWind verts (unitPt θ₁)`!
+  -- On one hand, it is eventually constant `0 - polyWind verts (unitPt θ₁) = -polyWind verts (unitPt θ₁)`.
   -- On the other hand, all terms `i ≠ iCross` are continuous at `(2 cos δ) • unitPt θ₁` (difference `→ 0`),
-  -- while the single `iCross` term tends to `2π` by `segAngle_cross_jump`!
-  -- Hence `-polyWind verts (unitPt θ₁) = 2π`, contradicting `polyWind verts (unitPt θ₁) = 0`!
+  -- while the single `iCross` term tends to `2π` by `segAngle_cross_jump`.
+  -- Hence `-polyWind verts (unitPt θ₁) = 2π`, contradicting `polyWind verts (unitPt θ₁) = 0`.
   have hLim1 : Filter.Tendsto (fun ε : ℝ =>
       polyWind verts (((2 * Real.cos δ + ε) : ℝ) • unitPt θ₁) -
       polyWind verts (((2 * Real.cos δ - ε) : ℝ) • unitPt θ₁))

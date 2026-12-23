@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Dave Goel. Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
-"""Check the axiom dependencies of declarations in CLAIM_MAP.tsv."""
+# Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+"""Check the kernel dependencies of declarations in CLAIM_MAP.tsv."""
 
 import argparse
 import csv
+import json
 import os
 from pathlib import Path
 import re
@@ -17,10 +18,8 @@ FORBIDDEN = re.compile(
     r"\b(?:sorry|admit|sorryAx|axiom|native_decide|unsafe|extern|implemented_by|csimp|"
     r"debug\.skipKernelTC|Lean\.ofReduceBool|Lean\.trustCompiler)\b|\bdecide\s+\+native\b"
 )
-FORBIDDEN_CHALLENGE = re.compile(
-    r"\b(?:admit|sorryAx|axiom|native_decide|unsafe|extern|implemented_by|csimp|"
-    r"debug\.skipKernelTC|Lean\.ofReduceBool|Lean\.trustCompiler)\b|\bdecide\s+\+native\b"
-)
+CHALLENGE = "RegistryChallenge.lean"
+OPEN_GOAL = re.compile(r" := by sorry$", re.MULTILINE)
 IDENT = r"[^\W\d][\w']*"
 NAME = re.compile(rf"{IDENT}(?:\.{IDENT})*")
 REPORT = re.compile(
@@ -33,6 +32,14 @@ def fail_walk(error):
     raise error
 
 
+def without_open_goals(source, expected):
+    """Remove the open goals of the challenge. There must be exactly one for each compared theorem."""
+    found = len(OPEN_GOAL.findall(source))
+    if found != expected:
+        raise ValueError(f"{CHALLENGE}: expected {expected} open goals, found {found}")
+    return OPEN_GOAL.sub("", source)
+
+
 def scan_sources():
     """Scan local Lean files, including comments, strings and hidden files."""
     violations = []
@@ -42,11 +49,14 @@ def scan_sources():
             if not filename.endswith(".lean"):
                 continue
             path = Path(folder) / filename
+            rel = path.relative_to(ROOT).as_posix()
             source = path.read_text(encoding="utf-8")
-            pattern = FORBIDDEN_CHALLENGE if filename == "RegistryChallenge.lean" else FORBIDDEN
-            for match in pattern.finditer(source):
+            if rel == CHALLENGE:
+                names = json.loads((ROOT / "comparator.json").read_text(encoding="utf-8"))["theorem_names"]
+                source = without_open_goals(source, len(names))
+            for match in FORBIDDEN.finditer(source):
                 line = source.count("\n", 0, match.start()) + 1
-                violations.append(f"{path.relative_to(ROOT)}:{line}: {match.group()}")
+                violations.append(f"{rel}:{line}: {match.group()}")
     if violations:
         raise ValueError("Forbidden Lean source constructs:\n" + "\n".join(violations))
 
@@ -57,19 +67,16 @@ def read_claims():
     with (ROOT / "CLAIM_MAP.tsv").open(encoding="utf-8-sig", newline="") as stream:
         rows = csv.reader(stream, delimiter="\t", strict=True)
         header = next(rows, [])
-        if header.count("lean_declaration") == 1:
-            column = header.index("lean_declaration")
-        elif header.count("lean_decl") == 1:
-            column = header.index("lean_decl")
-        else:
+        if header.count("lean_declaration") != 1:
             raise ValueError("CLAIM_MAP.tsv must have exactly one lean_declaration column")
+        column = header.index("lean_declaration")
         for row in rows:
             if not row:
                 continue
             if len(row) != len(header):
                 raise ValueError(f"CLAIM_MAP.tsv:{rows.line_num}: expected {len(header)} fields")
             cell = row[column].strip()
-            if not cell or cell == "-":
+            if not cell:
                 unmapped += 1
                 continue
             for item in cell.split(";"):
@@ -88,8 +95,7 @@ def library_modules():
     if not sources or not (ROOT / "MPSHorseshoe.lean").is_file():
         raise ValueError("Missing MPSHorseshoe library sources")
     modules = ["MPSHorseshoe"]
-    base = ROOT / "MPSHorseshoe"
-    for path in sorted(base.rglob("*.lean")):
+    for path in sources:
         module = ".".join(path.relative_to(ROOT).with_suffix("").parts)
         if not NAME.fullmatch(module):
             raise ValueError(f"Invalid module name for {path.relative_to(ROOT)}")
@@ -103,14 +109,18 @@ def probe(names):
     subprocess.run(["lake", "--no-cache", "build", *targets], cwd=ROOT, stdout=sys.stderr, check=True)
     query = "".join(f"import {module}\n" for module in modules)
     query += "".join(f"#print axioms {name}\n" for name in names)
-    run = subprocess.run(["lake", "env", "lean", "-j1", "--stdin"], cwd=ROOT,
+    run = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
                          input=query, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          encoding="utf-8")
     if run.returncode:
         sys.stderr.write(run.stdout)
         run.check_returncode()
+    return parse_reports(names, run.stdout)
+
+
+def parse_reports(names, output):
     reports = {}
-    for match in REPORT.finditer(run.stdout):
+    for match in REPORT.finditer(output):
         name, listing = match.groups()
         if name in reports:
             raise ValueError(f"Duplicate axiom report for {name}")
@@ -140,12 +150,39 @@ def markdown(reports, locations, mapped, unmapped):
     return "\n".join(lines) + "\n"
 
 
+def self_test():
+    names = ["MPSHorseshoe.demo"]
+    probe_text = "'MPSHorseshoe.demo' depends on axioms: [propext,\n Quot.sound]"
+    if parse_reports(names, probe_text) != {names[0]: ["Quot.sound", "propext"]}:
+        raise ValueError("Wrapped axiom report failed")
+    for broken in ("", probe_text.replace("propext", "sorryAx"), probe_text + "\n" + probe_text):
+        try:
+            parse_reports(names, broken)
+        except ValueError:
+            continue
+        raise ValueError("Accepted an invalid report")
+    goal = "theorem demo : True := by sorry\n"
+    if FORBIDDEN.search(without_open_goals(goal, 1)) or not FORBIDDEN.search(without_open_goals(goal + "-- axiom", 1)):
+        raise ValueError("Challenge scan failed")
+    try:
+        without_open_goals(goal + goal, 1)
+    except ValueError:
+        pass
+    else:
+        raise ValueError("Accepted an extra open goal")
+    print("PASS Axiom report and challenge scan controls.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--scan", action="store_true", help="check sources and claim-map format before building")
     modes.add_argument("--markdown", action="store_true", help="print the verified audit as Markdown")
+    modes.add_argument("--test", action="store_true", help="check the report parser and the scan of the challenge")
     args = parser.parse_args()
+    if args.test:
+        self_test()
+        return
     locations, mapped, unmapped = read_claims()
     if args.scan:
         scan_sources()
@@ -158,7 +195,7 @@ def main():
     if (ROOT / "AUDIT.md").read_bytes() != report.encode("utf-8"):
         raise ValueError("AUDIT.md differs from Lean's reports. Inspect python3 scripts/audit.py --markdown")
     print(f"Audited {len(locations)} distinct declarations across {mapped} mapped rows ({unmapped} unmapped).")
-    print("PASS Published AUDIT.md matches the permitted axiom reports.")
+    print("PASS AUDIT.md matches the permitted axiom reports.")
 
 
 if __name__ == "__main__":

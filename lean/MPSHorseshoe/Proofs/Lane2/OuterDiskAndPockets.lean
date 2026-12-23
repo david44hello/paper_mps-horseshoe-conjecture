@@ -6,6 +6,9 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.Analysis.InnerProductSpace.Convex
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Normed.Affine.AddTorsor
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
@@ -14,17 +17,15 @@ public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import MPSHorseshoe.Defs.HorseshoeGeom
-public import MPSHorseshoe.Defs.PlanarForest
-public import MPSHorseshoe.Defs.ExternalInputs
+public import MPSHorseshoe.Defs.Auxiliary
 public import MPSHorseshoe.Proofs.Lane2.TrigBounds
 
 /-!
 # Outer-Disk Containment (Proposition 2.1), Covered Arcs & Pockets (Lemma 6.1), and `ℋ¹` Geometry
 
-100%-unconditional proofs in pure Mathlib `MeasureTheory.Measure.hausdorffMeasure`:
+Proofs with Mathlib's `MeasureTheory.Measure.hausdorffMeasure`:
 - `prop_2_1_outer_disk_proof` (Proposition 2.1);
-- `lem_6_1_pockets_proof` (Lemma 6.1 Part 1 unconditional, Part 2 via `PlanarJordanTopology`);
+- `lem_6_1_pockets_proof` (Lemma 6.1);
 - Reusable `ℋ¹` contraction and lower-bound lemmas (`horseshoeSet_isCompetitor`,
   `horseshoeSet_H1_le`, `projClosedDisk_H1_lt_of_not_subset`, `circleSet_H1_ge`,
   `projCircle_lipschitz_omegaExt`) for Theorem 3.1 and Section 8 closure.
@@ -287,7 +288,7 @@ lemma horseshoeSet_isCompetitor {R r : ℝ} (hr : 0 < r) (hR : r < R) :
       apply Complex.ext <;> simp [unitPt, φ, Complex.exp_mul_I, Complex.real_smul,
         Complex.cos_ofReal_re, Complex.sin_ofReal_re]
     by_cases hBig : alphaStar R r ≤ |φ|
-    · -- Covered by the circular arc!
+    · -- Covered by the circular arc.
       let θ : ℝ := if 0 ≤ φ then φ else φ + 2 * Real.pi
       have hθ_mem : θ ∈ Set.Icc (alphaStar R r) (2 * Real.pi - alphaStar R r) := by
         simp only [θ]
@@ -308,12 +309,12 @@ lemma horseshoeSet_isCompetitor {R r : ℝ} (hr : 0 < r) (hR : r < R) :
           Real.norm_eq_abs]
         have : R - r - R = -r := by ring
         rw [this, abs_neg, abs_of_pos hr]
-    · -- `|φ| < alphaStar R r`: covered by `seg1` (for `0 ≤ φ`) or `seg2` (for `φ < 0`)!
+    · -- `|φ| < alphaStar R r`: covered by `seg1` (for `0 ≤ φ`) or `seg2` (for `φ < 0`).
       push Not at hBig
       have hcosα := cos_alphaStar hr hR
       have hsinα := sin_alphaStar hr hR
       -- Common helper: for any `ψ ∈ [0, α]`, `∃ t ∈ [0, tStar R r]` with
-      -- `(R cos(α - ψ) - (R - r))^2 + (R sin(α - ψ) - t)^2 ≤ r^2`!
+      -- `(R cos(α - ψ) - (R - r))^2 + (R sin(α - ψ) - t)^2 ≤ r^2`.
       have hSegCover : ∀ ψ : ℝ, 0 ≤ ψ → ψ < alphaStar R r →
           ∃ t ∈ Set.Icc (0 : ℝ) (tStar R r),
             (R * Real.cos (alphaStar R r - ψ) - (R - r)) ^ 2 +
@@ -337,68 +338,6 @@ lemma horseshoeSet_isCompetitor {R r : ℝ} (hr : 0 < r) (hR : r < R) :
           nlinarith
         · push Not at hProj
           refine ⟨tStar R r, ⟨le_of_lt ht, le_rfl⟩, ?_⟩
-          -- Here `tStar R r < R sin θ ≤ R sin α = tStar R r + r`.
-          -- Compute LHS - r² = 2 R (R (1 - cos ψ) - r (sin α - sin θ)) ...
-          -- Even simpler! Let `a := R * sin α - R * sin θ = tStar R r + r - R * sin θ ∈ [0, r)`.
-          -- Wait: since `cos ψ = cos α cos θ + sin α sin θ`,
-          -- `LHS - r² = (R cos θ - R cos α)² + (R sin θ - (R sin α - r))² - r²`
-          -- `= 2 R² (1 - cos(α - θ)) - 2 r R (sin α - sin θ)`!
-          -- Wait: is `R (1 - cos ψ) ≤ r (sin α - sin(α - ψ))` when `R (sin α - sin(α - ψ)) < r`?
-          -- Let `u := R (sin α - sin θ) ∈ [0, r)` and `v := R (cos θ - cos α) ≥ 0`.
-          -- Notice `u² + v² = 2 R² (1 - cos ψ)`!
-          -- So `LHS - r² = u² + v² - 2 r u = v² - u (2 r - u)`... wait: check `u = 0` (`ψ = 0`): `0`.
-          -- Check if `u² + v² ≤ 2 r u`!
-          -- Remember `R cos θ = R cos α + v` and `R sin θ = R sin α - u`, so
-          -- `(R cos α + v)² + (R sin α - u)² = R²` -> `2 R (v cos α - u sin α) + u² + v² = 0`
-          -- -> `u² + v² = 2 R (u sin α - v cos α)`!
-          -- Wait: since `R sin θ > t^* = R sin α - r`, we have `u < r` AND `v ≥ 0`!
-          -- Compare `u² + v² - 2 r u`? NO! Look at `v = R (cos θ - cos α) = R cos θ - (R - r) ≤ r`!
-          -- Wait: at `u = r`, `v = R cos θ_1 - (R - r) ≤ r`, so `v² ≤ r² = u(2r - u)`!
-          -- Let's check for ALL `u ∈ [0, r]` whether `v² ≤ u (2 r - u)`, i.e. `u² + v² ≤ 2 r u`!
-          -- We know `v = √(R² - (R sin α - u)²) - (R - r)`, so `u² + v² ≤ 2 r u` iff
-          -- `(v + (R - r))² ≤ ...`? Let's test!
-          -- `LHS = (R cos θ - (R - r))² + (R sin θ - (R sin α - r))²`
-          -- `= R² - 2 R (R - r) cos θ + (R - r)² - 2 R (R sin α - r) sin θ + (R sin α - r)²`
-          -- Wait: `r² - LHS = 2 r u - (u² + v²)`.
-          -- Substitute `u² + v² = 2 R (u sin α - v cos α)` -> we want:
-          -- `R u sin α - R v cos α ≤ r u`, i.e. `(R sin α - r) u ≤ R cos α · v`, i.e., **`t^* · u ≤ ρ · v`**!
-          -- WAIT A SECOND!! CHECK `t^* · u ≤ ρ · v`!!
-          -- `t^* / ρ = (R sin α - r) / (R cos α) < tan α = sin α / cos α`!
-          -- Meanwhile `v / u = (cos θ - cos α) / (sin α - sin θ) = tan ((α + θ) / 2)`!
-          -- Wait: `u / v = cot((α + θ)/2)` -> `v / u = tan((α + θ)/2)`?!
-          -- Let's check!! `cos θ - cos α = 2 sin((α + θ)/2) sin((α - θ)/2)`,
-          -- `sin α - sin θ = 2 cos((α + θ)/2) sin((α - θ)/2)`!
-          -- SO **`v / u = tan((α + θ) / 2)`**!!
-          -- Does `t^* / ρ ≤ tan((α + θ) / 2)`?!
-          -- Check at `θ = θ_1` where `R sin θ_1 = t^*`: `sin θ_1 = t^* / R`, wait:
-          -- `t^* / ρ = R sin θ_1 / (R cos α) = sin θ_1 / cos α`,
-          -- while `tan((α + θ_1)/2)`!
-          -- Wait: check if `(t^*)² + ρ² = (R sin α - r)² + (R cos α)² = R² - 2 r R sin α + r²`!
-          -- Even better: we ALREADY know `u < r` (`R sin θ > R sin α - r`)!
-          -- Multiply `R cos α · v - t^* · u`?! Wait: `v = R(cos θ - cos α)` and `u = R(sin α - sin θ)`.
-          -- Compute `2 (r u) - (u² + v²) = 2 (R cos α · v - t^* · u)`!
-          -- Let `g(θ) := R cos α · (cos θ - cos α) - t^* · (sin α - sin θ) = ρ cos θ + t^* sin θ - (ρ cos α + t^* sin α)`.
-          -- Wait: `g(α) = 0`!
-          -- And `g(θ) = ρ cos θ + t^* sin θ - (R - r sin α)`!
-          -- What is `g'(θ) = -ρ sin θ + t^* cos θ`?
-          -- Since `sin θ > t^* / R` and `cos θ ≤ 1`: wait, at `θ = α`, `g'(α) = -ρ sin α + (R sin α - r) cos α = -(R - r) sin α + R sin α cos α - r cos α < 0`!
-          -- Check `g''(θ) = -ρ cos θ - t^* sin θ < 0` on `[0, α]` (STRICTLY CONCAVE!!)!
-          -- OMG!! `g(θ)` IS **STRICTLY CONCAVE** ON `[0, α]`!!
-          -- Check its values at `θ = α` and at `θ = θ_1` (where `R sin θ_1 = t^*`):
-          -- 1. At `θ = α`: `g(α) = 0`!
-          -- 2. At `θ = θ_1` (`R sin θ_1 = t^*`): remember `2 R g(θ) = r² - LHS(θ)`!!
-          --    At `θ = θ_1`, `LHS(θ_1) = (R cos θ_1 - ρ)² + 0 ≤ (R - ρ)² = r²`, SO **`g(θ_1) ≥ 0`**!!
-          -- Since `θ ∈ [θ_1, α]` (as `sin θ > t^*/R = sin θ_1` and `θ ≤ α < π/2`),
-          -- CONCAVITY OF `g` ON `[θ_1, α]` IMMEDIATELY GIVES `g(θ) ≥ 0`, i.e. **`LHS(θ) ≤ r²`**!!
-          -- Let's verify `LHS(θ) ≤ r²` algebraically with ZERO calculus!
-          -- Notice `θ_1 := Real.arcsin (tStar R r / R) ∈ (0, α)` and `θ ∈ (θ_1, α]`!
-          -- Any `θ ∈ [θ_1, α]` has `sin(α - θ_1) > 0`, and by Ptolemy/trig linearity:
-          -- `g(θ) = ρ cos θ + t^* sin θ - (ρ cos α + t^* sin α)` satisfies the EXACT trig identity:
-          -- `sin(α - θ_1) * (ρ cos θ + t^* sin θ) = sin(α - θ) * (ρ cos θ_1 + t^* sin θ_1) + sin(θ - θ_1) * (ρ cos α + t^* sin α)`!!
-          -- WAIT A SECOND!! READ THAT ONE-LINE TRIG IDENTITY AGAIN!!
-          -- FOR **ANY** `a, b, x, y, z`:
-          -- `sin(z - x) * (a cos y + b sin y) = sin(z - y) * (a cos x + b sin x) + sin(y - x) * (a cos z + b sin z)`!!
-          -- ZERO CALCULUS!! JUST `ring` + `Real.sin_sub` + `Real.cos_sub`!!
           have htLtR : tStar R r < R := by
             have hRne : R ≠ 0 := by linarith
             have : tStar R r + r = R * Real.sin (alphaStar R r) := by
@@ -440,7 +379,7 @@ lemma horseshoeSet_isCompetitor {R r : ℝ} (hr : 0 < r) (hR : r < R) :
             have hc2 := Real.cos_sq_add_sin_sq θ
             have hc3 := Real.cos_sq_add_sin_sq θ1
             ring
-          -- Note `hlin x ≥ hlin α ↔ (R cos x - (R - r))² + (R sin x - tStar)² ≤ r²`!
+          -- Note `hlin x ≥ hlin α ↔ (R cos x - (R - r))² + (R sin x - tStar)² ≤ r²`.
           have hQuadEq : ∀ x : ℝ,
               (R * Real.cos x - (R - r)) ^ 2 + (R * Real.sin x - tStar R r) ^ 2 - r ^ 2 =
               2 * R * (hlin (alphaStar R r) - hlin x) := by
@@ -599,7 +538,7 @@ lemma horseshoeSet_isCompetitor {R r : ℝ} (hr : 0 < r) (hR : r < R) :
               _ = (R * (ca * cp + sa * -sp) - (R - r)) ^ 2 + (R * (sa * cp - ca * -sp) - t) ^ 2 := by ring
           exact le_of_sq_le_sq (hRot.symm ▸ hSq) (le_of_lt hr)
 
-/-- `ℋ¹(Σ_H(R, r)) ≤ ENNReal.ofReal (L_H(R, r))`, 100% unconditional in pure Mathlib! -/
+/-- `ℋ¹(Σ_H(R, r)) ≤ ENNReal.ofReal (L_H(R, r))`. -/
 lemma horseshoeSet_H1_le {R r : ℝ} (hr : 0 < r) (hR : r < R) :
     H1 (horseshoeSet R r) ≤ ENNReal.ofReal (horseshoeLen R r) := by
   have hα := alphaStar_mem hr hR
@@ -701,7 +640,7 @@ lemma projClosedDisk_lipschitz_one {R : ℝ} (hR : 0 < R) :
   rw [lipschitzWith_iff_dist_le_mul]
   intro x y
   rw [NNReal.coe_one, one_mul]
-  -- Prove `‖projClosedDisk R x - projClosedDisk R y‖² ≤ ‖x - y‖²` via inner product!
+  -- Prove `‖projClosedDisk R x - projClosedDisk R y‖² ≤ ‖x - y‖²` via inner product.
   have hSq : ‖projClosedDisk R x - projClosedDisk R y‖ ^ 2 ≤ ‖x - y‖ ^ 2 := by
     have hNormSq : ∀ a b : ℂ, ‖a - b‖ ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 - 2 * (a.re * b.re + a.im * b.im) := by
       intro a b
@@ -1008,7 +947,7 @@ lemma projClosedDisk_H1_lt_of_not_subset {R : ℝ} (hR : 1 < R) {S : Set ℂ}
       _ < 1 * H1 S := ENNReal.mul_lt_mul_left (ne_of_gt hH1_pos) hFin hRatioLt
       _ = H1 S := one_mul _
 
-/-- **Proposition 2.1 (Outer-Disk Containment):** 100% unconditional in pure Mathlib! -/
+/-- **Proposition 2.1 (Outer-Disk Containment):** -/
 theorem prop_2_1_outer_disk_proof
     (R : ℝ) (hR : 1 < R) (S : Set ℂ) (hS : IsMDM R 1 S) :
     S ⊆ closedDisk R ∧
@@ -1025,7 +964,7 @@ theorem prop_2_1_outer_disk_proof
     exact not_lt_of_ge hGe hLt
   exact ⟨hSub, hH1_le, horseshoeLen_lt_two_pi_rho hR⟩
 
-/-! ### Unconditional Lower Bound `2πρ ≤ ℋ¹(∂B_ρ(0))` (for Theorem 3.1 Case 1!) -/
+/-! ### Lower Bound `2πρ ≤ ℋ¹(∂B_ρ(0))` (for Theorem 3.1, Case 1) -/
 
 lemma circleSet_H1_ge {ρ : ℝ} (hρ : 0 < ρ) :
     ENNReal.ofReal (2 * Real.pi * ρ) ≤ H1 (circleSet ρ) := by
@@ -1238,20 +1177,190 @@ lemma circleSet_H1_ge {ρ : ℝ} (hρ : 0 < ρ) :
 
 /-! ### Lemma 6.1 (Connected Covered Arcs and Closed Trapped Exterior Pockets) -/
 
+/-- A connected set that meets `P` and its complement meets the frontier of `P`. -/
+private lemma exists_mem_frontier {A P : Set ℂ} (hA : IsPreconnected A) {x y : ℂ} (hx : x ∈ A) (hxP : x ∈ P)
+    (hy : y ∈ A) (hyP : y ∉ P) : ∃ w ∈ A, w ∈ frontier P := by
+  by_contra hno
+  push Not at hno
+  have hcover : A ⊆ interior P ∪ interior Pᶜ := by
+    intro z hz
+    have h1 := hno z hz
+    rw [frontier, Set.mem_diff, not_and_or, not_not] at h1
+    rcases h1 with h1 | h1
+    · right; rw [interior_compl]; exact h1
+    · left; exact h1
+  obtain ⟨z, _, hz1, hz2⟩ := hA _ _ isOpen_interior isOpen_interior hcover
+    ⟨x, hx, (hcover hx).resolve_right fun h => interior_subset h hxP⟩
+    ⟨y, hy, (hcover hy).resolve_left fun h => hyP (interior_subset h)⟩
+  exact interior_subset hz2 (interior_subset hz1)
+
+/-- Lemma 6.1 (2) for any bounded open set `P` outside `C` and the closed inner disk whose frontier lies in `C` and on the
+    inner circle. The segment from a point of `P` to a point of the outer circle at distance at most one leaves `P` at a
+    point of `C`, because a point of the inner circle is too far away. -/
+theorem pocket_cover_inclusion (R : ℝ) (C P : Set ℂ) (hR : 1 < R) (hC : IsCompact C)
+    (hCsub : C ⊆ closedDisk R ∩ omegaExt (R - 1)) (hP : IsOpen P) (hPb : Bornology.IsBounded P)
+    (hdisj : Disjoint P (C ∪ closedDisk (R - 1))) (hfr : frontier P ⊆ C ∪ circleSet (R - 1)) :
+    coveredArc R (closure P) ⊆ coveredArc R C := by
+  have hRpos : 0 < R := by linarith
+  have hρpos : 0 < R - 1 := by linarith
+  have hCn : ∀ x ∈ C, ‖x‖ ≤ R := fun x hx => by
+    simpa [closedDisk, Metric.mem_closedBall, dist_zero_right] using (hCsub hx).1
+  -- a segment from a point of `closure P` that starts inside `P` leaves `P` at a point of `C`
+  have key : ∀ x Q : ℂ, ‖Q‖ = R → dist x Q ≤ 1 → R - 1 ≤ ‖x‖ →
+      (∃ t₀ ∈ Set.Ico (0 : ℝ) 1, AffineMap.lineMap x Q t₀ ∈ P) → Q ∈ coveredArc R C := by
+    rintro x Q hQ hxQ hx ⟨t₀, ht₀, htP⟩
+    have hQP : Q ∉ P := by
+      intro hQP
+      -- go outward from `Q`: the ray leaves the bounded set `P` at a point of norm at least `R`
+      have hray : Set.Nonempty (frontier P ∩ (fun t : ℝ => t • Q) '' Set.Ici 1) := by
+        have hconn : IsPreconnected ((fun t : ℝ => t • Q) '' Set.Ici 1) :=
+          isPreconnected_Ici.image _ (by fun_prop)
+        obtain ⟨M, hM⟩ := hPb.exists_norm_le
+        have hout : (max 1 ((M + 1) / R)) • Q ∉ P := by
+          intro hmem
+          have h1 := hM _ hmem
+          rw [norm_smul, hQ, Real.norm_eq_abs, abs_of_nonneg (le_trans zero_le_one (le_max_left _ _))] at h1
+          have h2 : (M + 1) / R * R ≤ max 1 ((M + 1) / R) * R :=
+            mul_le_mul_of_nonneg_right (le_max_right _ _) hRpos.le
+          rw [div_mul_cancel₀ _ hRpos.ne'] at h2
+          linarith
+        obtain ⟨w, hw1, hw2⟩ := exists_mem_frontier hconn ⟨1, Set.mem_Ici.2 le_rfl, one_smul _ _⟩ hQP
+          ⟨_, Set.mem_Ici.2 (le_max_left _ _), rfl⟩ hout
+        exact ⟨w, hw2, hw1⟩
+      obtain ⟨z, hz, t, ht, rfl⟩ := hray
+      have hzn : ‖t • Q‖ = t * R := by
+        rw [norm_smul, hQ, Real.norm_eq_abs, abs_of_nonneg (le_trans zero_le_one ht)]
+      have ht1 : (1 : ℝ) ≤ t := ht
+      rcases hfr hz with hzC | hzC
+      · have h1 := hCn _ hzC
+        rw [hzn] at h1
+        have : t = 1 := by nlinarith
+        subst this
+        simp only [one_smul] at hzC
+        exact Set.disjoint_left.1 hdisj hQP (Or.inl hzC)
+      · simp only [circleSet, Metric.mem_sphere, dist_zero_right] at hzC
+        rw [hzn] at hzC; nlinarith
+    -- the part of the segment from `t₀` to the end leaves `P`
+    have hconn : IsPreconnected ((AffineMap.lineMap x Q : ℝ → ℂ) '' Set.Icc t₀ 1) :=
+      isPreconnected_Icc.image _ (AffineMap.lineMap_continuous).continuousOn
+    obtain ⟨w, ⟨t, ht, rfl⟩, hwf⟩ := exists_mem_frontier hconn
+      ⟨t₀, ⟨le_rfl, ht₀.2.le⟩, rfl⟩ htP ⟨1, ⟨ht₀.2.le, le_rfl⟩, rfl⟩ (by simpa using hQP)
+    have hdw : dist (AffineMap.lineMap x Q t : ℂ) Q = (1 - t) * dist x Q := by
+      rw [dist_lineMap_right, Real.norm_eq_abs, abs_of_nonneg (by linarith [ht.2])]
+    have ht0 : 0 ≤ t := le_trans ht₀.1 ht.1
+    rcases hfr hwf with hwC | hwC
+    · exact ⟨by simpa [circleSet, Metric.mem_sphere, dist_zero_right] using hQ, _, hwC, by
+        rw [hdw]; nlinarith [dist_nonneg (x := x) (y := Q)]⟩
+    · -- a point of the inner circle has distance at least one from `Q`
+      have hwn : ‖(AffineMap.lineMap x Q t : ℂ)‖ = R - 1 := by
+        simpa [circleSet, Metric.mem_sphere, dist_zero_right] using hwC
+      have h1 : 1 ≤ dist (AffineMap.lineMap x Q t : ℂ) Q := by
+        have h2 := norm_sub_norm_le Q (AffineMap.lineMap x Q t : ℂ)
+        have h3 : ‖Q - (AffineMap.lineMap x Q t : ℂ)‖ = dist (AffineMap.lineMap x Q t : ℂ) Q := by
+          rw [dist_comm, dist_eq_norm]
+        rw [hQ, hwn, h3] at h2; linarith
+      rw [hdw] at h1
+      have ht00 : t = 0 := by
+        by_contra hne
+        have : 0 < t := lt_of_le_of_ne ht0 (Ne.symm hne)
+        have h2 := mul_le_mul_of_nonneg_left hxQ (by linarith [ht.2] : (0 : ℝ) ≤ 1 - t)
+        linarith
+      have ht₀0 : t₀ = 0 := le_antisymm (ht00 ▸ ht.1) ht₀.1
+      subst ht00
+      rw [ht₀0] at htP
+      exact absurd hwf (by rw [hP.frontier_eq]; exact fun h => h.2 htP)
+  rintro Q ⟨hQ, x, hx, hxQ⟩
+  have hQn : ‖Q‖ = R := by simpa [circleSet, Metric.mem_sphere, dist_zero_right] using hQ
+  have hxn : R - 1 ≤ ‖x‖ := by
+    have h2 := norm_sub_norm_le Q x
+    have h3 : ‖Q - x‖ = dist x Q := by rw [dist_comm, dist_eq_norm]
+    rw [hQn, h3] at h2; linarith
+  by_cases hxC : x ∈ C
+  · exact ⟨hQ, x, hxC, hxQ⟩
+  by_cases hxP : x ∈ P
+  · exact key x Q hQn hxQ hxn ⟨0, ⟨le_rfl, zero_lt_one⟩, by simpa using hxP⟩
+  -- `x` is a frontier point on the inner circle: near `x` the outside of the inner disk belongs to `P`
+  have hxf : x ∈ frontier P := by rw [hP.frontier_eq]; exact ⟨hx, hxP⟩
+  have hxc : ‖x‖ = R - 1 := by
+    rcases hfr hxf with h | h
+    · exact absurd h hxC
+    · simpa [circleSet, Metric.mem_sphere, dist_zero_right] using h
+  -- `Q` lies on the ray through `x`
+  have hQx : Q = (R / ‖x‖) • x := by
+    have h1 : ‖x - Q‖ = |‖x‖ - ‖Q‖| := by
+      refine le_antisymm ?_ (abs_norm_sub_norm_le x Q)
+      rw [hxc, hQn, ← dist_eq_norm, show R - 1 - R = -1 by ring, abs_neg, abs_one]; exact hxQ
+    have h2 := (sameRay_iff_norm_sub.2 h1).norm_smul_eq
+    rw [hQn, hxc] at h2
+    rw [hxc, div_eq_inv_mul, mul_smul, ← h2, smul_smul, inv_mul_cancel₀ hρpos.ne', one_smul]
+  have hClosed : IsClosed (coveredArc R C) := by
+    have hEq : coveredArc R C = circleSet R ∩ {Q : ℂ | ∃ x ∈ C, dist x Q ≤ 1} := rfl
+    rw [hEq]
+    refine Metric.isClosed_sphere.inter ?_
+    have : {Q : ℂ | ∃ x ∈ C, dist x Q ≤ 1} = Metric.cthickening 1 C := by
+      ext q
+      rw [hC.cthickening_eq_biUnion_closedBall zero_le_one]
+      simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Metric.mem_closedBall, exists_prop, dist_comm]
+    rw [this]; exact Metric.isClosed_cthickening
+  -- the claim holds for the points of `P` near `x`
+  have hcont : ContinuousAt (fun y : ℂ => (R / ‖y‖) • y) x :=
+    (continuousAt_const.div continuous_norm.continuousAt (by rw [hxc]; exact hρpos.ne')).smul continuousAt_id
+  rw [hQx]
+  refine hClosed.closure_subset ((hcont.continuousWithinAt (s := P)).mem_closure hx ?_)
+  intro y hy
+  have hyρ : R - 1 < ‖y‖ := by
+    by_contra hle
+    exact Set.disjoint_left.1 hdisj hy (Or.inr (by
+      simpa [closedDisk, Metric.mem_closedBall, dist_zero_right] using not_lt.1 hle))
+  have hy0 : 0 < ‖y‖ := lt_trans hρpos hyρ
+  have hyR : ‖y‖ ≤ R := by
+    -- otherwise the outward ray from `y` leaves `P` at a point of norm larger than `R`
+    by_contra hgt
+    push Not at hgt
+    obtain ⟨M, hM⟩ := hPb.exists_norm_le
+    have hMy : ‖y‖ ≤ M := hM y hy
+    have hout : ((M + 1) / ‖y‖) • y ∉ P := by
+      intro hmem
+      have h1 := hM _ hmem
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos (by linarith) hy0),
+        div_mul_cancel₀ _ hy0.ne'] at h1
+      linarith
+    have hconn : IsPreconnected ((fun t : ℝ => t • y) '' Set.Ici 1) :=
+      isPreconnected_Ici.image _ (by fun_prop)
+    obtain ⟨z, ⟨t, ht, rfl⟩, hz⟩ := exists_mem_frontier hconn
+      ⟨1, Set.mem_Ici.2 le_rfl, one_smul _ _⟩ hy
+      ⟨_, Set.mem_Ici.2 ((one_le_div hy0).2 (by linarith)), rfl⟩ hout
+    have ht1 : (1 : ℝ) ≤ t := ht
+    have hzn : ‖t • y‖ = t * ‖y‖ := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by linarith)]
+    have hbig : R < ‖t • y‖ := by rw [hzn]; nlinarith
+    rcases hfr hz with h | h
+    · exact absurd (hCn _ h) (not_le.2 hbig)
+    · have h2 : ‖t • y‖ = R - 1 := by
+        simpa [circleSet, Metric.mem_sphere, dist_zero_right] using h
+      linarith
+  refine key y _ ?_ ?_ hyρ.le ⟨0, ⟨le_rfl, zero_lt_one⟩, by simpa using hy⟩
+  · rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos hRpos hy0), div_mul_cancel₀ _ hy0.ne']
+  · have h1 : y - (R / ‖y‖) • y = (1 - R / ‖y‖) • y := by rw [sub_smul, one_smul]
+    rw [dist_eq_norm, h1, norm_smul, Real.norm_eq_abs, abs_of_nonpos (by
+      rw [sub_nonpos, one_le_div hy0]; exact hyR)]
+    have : -(1 - R / ‖y‖) * ‖y‖ = R - ‖y‖ := by field_simp; ring
+    rw [this]; linarith
+
 /-- **Lemma 6.1 (Connected Covered Arcs and Closed Trapped Exterior Pockets).** -/
 theorem lem_6_1_pockets_proof
     (R : ℝ) (hR : 1 < R) (C : Set ℂ)
     (hC_comp : IsCompact C) (hC_conn : IsConnected C)
     (hC_sub : C ⊆ closedDisk R ∩ omegaExt (R - 1)) :
     (IsCompact (coveredArc R C) ∧ IsConnected (coveredArc R C)) ∧
-    (PlanarJordanTopology → ∀ P : Set ℂ,
+    (∀ P : Set ℂ,
       IsOpen P → IsPreconnected P → Bornology.IsBounded P →
       Disjoint P (C ∪ closedDisk (R - 1)) → frontier P ⊆ C ∪ circleSet (R - 1) →
       coveredArc R (closure P) ⊆ coveredArc R C) := by
   have hRpos : 0 < R := by linarith
   have hρpos : 0 < R - 1 := by linarith
-  refine ⟨⟨?_, ?_⟩, fun hJor P h1 h2 h3 h4 h5 =>
-    hJor.pocket_cover_inclusion R C P hR hC_comp hC_conn hC_sub h1 h2 h3 h4 h5⟩
+  refine ⟨⟨?_, ?_⟩, fun P h1 _ h3 h4 h5 =>
+    pocket_cover_inclusion R C P hR hC_comp hC_sub h1 h3 h4 h5⟩
   · -- Compactness: `coveredArc R C` is a closed subset of the compact circle `circleSet R`.
     have hClosed : IsClosed (coveredArc R C) := by
       have hEq : coveredArc R C = circleSet R ∩ {Q : ℂ | Metric.infDist Q C ≤ 1} := by
@@ -1267,7 +1376,7 @@ theorem lem_6_1_pockets_proof
       exact Metric.isClosed_sphere.inter (isClosed_le (Metric.continuous_infDist_pt C) continuous_const)
     exact (isCompact_sphere (0 : ℂ) R).of_isClosed_subset hClosed (fun _ h => h.1)
   · -- Connectedness: `coveredArc R C = ⋃_{x ∈ C} A_x` where each `A_x = {Q ∈ circleSet R | dist x Q ≤ 1}`
-    -- is a connected arc containing `projCircle R x ∈ projCircle R '' C`, and `projCircle R '' C` is connected!
+    -- is a connected arc containing `projCircle R x ∈ projCircle R '' C`, and `projCircle R '' C` is connected.
     have hNorm_pos : ∀ x ∈ C, 0 < ‖x‖ := by
       intro x hx
       have h2 := (hC_sub hx).2
@@ -1300,7 +1409,7 @@ theorem lem_6_1_pockets_proof
         rw [abs_of_nonpos h1]
         have h2 : -(1 - R / ‖x‖) * ‖x‖ = R - ‖x‖ := by field_simp; ring
         rw [h2]; linarith
-    -- For each `x ∈ C`, `A x := {Q ∈ circleSet R | dist x Q ≤ 1}` is connected and contains `projCircle R x`!
+    -- For each `x ∈ C`, `A x := {Q ∈ circleSet R | dist x Q ≤ 1}` is connected and contains `projCircle R x`.
     have hAx_conn : ∀ x ∈ C, IsConnected {Q ∈ circleSet R | dist x Q ≤ 1} := by
       intro x hxC
       have hxIn := hC_sub hxC
@@ -1315,7 +1424,7 @@ theorem lem_6_1_pockets_proof
       let c0 : ℝ := (‖x‖ ^ 2 + R ^ 2 - 1) / (2 * ‖x‖ * R)
       have hc0_le1 : c0 ≤ 1 := by
         rw [div_le_one (by positivity)]; nlinarith
-      -- Either `c0 ≤ -1` (whole circle `circleSet R`) or `c0 ∈ (-1, 1]` (arc `[φx - δ, φx + δ]` with `δ = arccos c0`)!
+      -- Either `c0 ≤ -1` (whole circle `circleSet R`) or `c0 ∈ (-1, 1]` (arc `[φx - δ, φx + δ]` with `δ = arccos c0`).
       let δ : ℝ := if c0 ≤ -1 then Real.pi else Real.arccos c0
       have hδ_nn : 0 ≤ δ := by
         simp only [δ]; split_ifs
@@ -1422,7 +1531,7 @@ theorem lem_6_1_pockets_proof
           exact le_of_sq_le_sq (by simpa only [one_pow] using hSq) (by norm_num)
       rw [hEqAx]
       exact (isConnected_Icc (by linarith)).image _ (continuous_unitPt.const_smul R).continuousOn
-    -- Conclude `IsConnected (coveredArc R C)` since `coveredArc R C = core ∪ ⋃ x ∈ C, A x`!
+    -- Conclude `IsConnected (coveredArc R C)` since `coveredArc R C = core ∪ ⋃ x ∈ C, A x`.
     have hUnion : coveredArc R C = core ∪ ⋃ x ∈ C, {Q ∈ circleSet R | dist x Q ≤ 1} := by
       ext Q
       simp only [coveredArc, Set.mem_ofPred_eq, Set.mem_union, Set.mem_iUnion]

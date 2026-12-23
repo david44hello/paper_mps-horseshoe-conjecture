@@ -15,18 +15,17 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import MPSHorseshoe.Defs.SteinerEngine
+public import MPSHorseshoe.Defs.Auxiliary
 public import MPSHorseshoe.Proofs.Lane2.TrigBounds
 public import MPSHorseshoe.Proofs.Lane2.FmasterAdmissible
 
 /-!
 # Non-Full Splitting Lemma (Lemma 4.1) and Melzak–Ptolemy 1D Barrier Calculus
 
-100%-unconditional proofs of:
+Proofs of:
 1. `lem_4_1_nonfull_split_proof` (Lemma 4.1 — 5-subcase cyclic-gap splitting);
-2. `CircleTerminals` gap-sum and half-gap bounds (`sum_halfGap_eq_pi`, `halfGap_pos`, `halfGap_le_pi_div_two`);
-3. Exact 1D Melzak–Ptolemy barrier minimization `melzak_g_ge_melzakB` and Eq. (C.1) second-derivative
-   lower bound `melzak_g_second_deriv_ge` (used in Theorems 4.2 and 8.1).
+2. `CircleTerminals` gap-sum and half-gap bounds (`sum_halfGap_eq_pi`, `halfGap_pos`, `halfGap_le_pi_div_two_of_ne_max`);
+3. Exact 1D Melzak–Ptolemy barrier minimization `melzakB_le_melzakG` (used in Theorems 4.2 and 8.1).
 -/
 
 @[expose] public section
@@ -146,20 +145,20 @@ lemma abstract_nonfull_split
   have hΦm_ge_a : fA aMax < Φm := by dsimp only [Φm]; linarith
   have hϕs_ge_ψ : ψa < ϕs := by dsimp only [ϕs]; linarith
   have hΦm_ge_ψ : ψa < Φm := by dsimp only [Φm]; linarith
-  -- Exhaust the 3 cases for `max (fA aMax) (fB bMax) vs ψa`!
+  -- Exhaust the 3 cases for `max (fA aMax) (fB bMax) vs ψa`.
   dsimp only [sumS, sumS1, sumS2]
   by_cases h1 : max (fA aMax) (fB bMax) ≤ ψa
-  · -- Subcase 1a: `ψa` is largest! Then `fA aMax ≤ ψa < ϕs` and `fB bMax ≤ ψa < Φm`!
+  · -- Subcase 1a: `ψa` is largest. Then `fA aMax ≤ ψa < ϕs` and `fB bMax ≤ ψa < Φm`.
     have hA_le : fA aMax ≤ ϕs := by linarith [le_max_left (fA aMax) (fB bMax)]
     have hB_le : fB bMax ≤ Φm := by linarith [le_max_right (fA aMax) (fB bMax)]
     simp only [h1, hA_le, hB_le, ↓reduceIte, le_rfl]
   · simp only [h1, ↓reduceIte]
     by_cases h2 : fB bMax ≤ fA aMax
-    · -- Case 2: `fA aMax` is largest (`ψa < fA aMax`, so `fB bMax ≤ fA aMax < Φm`)!
+    · -- Case 2: `fA aMax` is largest (`ψa < fA aMax`, so `fB bMax ≤ fA aMax < Φm`).
       have hB_le : fB bMax ≤ Φm := by linarith
       simp only [h2, hB_le, ↓reduceIte]
       by_cases h3 : fA aMax ≤ ϕs
-      · -- Subcase 2b: `fA aMax ≤ ϕs` (`fA aMax + ϕs ≤ π`, so `fA aMax ≤ π/2`)!
+      · -- Subcase 2b: `fA aMax ≤ ϕs` (`fA aMax + ϕs ≤ π`, so `fA aMax ≤ π/2`).
         simp only [h3, ↓reduceIte]
         rw [hSplitA]
         have hψ_le_A : ψa ≤ fA aMax := by
@@ -168,16 +167,16 @@ lemma abstract_nonfull_split
         have hA_half : fA aMax ≤ Real.pi / 2 := by dsimp only [ϕs] at h3; linarith
         have hWle := hW ⟨le_of_lt hψa_pos, by linarith⟩ ⟨le_of_lt (hfA_pos aMax haMaxMem), hA_half⟩ hψ_le_A
         linarith
-      · -- Subcase 2a: `ϕs < fA aMax` (`ϕs ≤ π/2`, `ψa < ϕs`)!
+      · -- Subcase 2a: `ϕs < fA aMax` (`ϕs ≤ π/2`, `ψa < ϕs`).
         simp only [h3, ↓reduceIte]
         have hϕ_half : ϕs ≤ Real.pi / 2 := by dsimp only [ϕs] at h3 ⊢; linarith
         have hWle := hW ⟨le_of_lt hψa_pos, by linarith⟩ ⟨by linarith, hϕ_half⟩ (le_of_lt hϕs_ge_ψ)
         linarith
-    · -- Case 1b/1c: `fB bMax` is largest (`fA aMax < fB bMax < ϕs`)!
+    · -- Case 1b/1c: `fB bMax` is largest (`fA aMax < fB bMax < ϕs`).
       have hA_le : fA aMax ≤ ϕs := by linarith
       simp only [h2, hA_le, ↓reduceIte]
       by_cases h3 : fB bMax ≤ Φm
-      · -- Subcase 1b: `fB bMax ≤ Φm` (`fB bMax ≤ π/2`, `ψa < fB bMax`)!
+      · -- Subcase 1b: `fB bMax ≤ Φm` (`fB bMax ≤ π/2`, `ψa < fB bMax`).
         simp only [h3, ↓reduceIte]
         rw [hSplitB]
         have hψ_le_B : ψa ≤ fB bMax := by
@@ -187,13 +186,13 @@ lemma abstract_nonfull_split
         have hB_half : fB bMax ≤ Real.pi / 2 := by dsimp only [Φm] at h3; linarith
         have hWle := hW ⟨le_of_lt hψa_pos, by linarith⟩ ⟨le_of_lt (hfB_pos bMax hbMaxMem), hB_half⟩ hψ_le_B
         linarith
-      · -- Subcase 1c: `Φm < fB bMax` (`Φm ≤ π/2`, `ψa < Φm`)!
+      · -- Subcase 1c: `Φm < fB bMax` (`Φm ≤ π/2`, `ψa < Φm`).
         simp only [h3, ↓reduceIte]
         have hΦ_half : Φm ≤ Real.pi / 2 := by dsimp only [Φm] at h3 ⊢; linarith
         have hWle := hW ⟨le_of_lt hψa_pos, by linarith⟩ ⟨by linarith, hΦ_half⟩ (le_of_lt hΦm_ge_ψ)
         linarith
 
-/-- **Lemma 4.1 (Non-Full Splitting Lemma):** 100% unconditional! -/
+/-- **Lemma 4.1 (Non-Full Splitting Lemma):** -/
 theorem lem_4_1_nonfull_split_proof
     (W : ℝ → ℝ) (hW_mono : MonotoneOn W (Set.Icc 0 (Real.pi / 2)))
     {k k₁ k₂ : ℕ} (S : CircleTerminals k) (S₁ : CircleTerminals k₁) (S₂ : CircleTerminals k₂)
@@ -216,7 +215,7 @@ theorem lem_4_1_nonfull_split_proof
     gapSumOmit W S iMax ≤ gapSumOmit W S₁ iMax₁ + gapSumOmit W S₂ iMax₂ := by
   classical
   obtain ⟨ι₁, ι₂, hι1_inj, hι2_inj, hAng1, hAng2, hUnion, hInter, hInside⟩ := hEmb
-  -- Notice `ι₁` and `ι₂` are `StrictMono` because `S.angle`, `S₁.angle`, `S₂.angle` are `StrictMono`!
+  -- Notice `ι₁` and `ι₂` are `StrictMono` because `S.angle`, `S₁.angle`, `S₂.angle` are `StrictMono`.
   have hι1_mono : StrictMono ι₁ := fun a b hab => by
     have h1 := S₁.strictMono hab
     rw [hAng1 a, hAng1 b] at h1
@@ -230,7 +229,7 @@ theorem lem_4_1_nonfull_split_proof
     have : ι₁ p₁ ∈ Set.range ι₁ ∩ Set.range ι₂ := by rw [hInter]; exact Set.mem_singleton _
     exact this.2
   obtain ⟨p₂, hp2Eq⟩ := hp1_in_r2
-  -- Every `j ≠ p₂` has `S₁.angle p₁ < S₂.angle j`, hence `p₂ < j`, so `p₂ = 0`!
+  -- Every `j ≠ p₂` has `S₁.angle p₁ < S₂.angle j`, hence `p₂ < j`, so `p₂ = 0`.
   have hp2_zero : p₂ = ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two S₂.hk⟩ := by
     apply Fin.ext
     by_contra hne
@@ -242,13 +241,13 @@ theorem lem_4_1_nonfull_split_proof
     have h2 : S₂.angle ⟨0, _⟩ < S₂.angle p₂ := S₂.strictMono hlt
     rw [hAng2 p₂, hp2Eq, ← hAng1 p₁] at h2
     linarith
-  -- Moreover, ALL `k₂ - 1` points `ι₂ 1, ..., ι₂ (k₂ - 1)` lie strictly between `ι₁ p₁` and
-  -- `ι₁ q₁` (if `p₁.val + 1 < k₁`) or strictly after `ι₁ p₁` (if `p₁.val + 1 = k₁`, i.e., `q₁ = 0`)!
-  -- Even cleaner: determine the EXACT `Fin k` values of `ι₁` and `ι₂`!
+  -- Moreover, all `k₂ - 1` points `ι₂ 1, ..., ι₂ (k₂ - 1)` lie strictly between `ι₁ p₁` and
+  -- `ι₁ q₁` (if `p₁.val + 1 < k₁`) or strictly after `ι₁ p₁` (if `p₁.val + 1 = k₁`, i.e., `q₁ = 0`).
+  -- Even cleaner: determine the EXACT `Fin k` values of `ι₁` and `ι₂`.
   -- Specifically:
-  -- - Every `i ≤ p₁` has `ι₁ i = ⟨i.val, _⟩` (since no `ι₂ j` is `< ι₁ p₁`!),
-  -- - Every `j : Fin k₂` has `ι₂ j = ⟨p₁.val + j.val, _⟩` (contiguous block right after `p₁`!),
-  -- - Every `i > p₁` has `ι₁ i = ⟨i.val + (k₂ - 1), _⟩`!
+  -- - Every `i ≤ p₁` has `ι₁ i = ⟨i.val, _⟩` (since no `ι₂ j` is `< ι₁ p₁`.),
+  -- - Every `j : Fin k₂` has `ι₂ j = ⟨p₁.val + j.val, _⟩` (contiguous block right after `p₁`.),
+  -- - Every `i > p₁` has `ι₁ i = ⟨i.val + (k₂ - 1), _⟩`.
   have hNo2_le : ∀ j : Fin k₂, (ι₁ p₁).val ≤ (ι₂ j).val := by
     intro j
     by_cases hj : j = p₂
@@ -272,9 +271,9 @@ theorem lem_4_1_nonfull_split_proof
       have hlt : S₂.angle j < S₁.angle i := lt_of_lt_of_le h1 h2
       rw [hAng2 j, hAng1 i] at hlt
       exact S.strictMono.lt_iff_lt.1 hlt
-  -- Count elements strictly `< ι₁ p₁`: they are EXACTLY `{ι₁ i | i < p₁}` -> so `(ι₁ p₁).val = p₁.val`!
+  -- Count elements strictly `< ι₁ p₁`: they are exactly `{ι₁ i | i < p₁}` -> so `(ι₁ p₁).val = p₁.val`.
   have h1_le_val : ∀ i : Fin k₁, i ≤ p₁ → (ι₁ i).val = i.val := by
-    -- Every `x : Fin k` with `x ≤ ι₁ p₁` must be in `range ι₁` (if `x < ι₁ p₁` it can't be in `range ι₂` by `hNo2_le`)!
+    -- Every `x : Fin k` with `x ≤ ι₁ p₁` must be in `range ι₁` (if `x < ι₁ p₁` it can't be in `range ι₂` by `hNo2_le`).
     have hSurjL : ∀ x : Fin k, x ≤ ι₁ p₁ → ∃ i : Fin k₁, i ≤ p₁ ∧ ι₁ i = x := by
       intro x hx
       have hmem : x ∈ Set.range ι₁ ∪ Set.range ι₂ := by rw [hUnion]; trivial
@@ -321,7 +320,7 @@ theorem lem_4_1_nonfull_split_proof
         omega
     intro i hi
     exact hInd i.val hi
-  -- Similarly, every `j : Fin k₂` has `(ι₂ j).val = p₁.val + j.val`!
+  -- Similarly, every `j : Fin k₂` has `(ι₂ j).val = p₁.val + j.val`.
   have h2_val : ∀ j : Fin k₂, (ι₂ j).val = p₁.val + j.val := by
     have hSurjM : ∀ x : Fin k, ι₁ p₁ ≤ x → x ≤ ι₂ ⟨k₂ - 1, by have := S₂.hk; omega⟩ →
         ∃ j : Fin k₂, ι₂ j = x := by
@@ -369,7 +368,7 @@ theorem lem_4_1_nonfull_split_proof
         change t < j.val at hj_gt; change j.val < t + 1 at hj_lt; omega
     intro j
     exact hInd j.val j.isLt
-  -- And every `i > p₁` has `(ι₁ i).val = i.val + (k₂ - 1)`!
+  -- And every `i > p₁` has `(ι₁ i).val = i.val + (k₂ - 1)`.
   have h1_gt_val : ∀ i : Fin k₁, p₁ < i → (ι₁ i).val = i.val + (k₂ - 1) := by
     have hSurjR : ∀ x : Fin k, ι₂ ⟨k₂ - 1, by have := S₂.hk; omega⟩ < x →
         ∃ i : Fin k₁, p₁ < i ∧ ι₁ i = x := by
@@ -429,7 +428,7 @@ theorem lem_4_1_nonfull_split_proof
     rw [hCast] at hEq
     omega
   -- Now set `sA := Finset.univ.erase p₁ : Finset (Fin k₁)`, `sB := Finset.univ.erase ⟨k₂ - 1, _⟩ : Finset (Fin k₂)`,
-  -- and `ψa := halfGap S ⟨p₁.val + (k₂ - 1), _⟩`!
+  -- and `ψa := halfGap S ⟨p₁.val + (k₂ - 1), _⟩`.
   let jLast2 : Fin k₂ := ⟨k₂ - 1, Nat.sub_lt (Nat.lt_of_lt_of_le Nat.zero_lt_two S₂.hk) Nat.zero_lt_one⟩
   let iA_S : Fin k := ⟨p₁.val + (k₂ - 1), by have := p₁.isLt; omega⟩
   let sA : Finset (Fin k₁) := Finset.univ.erase p₁
@@ -443,7 +442,7 @@ theorem lem_4_1_nonfull_split_proof
     have h1 : 1 ≤ sB.card := by simp [sB]; omega
     exact Finset.card_pos.1 h1
   -- Exact gap match between `S` and `S₁` on `sA`:
-  -- For `i ∈ sA`, `halfGap S₁ i = halfGap S (if i < p₁ then ⟨i.val, _⟩ else ⟨i.val + (k₂ - 1), _⟩)`!
+  -- For `i ∈ sA`, `halfGap S₁ i = halfGap S (if i < p₁ then ⟨i.val, _⟩ else ⟨i.val + (k₂ - 1), _⟩)`.
   let mapA (i : Fin k₁) : Fin k :=
     if i.val < p₁.val then ⟨i.val, by have := i.isLt; omega⟩
     else ⟨i.val + (k₂ - 1), by have := i.isLt; omega⟩
@@ -499,7 +498,7 @@ theorem lem_4_1_nonfull_split_proof
       have h1 := h2_val ⟨j.val + 1, hlt2⟩
       exact congrArg S.angle (Fin.ext (by simp at h1 ⊢; omega))
     rw [hb1, hb2]
-  -- Now notice `Finset.univ : Finset (Fin k)` is the disjoint union of `sA.image mapA`, `sB.image mapB`, and `{iA_S}`!
+  -- Now notice `Finset.univ : Finset (Fin k)` is the disjoint union of `sA.image mapA`, `sB.image mapB`, and `{iA_S}`.
   have hMapA_inj : Set.InjOn mapA sA := by
     intro a ha b hb heq
     have haNe : a.val ≠ p₁.val := fun h => (Finset.mem_erase.1 ha).1 (Fin.ext h)
@@ -552,7 +551,7 @@ theorem lem_4_1_nonfull_split_proof
             have := congrArg Fin.val h; simp at this; omega, Finset.mem_univ _⟩, ?_⟩
           apply Fin.ext; simp only [mapA, show ¬(x.val - (k₂ - 1) < p₁.val) by omega, ↓reduceIte]
           omega
-  -- Helper: sum over `Fin k` splits cleanly into `sA`, `sB`, and `iA_S`!
+  -- Helper: sum over `Fin k` splits cleanly into `sA`, `sB`, and `iA_S`.
   have hSumSplit : ∀ g : Fin k → ℝ,
       (∑ x : Fin k, g x) = (∑ a ∈ sA, g (mapA a)) + (∑ b ∈ sB, g (mapB b)) + g iA_S := by
     intro g
@@ -560,7 +559,7 @@ theorem lem_4_1_nonfull_split_proof
         Finset.sum_union hDisjAB, Finset.sum_image (fun x hx y hy h => hMapA_inj hx hy h),
         Finset.sum_image (fun x hx y hy h => hMapB_inj hx hy h)]
     ring
-  -- Check `∑ sA + ∑ sB + ψa = π`, `halfGap S₁ p₁ = ∑ sB + ψa`, `halfGap S₂ jLast2 = ∑ sA + ψa`!
+  -- Check `∑ sA + ∑ sB + ψa = π`, `halfGap S₁ p₁ = ∑ sB + ψa`, `halfGap S₂ jLast2 = ∑ sA + ψa`.
   have hSumGaps : (∑ a ∈ sA, halfGap S₁ a) + (∑ b ∈ sB, halfGap S₂ b) + halfGap S iA_S = Real.pi := by
     have h1 := sum_halfGap_eq_pi S
     rw [hSumSplit (halfGap S)] at h1
@@ -579,13 +578,13 @@ theorem lem_4_1_nonfull_split_proof
     have h2 : ∑ j : Fin k₂, halfGap S₂ j = (∑ b ∈ sB, halfGap S₂ b) + halfGap S₂ jLast2 :=
       (Finset.sum_erase_add _ _ (Finset.mem_univ jLast2)).symm
     linarith
-  -- Pick maximizers `aMax ∈ sA` and `bMax ∈ sB`, and apply `abstract_nonfull_split`!
+  -- Pick maximizers `aMax ∈ sA` and `bMax ∈ sB`, and apply `abstract_nonfull_split`.
   obtain ⟨aMax, haMaxMem, haMax⟩ := Finset.exists_max_image sA (halfGap S₁) hsA_ne
   obtain ⟨bMax, hbMaxMem, hbMax⟩ := Finset.exists_max_image sB (halfGap S₂) hsB_ne
   have hMain := abstract_nonfull_split W hW_mono sA sB (halfGap S₁) (halfGap S₂) (halfGap S iA_S)
     hsA_ne hsB_ne (fun a _ => halfGap_pos S₁ a) (fun b _ => halfGap_pos S₂ b) (halfGap_pos S iA_S)
     hSumGaps aMax haMaxMem haMax bMax hbMaxMem hbMax
-  -- Show LHS = `gapSumOmit W S iMax`, RHS1 = `gapSumOmit W S₁ iMax₁`, RHS2 = `gapSumOmit W S₂ iMax₂`!
+  -- Show LHS = `gapSumOmit W S iMax`, RHS1 = `gapSumOmit W S₁ iMax₁`, RHS2 = `gapSumOmit W S₂ iMax₂`.
   have hEq1 : gapSumOmit W S₁ iMax₁ =
       if halfGap S₁ aMax ≤ halfGap S₁ p₁ then ∑ a ∈ sA, W (halfGap S₁ a)
       else (∑ a ∈ sA.erase aMax, W (halfGap S₁ a)) + W (halfGap S₁ p₁) := by
@@ -805,13 +804,13 @@ lemma melzakG_hasDerivAt {ψ ϑ : ℝ} (h0 : 0 < ψ) (hpi : ψ ≤ Real.pi / 2) 
   field_simp; ring
 
 /-- **Core 1D Melzak–Ptolemy Barrier Bound:** for all `ψ ∈ (0, π/2]` and all `ϑ ∈ [-ψ, ψ]`,
-    `melzakB ψ ≤ melzakG ψ ϑ` (and by evenness of `cos`, also `melzakB ψ ≤ melzakG ψ (-ϑ)`!). -/
+    `melzakB ψ ≤ melzakG ψ ϑ` (and by evenness of `cos`, also `melzakB ψ ≤ melzakG ψ (-ϑ)`.). -/
 lemma melzakB_le_melzakG {ψ ϑ : ℝ} (h0 : 0 < ψ) (hpi : ψ ≤ Real.pi / 2)
     (hϑ1 : -ψ ≤ ϑ) (hϑ2 : ϑ ≤ ψ) :
     melzakB ψ ≤ melzakG ψ ϑ := by
   have hrho := rhoTri_gt_one h0 hpi
   have ht0 := thetaZero_mem h0 hpi
-  -- First note for `ϑ ≤ 0`: `melzakG ψ ϑ ≥ melzakG ψ (-ϑ)` since `(ψ - ϑ)/2 ≥ (ψ + ϑ)/2` and `cos(-ϑ) = cos ϑ`!
+  -- First note for `ϑ ≤ 0`: `melzakG ψ ϑ ≥ melzakG ψ (-ϑ)` since `(ψ - ϑ)/2 ≥ (ψ + ϑ)/2` and `cos(-ϑ) = cos ϑ`.
   suffices hPos : ∀ t ∈ Set.Icc (0 : ℝ) ψ, melzakB ψ ≤ melzakG ψ t by
     rcases le_total 0 ϑ with h | h
     · exact hPos ϑ ⟨h, hϑ2⟩
@@ -820,22 +819,6 @@ lemma melzakB_le_melzakG {ψ ϑ : ℝ} (h0 : 0 < ψ) (hpi : ψ ≤ Real.pi / 2)
         unfold melzakG; rw [Real.cos_neg]; linarith
       linarith
   intro t ht
-  -- Show `melzakG ψ` is decreasing on `[0, thetaZero ψ]` and increasing on `[thetaZero ψ, ψ]`!
-  -- Sign of `g'(u) = ρ sin u / √(ρ^2 + 1 - 2 ρ cos u) - 1/2`:
-  -- `g'(u) ≥ 0 ↔ 2 ρ sin u ≥ √(ρ^2 + 1 - 2 ρ cos u) ↔ 4 ρ^2 sin^2 u ≥ ρ^2 + 1 - 2 ρ cos u`
-  -- Wait: `sin(u + γ(u))` where `u + γ(u)` is the angle `π - ∠ O p(u) e_i`, and
-  -- `4 ρ^2 sin^2 u - (ρ^2 + 1 - 2 ρ cos u) = (2 ρ cos u - 1)`? NO!
-  -- Check: `sin u / √(ρ^2 + 1 - 2 ρ cos u)` vs `1/(2ρ)`:
-  -- `4 ρ^2 sin^2 u - (ρ^2 + 1 - 2 ρ cos u) = 3 ρ^2 - 1 + 2 ρ cos u - 4 ρ^2 cos^2 u`
-  -- `= -(4 ρ^2 cos^2 u - 2 ρ cos u - (3 ρ^2 - 1))`
-  -- Roots of `4 X^2 - 2 X - (3 ρ^2 - 1) = 0` (`X = ρ cos u`):
-  -- `X = (1 ± √(1 + 12 ρ^2 - 4)) / 4 = (1 ± √(3 (4 ρ^2 - 1))) / 4 = (1/2 ± √3 √(ρ^2 - 1/4)) / 2`!
-  -- Look at the POSITIVE root: `(1/2 + √3 √(ρ^2 - 1/4)) / 2 = ρ cos(thetaZero ψ)`!!
-  -- OH!! WHAT AN INSANE FACTORIZATION!!
-  -- `4 ρ^2 sin^2 u - (ρ^2 + 1 - 2 ρ cos u) = 4 * (ρ cos(thetaZero ψ) - ρ cos u) * (ρ cos u - X_neg)`
-  -- where `X_neg = (1/2 - √3 √(ρ^2 - 1/4)) / 2 < 0 ≤ ρ cos u` (for `u ∈ [0, π/2]`)!!
-  -- THEREFORE for ALL `u ∈ [0, π/2]`:
-  --   `g'(u) ≤ 0` iff `u ≤ thetaZero ψ`, and `g'(u) ≥ 0` iff `u ≥ thetaZero ψ`!!
   have hSign : ∀ u ∈ Set.Icc (0 : ℝ) ψ,
       (u ≤ thetaZero ψ → rhoTri ψ * Real.sin u / Real.sqrt (rhoTri ψ ^ 2 + 1 - 2 * rhoTri ψ * Real.cos u) - 1 / 2 ≤ 0) ∧
       (thetaZero ψ ≤ u → 0 ≤ rhoTri ψ * Real.sin u / Real.sqrt (rhoTri ψ ^ 2 + 1 - 2 * rhoTri ψ * Real.cos u) - 1 / 2) := by

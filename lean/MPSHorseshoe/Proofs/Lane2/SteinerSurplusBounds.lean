@@ -11,7 +11,7 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import MPSHorseshoe.Defs.SteinerEngine
+public import MPSHorseshoe.Defs.Auxiliary
 public import MPSHorseshoe.Proofs.Lane2.TrigBounds
 public import MPSHorseshoe.Proofs.Lane2.FmasterAdmissible
 public import MPSHorseshoe.Proofs.Lane2.SteinerSplit
@@ -19,7 +19,7 @@ public import MPSHorseshoe.Proofs.Lane2.SteinerSplit
 /-!
 # Quantitative One-Dimensional Bounds for the Circle-Steiner Surplus (Appendix C)
 
-100%-unconditional elementary calculus and outward-rounded numerical bounds feeding
+Elementary calculus and outward-rounded numerical bounds feeding
 `thm_8_1_steiner_surplus_proof` (Theorem 8.1):
 - Part A cap-surplus exit for `ψ ≥ 0.964`;
 - Step 0 second-derivative floor `g''(θ)` (Eq. C.1) and quadratic Taylor lower bound;
@@ -330,7 +330,7 @@ lemma melzakG_cos_ge_sqrt3_div_two {ψ θ : ℝ} (h0 : 0 < ψ) (hpi : ψ ≤ Rea
     have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
     have hmul : 3 / 2 < Real.sqrt 3 * Real.sqrt (r ^ 2 - 1 / 4) := by nlinarith [Real.sqrt_pos.2 (show (0 : ℝ) < 3 by norm_num)]
     nlinarith
-  -- Show `4 * (r * sin θ)^2 ≤ D`, which implies `(3/4) D ≤ (r cos θ - 1)^2`!
+  -- Show `4 * (r * sin θ)^2 ≤ D`, which implies `(3/4) D ≤ (r cos θ - 1)^2`.
   have h4sin : 4 * (r * Real.sin θ) ^ 2 ≤ D := by
     have hFact : 4 * (r * Real.sin θ) ^ 2 - D =
         4 * (r * Real.cos (thetaZero ψ) - r * Real.cos θ) *
@@ -481,7 +481,7 @@ lemma melzakGDeriv2_ge_148 {ψ θ : ℝ} (hlo : 41 / 100 ≤ ψ) (hpi : ψ ≤ R
   have hr_le : r ≤ 2 := rhoTri_le_two ψ
   have hr_ge : 16 / 10 ≤ r := by
     dsimp only [r]; rw [rhoTri_eq_two_sin]
-    -- `ψ + π/6 ∈ [0.41 + π/6, 2π/3]`, where `sin(ψ + π/6) ≥ min(sin(0.41 + π/6), sin(2π/3)) ≥ 0.80`!
+    -- `ψ + π/6 ∈ [0.41 + π/6, 2π/3]`, where `sin(ψ + π/6) ≥ min(sin(0.41 + π/6), sin(2π/3)) ≥ 0.80`.
     by_cases h1 : ψ + Real.pi / 6 ≤ Real.pi / 2
     · have hsin : Real.sin (93 / 100) ≤ Real.sin (ψ + Real.pi / 6) :=
         Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith [Real.pi_pos]) h1 (by linarith [pi_gt_31415926])
@@ -493,14 +493,14 @@ lemma melzakGDeriv2_ge_148 {ψ θ : ℝ} (hlo : 41 / 100 ≤ ψ) (hpi : ψ ≤ R
       rw [Real.sin_pi_div_three] at hsin
       linarith [sqrt3_gt]
   have hC1 := melzakGDeriv2_ge_eqC1 (by linarith) hpi hθ0 hθhi
-  -- Helper: `h(r) = (√(r² - 1/4) + √3/2) / (r + 1)` is increasing on `[1, 2]` (just check square directly against `c`!):
+  -- Helper: `h(r) = (√(r² - 1/4) + √3/2) / (r + 1)` is increasing on `[1, 2]` (just check square directly against `c`):
   have hRat_ge : ∀ r0 c : ℝ, 1 ≤ r0 → r0 ≤ r → 0 ≤ c →
       (c * (r0 + 1) - Real.sqrt 3 / 2) ^ 2 ≤ r0 ^ 2 - 1 / 4 →
       c * (r + 1) - Real.sqrt 3 / 2 ≤ Real.sqrt (r ^ 2 - 1 / 4) →
       c ≤ (Real.sqrt (r ^ 2 - 1 / 4) + Real.sqrt 3 / 2) / (r + 1) := by
     intro r0 c _ _ _ _ h; rw [le_div_iff₀ (by linarith)]; linarith
   by_cases hmid : r ≤ 18 / 10
-  · -- `r ∈ [1.60, 1.80]`: `r / (r - 1) ≥ 9 / 4` and `h(r) ≥ 917 / 1000`!
+  · -- `r ∈ [1.60, 1.80]`: `r / (r - 1) ≥ 9 / 4` and `h(r) ≥ 917 / 1000`.
     have hRfrac : (9 / 4 : ℝ) ≤ r / (r - 1) := by rw [le_div_iff₀ (by linarith)]; linarith
     have hHge : (917 / 1000 : ℝ) ≤ (Real.sqrt (r ^ 2 - 1 / 4) + Real.sqrt 3 / 2) / (r + 1) := by
       rw [le_div_iff₀ (by linarith)]
@@ -517,7 +517,7 @@ lemma melzakGDeriv2_ge_148 {ψ θ : ℝ} (hlo : 41 / 100 ≤ ψ) (hpi : ψ ≤ R
       have h1 := mul_le_mul_of_nonneg_left hRfrac (show (0 : ℝ) ≤ Real.sqrt 3 / 2 by positivity)
       exact mul_le_mul h1 hHsq (by positivity) (by positivity)
     linarith [sqrt3_gt]
-  · -- `r ∈ [1.80, 2]`: `r / (r - 1) ≥ 2` and `h(r) ≥ 926 / 1000`!
+  · -- `r ∈ [1.80, 2]`: `r / (r - 1) ≥ 2` and `h(r) ≥ 926 / 1000`.
     push Not at hmid
     have hRfrac : (2 : ℝ) ≤ r / (r - 1) := by rw [le_div_iff₀ (by linarith)]; linarith
     have hHge : (926 / 1000 : ℝ) ≤ (Real.sqrt (r ^ 2 - 1 / 4) + Real.sqrt 3 / 2) / (r + 1) := by
@@ -601,7 +601,7 @@ lemma h2Func_ge_floor {u : ℝ} (hlo : Real.pi / 6 ≤ u) (hhi : u ≤ Real.pi /
   have hpiu := pi_lt_31415927
   have hpil := pi_gt_31415926
   by_cases hpsi0 : psi0 ≤ u
-  · -- On `[psi0, π/2]`, `h2Func u = 2 sin u - bSuper - u` is concave; check endpoints `psi0` and `π/2`!
+  · -- On `[psi0, π/2]`, `h2Func u = 2 sin u - bSuper - u` is concave; check endpoints `psi0` and `π/2`.
     have hEq : ∀ t ∈ Set.Icc psi0 (Real.pi / 2), h2Func t = 2 * Real.sin t - (bSuper + t) :=
       fun t ht => by unfold h2Func; rw [Fmaster_eq_linear_ge_psi0 ht.1]
     have hConc : ConcaveOn ℝ (Set.Icc psi0 (Real.pi / 2)) (fun t => 2 * Real.sin t - (bSuper + t)) := by
@@ -635,18 +635,12 @@ lemma h2Func_ge_floor {u : ℝ} (hlo : Real.pi / 6 ≤ u) (hhi : u ≤ Real.pi /
     rw [hEq u ⟨hpsi0, hhi⟩]
     exact convex_comb_lt hlam0 hlam1 hEnd1 hEnd2 hc
   · -- On `[π/6, psi0]`, `Fmaster u = Phi0Func u = 2 u - (sec u - 1)` (since `π/6 > 0.52 > 0.305`),
-    -- and `h2Func u = 2 sin u - 2 u + sec u - 1` is strictly increasing on `[π/6, psi0]`!
-    -- Even simpler: `sec u - 1 ≥ 1/cos(π/6) - 1 = 2/√3 - 1`, wait `2 sin u - 2 u` decreases; check deriv!
     push Not at hpsi0
     have hEq : ∀ t ∈ Set.Icc (Real.pi / 6) psi0, h2Func t = 2 * Real.sin t - 2 * t + (1 / Real.cos t - 1) := by
       intro t ht
       unfold h2Func
       rw [Fmaster_eq_Phi0_ge_0305 (by linarith [ht.1, hpil])]
       unfold Phi0Func; simp [ht.2]; ring
-    -- Check `h2'(t) = 2 cos t - 2 + sin t / cos² t > 0` on `[π/6, psi0]`!
-    -- Wait: `2 (cos t - 1) + sin t / cos² t = sin t / cos² t - 2 (1 - cos t)`:
-    -- On `[π/6, psi0]`, `cos t ≤ √3 / 2`, `sin t ≥ 1/2`, so `sin t / cos² t - 2 (1 - cos t) =
-    -- (sin t - 2 cos² t (1 - cos t)) / cos² t`: since `2 cos² t (1 - cos t) ≤ 2 * (3/4) * (1 - 0.78) = 0.33 < 0.50 ≤ sin t`!
     have hMono : MonotoneOn (fun t => 2 * Real.sin t - 2 * t + (1 / Real.cos t - 1)) (Set.Icc (Real.pi / 6) psi0) := by
       have hd : ∀ t ∈ Set.Icc (Real.pi / 6) psi0,
           HasDerivAt (fun x => 2 * Real.sin x - 2 * x + (1 / Real.cos x - 1))
@@ -749,7 +743,7 @@ lemma h2Func_gt_nonextreme {u : ℝ} (hlo : Real.pi / 6 ≤ u) (hhi : u ≤ 1525
   have hpil := pi_gt_31415926
   have hpiu := pi_lt_31415927
   by_cases hpsi0 : psi0 ≤ u
-  · -- Concave on `[psi0, 1.525]`; check endpoints!
+  · -- Concave on `[psi0, 1.525]`; check endpoints.
     have hConc : ConcaveOn ℝ (Set.Icc psi0 (1525 / 1000)) (fun t => 2 * Real.sin t - (bSuper + t)) := by
       have hsin : ConcaveOn ℝ (Set.Icc psi0 (1525 / 1000)) Real.sin :=
         sin_concaveOn_Icc.subset
@@ -784,7 +778,7 @@ lemma h2Func_gt_nonextreme {u : ℝ} (hlo : Real.pi / 6 ≤ u) (hhi : u ≤ 1525
     simp only [smul_eq_mul, hpt] at hc
     unfold h2Func; rw [Fmaster_eq_linear_ge_psi0 hpsi0]
     exact convex_comb_lt hlam0 hlam1 hEnd1 hEnd2 hc
-  · -- On `[π/6, psi0]`, `h2Func u ≥ h2Func(π/6) = 1 - π/3 + 2/√3 - 1 > 0.107 > 0.0786`!
+  · -- On `[π/6, psi0]`, `h2Func u ≥ h2Func(π/6) = 1 - π/3 + 2/√3 - 1 > 0.107 > 0.0786`.
     push Not at hpsi0
     have hEq : ∀ t ∈ Set.Icc (Real.pi / 6) psi0, h2Func t = 2 * Real.sin t - 2 * t + (1 / Real.cos t - 1) := by
       intro t ht; unfold h2Func; rw [Fmaster_eq_Phi0_ge_0305 (by linarith [ht.1, hpil])]
@@ -851,7 +845,7 @@ lemma tildeG_01107_ge {ψ θ : ℝ} (h0 : 0 < ψ) (hpi3 : ψ ≤ Real.pi / 3)
   have hcr_lt : c / r < c := div_lt_self hc0 hr
   have hθs_pos : 0 < θs := sub_pos.2 (Real.arcsin_lt_arcsin (by linarith) hcr_lt (le_of_lt hc1))
   have hθs_lt_c : θs < (5544 / 100000 : ℝ) * (r - 1) := by
-    -- MVT on `Real.arcsin` over `[c / r, c]`: `arcsin' x = 1 / √(1 - x²) ≤ 1 / √(1 - c²) < 1.0016`!
+    -- MVT on `Real.arcsin` over `[c / r, c]`: `arcsin' x = 1 / √(1 - x²) ≤ 1 / √(1 - c²) < 1.0016`.
     have hDeriv : ∀ x ∈ Set.Icc (c / r) c, HasDerivAt Real.arcsin (1 / Real.sqrt (1 - x ^ 2)) x := by
       intro x hx; exact Real.hasDerivAt_arcsin (by linarith [hx.1]) (by linarith [hx.2])
     have hMono : MonotoneOn (fun x => (10016 / 10000 : ℝ) * x - Real.arcsin x) (Set.Icc (c / r) c) := by
@@ -886,7 +880,7 @@ lemma tildeG_01107_ge {ψ θ : ℝ} (h0 : 0 < ψ) (hpi3 : ψ ≤ Real.pi / 3)
     have := sqrt3_lt
     nlinarith
   have hθs_lt_pi2 : θs < Real.pi / 2 := by linarith [hθs_lt_psi, hpi3, Real.pi_pos]
-  -- Now prove `f(θ) := √(r² + 1 - 2 r cos θ) - c θ ≥ f(θs) ≥ (r - 1) - c θs` on `[0, ψ]`!
+  -- Now prove `f(θ) := √(r² + 1 - 2 r cos θ) - c θ ≥ f(θs) ≥ (r - 1) - c θs` on `[0, ψ]`.
   let f : ℝ → ℝ := fun u => Real.sqrt (r ^ 2 + 1 - 2 * r * Real.cos u) - c * u
   have hfDeriv : ∀ u : ℝ, HasDerivAt f
       (r * Real.sin u / Real.sqrt (r ^ 2 + 1 - 2 * r * Real.cos u) - c) u := by
@@ -981,9 +975,7 @@ lemma tildeG_01107_ge {ψ θ : ℝ} (h0 : 0 < ψ) (hpi3 : ψ ≤ Real.pi / 3)
   dsimp only [f, c] at hf_ge hcθ ⊢
   linarith
 
-/-- On `[0, 0.235]`, `q₁(ψ) := ρ_△(ψ) - 1 + 0.0500 ψ - g₁(ψ)` is decreasing (`q₁' < 0`),
-    and `q₁(ψ) ≥ -0.2180 ψ - 0.5 ψ² + (4.96/3) ψ³`? Even simpler: prove `q₁(ψ) ≥ q₁(t)` for `ψ ≤ t ≤ 0.235`
-    directly via `q₁' ≤ 0`! -/
+/-- `q₁(ψ) := ρ_△(ψ) - 1 + 0.0500 ψ - g₁(ψ)` is decreasing on `[0, 0.235]`, because `q₁' ≤ 0`. -/
 lemma q1Func_antitoneOn :
     AntitoneOn (fun ψ => rhoTri ψ - 1 + (5 / 100 : ℝ) * ψ - g1Func ψ) (Set.Icc (0 : ℝ) (235 / 1000)) := by
   have hd : ∀ ψ ∈ Set.Icc (0 : ℝ) (235 / 1000),
@@ -999,27 +991,18 @@ lemma q1Func_antitoneOn :
     have hψI := interior_subset hψ
     rw [(hd ψ hψI).deriv]
     unfold g1Deriv
-    -- `(-sin ψ + √3 cos ψ) + 0.05 - (2 - 4 cos ψ + 4 cos(2ψ)) = -sin ψ + (√3 + 4) cos ψ - 4 cos(2ψ) - 1.95`
-    -- Since `cos ψ ≤ 1 - ψ²/2 + ψ⁴/24`, `cos(2ψ) ≥ 1 - 2 ψ²`, `sin ψ ≥ ψ - ψ³/6`:
-    -- Wait: `4(cos ψ - cos(2ψ)) = 4 (1 - cos ψ)(1 + 2 cos ψ) ≤ 4 (ψ²/2) * 3 = 6 ψ²`!
     have hcos_le : Real.cos ψ ≤ 1 := Real.cos_le_one ψ
     have hcos_ge : 1 - ψ ^ 2 / 2 ≤ Real.cos ψ := cos_ge_deg2 (x := ψ) hψI.1
     have hsin_ge : ψ - ψ ^ 3 / 6 ≤ Real.sin ψ := sin_ge_deg3 (x := ψ) hψI.1
     have hcos2_ge : 1 - 2 * ψ ^ 2 ≤ Real.cos (2 * ψ) := by
       have := cos_ge_deg2 (x := 2 * ψ) (by linarith [hψI.1]); linarith
     have h3 := sqrt3_lt
-    -- `√3 cos ψ + 0.05 - 2 ≤ √3 - 1.95 < -0.217`, while `4 (cos ψ - cos(2ψ)) ≤ 8 ψ²`, and `8 * 0.235² = 0.4418`...
-    -- Tighter: `4 cos ψ - 4 cos(2ψ) = 4 (1 - cos(2ψ)) - 4 (1 - cos ψ) ≤ 4 (2 ψ²) - 4 (ψ²/2 - ψ⁴/24) = 6 ψ² + ψ⁴/6`!
-    -- Even better: `cos(2ψ) = 2 cos² ψ - 1`, so `4 cos ψ - 4 cos(2ψ) = 4 (1 - cos ψ)(1 + 2 cos ψ) ≤ 4 (ψ²/2) * 3 = 6 ψ²`!
     have h4diff : 4 * Real.cos ψ - 4 * Real.cos (2 * ψ) ≤ 6 * ψ ^ 2 := by
       rw [Real.cos_two_mul]
       have h1mc : 0 ≤ 1 - Real.cos ψ := by linarith
       have h1mc_le : 1 - Real.cos ψ ≤ ψ ^ 2 / 2 := by linarith
       have hId : 4 * Real.cos ψ - 4 * (2 * Real.cos ψ ^ 2 - 1) = 4 * (1 - Real.cos ψ) * (1 + 2 * Real.cos ψ) := by ring
       rw [hId]; nlinarith
-    -- Check `-sin ψ + √3 cos ψ + 0.05 - 2 + 6 ψ² ≤ -(ψ - ψ³/6) + √3 (1 - ψ²/2 + ψ⁴/24) - 1.95 + 6 ψ²`
-    -- At `ψ = 0.235`: `-0.2328 + 1.7321*(1 - 0.0276) - 1.95 + 0.3313 = -0.167 < 0`!
-    -- Even without `cos ψ ≤ 1 - ψ²/2 + ψ⁴/24`: `-0.2328 + 1.7321 - 1.95 + 0.3313 = -0.119 < 0`!!
     have hψ2 : ψ ^ 2 ≤ (235 / 1000 : ℝ) ^ 2 := pow_le_pow_left₀ hψI.1 hψI.2 2
     have hψ3 : ψ ^ 3 ≤ (235 / 1000 : ℝ) ^ 2 * ψ := by
       have : ψ ^ 3 = ψ ^ 2 * ψ := by ring
@@ -1027,7 +1010,7 @@ lemma q1Func_antitoneOn :
     nlinarith [hψI.1, hψI.2]
 
 /-- Direct lower bound on `q₁(ψ)` on `[0, 0.235]`: `rhoTri ψ - 1 + 0.05 ψ - g1Func ψ ≥ -0.2180 ψ - 0.5 ψ² + 1.653 ψ³`
-    (from `rhoTri ψ - 1 ≥ √3 ψ - ψ²/2 - √3 ψ³/6`, `4 sin ψ (1 - cos ψ) ≥ 2 ψ³ - (1/2) ψ⁵`)! -/
+    (from `rhoTri ψ - 1 ≥ √3 ψ - ψ²/2 - √3 ψ³/6`, `4 sin ψ (1 - cos ψ) ≥ 2 ψ³ - (1/2) ψ⁵`). -/
 lemma q1Func_poly_ge {ψ : ℝ} (h0 : 0 ≤ ψ) (hhi : ψ ≤ 235 / 1000) :
     -(2180 / 10000 : ℝ) * ψ - (1 / 2 : ℝ) * ψ ^ 2 + (1653 / 1000 : ℝ) * ψ ^ 3 ≤
       rhoTri ψ - 1 + (5 / 100 : ℝ) * ψ - g1Func ψ := by
@@ -1044,7 +1027,7 @@ lemma q1Func_poly_ge {ψ : ℝ} (h0 : 0 ≤ ψ) (hhi : ψ ≤ 235 / 1000) :
     have hsin_nn : 0 ≤ Real.sin ψ := Real.sin_nonneg_of_mem_Icc ⟨h0, by linarith [pi_gt_31415926]⟩
     apply mul_le_mul (by linarith) h1mc h1mc_nn (by linarith)
   -- `4 (ψ - ψ³/6)(ψ²/2 - ψ⁴/24) = 2 ψ³ - (1/2) ψ⁵ + (1/36) ψ⁷ ≥ 2 ψ³ - 0.5 * 0.235² ψ³ = 1.972 ψ³`
-  -- `√3 (ψ - ψ³/6) ≥ 1.73205 ψ - 0.2887 ψ³` -> total `ψ³` coeff `≥ 1.972 - 0.2887 = 1.683 > 1.653`!
+  -- `√3 (ψ - ψ³/6) ≥ 1.73205 ψ - 0.2887 ψ³` -> total `ψ³` coeff `≥ 1.972 - 0.2887 = 1.683 > 1.653`.
   have h3lo := sqrt3_gt
   have h3hi := sqrt3_lt
   have hψ2 : ψ ^ 2 ≤ (235 / 1000 : ℝ) ^ 2 := pow_le_pow_left₀ h0 hhi 2
@@ -1096,7 +1079,7 @@ lemma sigma_base_linear {ψ₁ ψ₂ θ : ℝ}
   have hqAnti := q1Func_antitoneOn ⟨le_of_lt h10, hψ1_235⟩ ⟨by linarith, h2y_235⟩ hψ1_le2y
   have hqPoly := q1Func_poly_ge (by linarith : 0 ≤ 2 * y) h2y_235
   -- `0.8893 y - 0.2180 (2 y) - 0.5 (2 y)² + 1.653 (2 y)³ = y * (0.4533 - 2 y + 13.224 y²)`
-  -- Minimum of `0.4533 - 2 y + 13.224 y²` is `0.4533 - 1 / 13.224 = 0.37768 > 0.3776`!
+  -- Minimum of `0.4533 - 2 y + 13.224 y²` is `0.4533 - 1 / 13.224 = 0.37768 > 0.3776`.
   have hQuad : (3776 / 10000 : ℝ) ≤ 4533 / 10000 - 2 * y + 13224 / 1000 * y ^ 2 := by
     nlinarith [sq_nonneg (y - 1000 / 13224)]
   have hMul := mul_le_mul_of_nonneg_left hQuad hy0
@@ -1104,7 +1087,7 @@ lemma sigma_base_linear {ψ₁ ψ₂ θ : ℝ}
 
 /-! ### Step 2(1): Medium-Cherry Surplus (`ψ ∈ [0.50, 0.98]`) and `B(ψ) - Φ₀(ψ)` Bounds -/
 
-/-- Helper lower bound on `melzakB ψ - Phi0Func ψ` at any knot `x` using `melzakB_ge_of_rho_ge`!
+/-- Helper lower bound on `melzakB ψ - Phi0Func ψ` at any knot `x` using `melzakB_ge_of_rho_ge`.
     We evaluate `melzakB(0.410) - Phi0(0.410) > 0.0300`, `melzakB(0.50) - Phi0(0.50) > 0.04336`,
     `melzakB(psi0) - Phi0(psi0) > 0.06918`, `melzakB(0.98) - Phi0(0.98) > 0.04641`,
     and `melzakB(π/3) - Phi0(π/3) > 0.01718`. -/
@@ -1483,14 +1466,8 @@ lemma melzakB_sub_Fmaster_098_pi3 {ψ : ℝ} (hlo : 49 / 50 ≤ ψ) (hhi : ψ �
 
 /-! ### Helper Bounds on `betaZero` and `deltaZero` -/
 
-/-- `betaZero` is monotone increasing on `(0, π/2]`: Wait — `betaZero(ψ) = (ψ - π/6 + arcsin(1/(2 r))) / 2`,
-    and on `[0, π/3]`, `r = rhoTri ψ` is increasing, so `arcsin(1/(2 r))` is decreasing, Wait: `betaZero` itself
-    can be bounded at knots directly via `thetaZero`! Even better: `betaZero` is strictly increasing on `(0, π/2]`
-    because `thetaZero'(ψ) = -r' / (r √(4 r² - 1)) < 1`?
-    Actually for `ψ ∈ [a, b] ⊆ (0, π/3]`: `r(ψ) ≥ r(a) => arcsin(1/(2 r(ψ))) ≤ arcsin(1/(2 r(a)))`,
-    Wait: at `b`, `betaZero(ψ) ≤ (b - π/6 + arcsin(1/(2 r(a)))) / 2` — even simpler:
-    `betaZero'(ψ) = (1 - r' / (r √(4 r² - 1))) / 2`, where `|r'| ≤ √3` and `r √(4 r² - 1) ≥ √3`, so `betaZero'(ψ) ≥ 0`
-    on ALL of `[0, π/2]`!! -/
+/-- `betaZero` is non-decreasing on `[0, π/2]`: with `r = rhoTri ψ` its derivative is `(1 - r' / (r √(4 r² - 1))) / 2`,
+    where `|r'| ≤ √3` and `r √(4 r² - 1) ≥ √3`. -/
 lemma betaZero_monotoneOn : MonotoneOn betaZero (Set.Icc (0 : ℝ) (Real.pi / 2)) := by
   have hd : ∀ ψ ∈ Set.Ioo (0 : ℝ) (Real.pi / 2),
       HasDerivAt betaZero
@@ -1546,7 +1523,7 @@ lemma betaZero_monotoneOn : MonotoneOn betaZero (Set.Icc (0 : ℝ) (Real.pi / 2)
       have : 0 < 4 * rhoTri ψ ^ 2 - 1 := by nlinarith
       positivity
     -- Want `(-sin ψ + √3 cos ψ) / (r √(4 r² - 1)) ≤ 1`, i.e., `-sin ψ + √3 cos ψ ≤ r √(4 r² - 1)`:
-    -- On `(0, π/2)`, `-sin ψ + √3 cos ψ ≤ √3 < r √(4 r² - 1)`!
+    -- On `(0, π/2)`, `-sin ψ + √3 cos ψ ≤ √3 < r √(4 r² - 1)`.
     have hnum : -Real.sin ψ + Real.sqrt 3 * Real.cos ψ ≤ Real.sqrt 3 := by
       have hsin : 0 ≤ Real.sin ψ := Real.sin_nonneg_of_mem_Icc ⟨le_of_lt hψ.1, by linarith [hψ.2, Real.pi_pos]⟩
       have hcos : Real.cos ψ ≤ 1 := Real.cos_le_one ψ
@@ -1616,7 +1593,7 @@ lemma betaZero_050_lt : betaZero (1 / 2) < (1368 / 10000 : ℝ) := by
 lemma deltaZero_ge_01350 {ψ : ℝ} (hlo : 49 / 50 ≤ ψ) (hhi : ψ ≤ 1065 / 1000) :
     (1350 / 10000 : ℝ) ≤ deltaZero ψ := by
   unfold deltaZero thetaZero
-  -- On `[0.98, 1.065]`, `rhoTri ψ = 2 sin(ψ + π/6) ≥ 2 sin(0.98 + π/6) > 1.995`!
+  -- On `[0.98, 1.065]`, `rhoTri ψ = 2 sin(ψ + π/6) ≥ 2 sin(0.98 + π/6) > 1.995`.
   have hrho : (199548 / 100000 : ℝ) < rhoTri ψ := by
     have hsin : Real.sin (49 / 50 + Real.pi / 6) ≤ Real.sin (ψ + Real.pi / 6) := by
       by_cases h1 : ψ + Real.pi / 6 ≤ Real.pi / 2
@@ -1789,10 +1766,10 @@ lemma sigma_base_nonextreme {ψ₁ ψ₂ θ : ℝ}
           have hqPoly := q1Func_poly_ge (by linarith : 0 ≤ 2 * y) h2y_235
           -- On `y ∈ [0.11079, 0.115]`: `0.4533 - 2 y + 13.224 y² ≥ 0.4533 - 0.230 + 13.224 * 0.11079² > 0.3855`,
           -- `0.11079 * 0.3855 = 0.04271`, `+ 0.034983 = 0.07769`... tighten to `y * (0.4533 - 2 y + 13.224 y²)`:
-          -- At `y = 0.11079`: `0.4533 - 0.22158 + 13.224 * 0.0122744 = 0.39403`, and deriv `0.4533 - 4 y + 39.672 y² > 0.48 > 0`!
+          -- At `y = 0.11079`: `0.4533 - 0.22158 + 13.224 * 0.0122744 = 0.39403`, and deriv `0.4533 - 4 y + 39.672 y² > 0.48 > 0`.
           have hCub : (436 / 10000 : ℝ) < y * (4533 / 10000 - 2 * y + 13224 / 1000 * y ^ 2) := by
             have h1 : y - 11079 / 100000 > 0 := by linarith
-            -- `f(y) = f(a) + (y - a) * (0.4533 - 2(y+a) + 13.224(y²+ya+a²))` where the second factor `> 0`!
+            -- `f(y) = f(a) + (y - a) * (0.4533 - 2(y+a) + 13.224(y²+ya+a²))` where the second factor `> 0`.
             have hId : y * (4533 / 10000 - 2 * y + 13224 / 1000 * y ^ 2) -
                 (11079 / 100000 : ℝ) * (4533 / 10000 - 2 * (11079 / 100000) + 13224 / 1000 * (11079 / 100000) ^ 2) =
                 (y - 11079 / 100000) * (4533 / 10000 - 2 * (y + 11079 / 100000) +
@@ -1813,10 +1790,10 @@ lemma sigma_base_nonextreme {ψ₁ ψ₂ θ : ℝ}
           have hqPoly := q1Func_poly_ge (by norm_num : (0 : ℝ) ≤ 23 / 100) (by norm_num)
           dsimp only [β] at hEqG; dsimp only at hqAnti
           linarith
-      · -- `ψ₁ ∈ (0.23, 2 y]` (`y > 0.115`): use `Fmaster ψ₁ ≤ L031(ψ₁) = 0.05423 + 1.66364 ψ₁`!
+      · -- `ψ₁ ∈ (0.23, 2 y]` (`y > 0.115`): use `Fmaster ψ₁ ≤ L031(ψ₁) = 0.05423 + 1.66364 ψ₁`.
         push Not at hψ1_23
         have hF1 := Fmaster_le_L031 (le_of_lt h10)
-        -- `m(ψ) := rhoTri ψ - 1.05423 - 1.61364 ψ` is concave on `[0.23, 2 y]`, so `m(ψ₁) ≥ min(m(0.23), m(2 y))`!
+        -- `m(ψ) := rhoTri ψ - 1.05423 - 1.61364 ψ` is concave on `[0.23, 2 y]`, so `m(ψ₁) ≥ min(m(0.23), m(2 y))`.
         have hConcM : ConcaveOn ℝ (Set.Icc (23 / 100 : ℝ) (2 * y))
             (fun t => rhoTri t - 105423 / 100000 - 161364 / 100000 * t) := by
           have hrho : ConcaveOn ℝ (Set.Icc (23 / 100 : ℝ) (2 * y)) rhoTri := by
@@ -1888,7 +1865,7 @@ lemma caseII_linear_surplus_pi3 {ψ : ℝ} (h0 : 0 < ψ) (hpi3 : ψ ≤ Real.pi 
     exact hs.smul (by norm_num)
   by_cases h1 : ψ ≤ 1 / 4
   · have hF := Fmaster_le_two_mul (le_of_lt h0)
-    -- Concave `rhoTri t - 1 - 1.55 t` on `[0, 1/4]`: `0` at `0`, `> 0` at `1/4`!
+    -- Concave `rhoTri t - 1 - 1.55 t` on `[0, 1/4]`: `0` at `0`, `> 0` at `1/4`.
     have hEnd0 : (0 : ℝ) ≤ rhoTri 0 - 1 - (155 / 100 : ℝ) * 0 := by unfold rhoTri; simp
     have hEnd1 : (0 : ℝ) ≤ rhoTri (1 / 4) - 1 - (155 / 100 : ℝ) * (1 / 4) := by
       unfold rhoTri
@@ -1997,7 +1974,7 @@ lemma betaZero_le_two_div_sqrt3_sq {ψ : ℝ} (h0 : 0 < ψ) (hhi : ψ ≤ 235 / 
   have ht_le : t ≤ (55 / 100 : ℝ) * ψ := by
     dsimp only [t]; rw [div_mul_eq_mul_div, div_le_iff₀ h3pos]; nlinarith
   have h2xt : 0 < 2 * ψ - t := by linarith
-  -- Suffices to show `arcsin(1 / (2 r)) ≤ π/6 - ψ + t`, i.e., `1 ≤ 2 r sin(π/6 - ψ + t)`!
+  -- Suffices to show `arcsin(1 / (2 r)) ≤ π/6 - ψ + t`, i.e., `1 ≤ 2 r sin(π/6 - ψ + t)`.
   have hArg0 : -(Real.pi / 2) ≤ Real.pi / 6 - ψ + t := by linarith [pi_gt_31415926]
   have hArg1 : Real.pi / 6 - ψ + t ≤ Real.pi / 2 := by linarith [pi_gt_31415926]
   suffices hSin : 1 / (2 * rhoTri ψ) ≤ Real.sin (Real.pi / 6 - ψ + t) by
@@ -2026,7 +2003,7 @@ lemma betaZero_le_two_div_sqrt3_sq {ψ : ℝ} (h0 : 0 < ψ) (hhi : ψ ≤ 235 / 
     nlinarith
   have hSqrt3t : (Real.sqrt 3 / 2) * t = 2 * ψ ^ 2 := by
     dsimp only [t]; field_simp [ne_of_gt h3pos]; nlinarith
-  -- `2 * (cos(2ψ - t) - cos(π/3 + t)) - 1 ≥ 2 * (2 ψ t - t² / 2 - (√3 / 12) t³) > 0`!
+  -- `2 * (cos(2ψ - t) - cos(π/3 + t)) - 1 ≥ 2 * (2 ψ t - t² / 2 - (√3 / 12) t³) > 0`.
   have hRem : 0 < 2 * ψ * t - t ^ 2 / 2 - (Real.sqrt 3 / 12) * t ^ 3 := by
     have ht_lt : t ≤ 13 / 100 := by nlinarith
     have hfac : 0 < 2 * ψ - t / 2 - (Real.sqrt 3 / 12) * t ^ 2 := by
@@ -2153,7 +2130,7 @@ lemma melzakB_sub_Fmaster_gt_375_beta0 {ψ : ℝ} (h0 : 0 < ψ) (hhi : ψ ≤ 1 
     have hCub := melzakB_sub_g1_gt_cubic h0 h235
     have hψ3 : 0 < ψ ^ 3 := pow_pos h0 3
     linarith
-  · -- On `[0.235, 0.50]`: use concave `B - L031 ≤ B - Fmaster` on 3 subintervals `[0.235, 0.305], [0.305, 0.40], [0.40, 0.50]`!
+  · -- On `[0.235, 0.50]`: use concave `B - L031 ≤ B - Fmaster` on 3 subintervals `[0.235, 0.305], [0.305, 0.40], [0.40, 0.50]`.
     push Not at h235
     have hFL := Fmaster_le_L031 (le_of_lt h0)
     -- Knot lower bounds on `B(x) - (0.05423 + 1.66364 x)`:
@@ -2304,7 +2281,7 @@ lemma small_cherry_quad {ψ θ : ℝ} (h0 : 0 < ψ) (hhi : ψ ≤ 1 / 2)
   set q : ℝ → ℝ := fun u => melzakG ψ u - Fmaster ψ - (1 / 4 : ℝ) * ((ψ - u) / 2) ^ 2 / ψ
   suffices hq : 0 ≤ q θ by dsimp only [q] at hq; linarith
   by_cases hR : thetaZero ψ ≤ θ
-  · -- On `[ϑ₀, ψ]`: `melzakG ψ θ ≥ melzakB ψ` and `(ψ - θ) / 2 ≤ betaZero ψ`!
+  · -- On `[ϑ₀, ψ]`: `melzakG ψ θ ≥ melzakB ψ` and `(ψ - θ) / 2 ≤ betaZero ψ`.
     have hB := melzakB_le_melzakG h0 hpi2 (le_of_lt hθ1) (le_of_lt hθ2)
     have hβle : (ψ - θ) / 2 ≤ betaZero ψ := by unfold betaZero; linarith
     have hβnn : 0 ≤ (ψ - θ) / 2 := by linarith
@@ -2313,10 +2290,10 @@ lemma small_cherry_quad {ψ θ : ℝ} (h0 : 0 < ψ) (hhi : ψ ≤ 1 / 2)
       apply div_le_div_of_nonneg_right _ (le_of_lt h0); nlinarith
     dsimp only [q]; linarith
   · push Not at hR
-    -- First show `0 ≤ q u` for ALL `u ∈ [0, thetaZero ψ]` via `q''(u) ≥ 1 / (4 ψ)`!
+    -- First show `0 ≤ q u` for all `u ∈ [0, thetaZero ψ]` via `q''(u) ≥ 1 / (4 ψ)`.
     have hq0_pos : ∀ u ∈ Set.Icc (0 : ℝ) (thetaZero ψ), 0 ≤ q u := by
       intro u hu
-      -- `q'(u) = melzakGDeriv ψ u + (ψ - u) / (8 ψ)`, `q''(u) = melzakGDeriv2 ψ u - 1 / (8 ψ) ≥ 1 / (4 ψ)`!
+      -- `q'(u) = melzakGDeriv ψ u + (ψ - u) / (8 ψ)`, `q''(u) = melzakGDeriv2 ψ u - 1 / (8 ψ) ≥ 1 / (4 ψ)`.
       -- Apply `taylor_quad_lower_left` to `r(x) := q x - q'(θ₀) * (x - θ₀)` (`r'(θ₀) = 0`, `r'' = q'' ≥ 1 / (4 ψ)`):
       set c₀ : ℝ := betaZero ψ / (4 * ψ)
       have hqDeriv : ∀ x ∈ Set.Icc (0 : ℝ) (thetaZero ψ),
@@ -2352,7 +2329,7 @@ lemma small_cherry_quad {ψ θ : ℝ} (h0 : 0 < ψ) (hhi : ψ ≤ 1 / 2)
           have hDiffEq : 3 / (8 * ψ) - 1 / (8 * ψ) = 1 / (4 * ψ) := by field_simp [ne_of_gt h0]; ring
           linarith [melzakGDeriv2_gt_three_div_eight_psi h0 hpi2 hx.1 hx.2])
         u hu
-      -- `q u ≥ q(θ₀) + c₀ * (u - θ₀) + (1 / (8 ψ)) * (θ₀ - u)² ≥ q(θ₀) - 2 ψ c₀² = B(ψ) - F(ψ) - 0.375 β₀² / ψ > 0`!
+      -- `q u ≥ q(θ₀) + c₀ * (u - θ₀) + (1 / (8 ψ)) * (θ₀ - u)² ≥ q(θ₀) - 2 ψ c₀² = B(ψ) - F(ψ) - 0.375 β₀² / ψ > 0`.
       have hAtT0 : q (thetaZero ψ) = melzakB ψ - Fmaster ψ - (1 / 4 : ℝ) * betaZero ψ ^ 2 / ψ := by
         dsimp only [q]; rw [melzakG_at_thetaZero h0 hpi2]; rfl
       have hQuadMin : 0 ≤ (1 / (4 * ψ) / 2) * (thetaZero ψ - u) ^ 2 - c₀ * (thetaZero ψ - u) +
@@ -2370,7 +2347,7 @@ lemma small_cherry_quad {ψ θ : ℝ} (h0 : 0 < ψ) (hhi : ψ ≤ 1 / 2)
     by_cases hθnn : 0 ≤ θ
     · exact hq0_pos θ ⟨hθnn, le_of_lt hR⟩
     · -- On `(-ψ, 0]`: `q` is DECREASING in `θ` (since `g'(θ) ≤ -1/2` for `θ ≤ 0`, while `(0.25 β² / ψ)' = -(ψ - θ)/(8 ψ) ∈ [-1/4, 0]`),
-      -- so `q θ ≥ q 0 ≥ 0`!
+      -- so `q θ ≥ q 0 ≥ 0`.
       push Not at hθnn
       have hqAnti : AntitoneOn q (Set.Icc θ 0) := by
         have hd : ∀ x ∈ Set.Icc θ 0, HasDerivAt q (melzakGDeriv ψ x + (ψ - x) / (8 * ψ)) x := by
@@ -2408,7 +2385,7 @@ lemma small_cherry_quad {ψ θ : ℝ} (h0 : 0 < ψ) (hhi : ψ ≤ 1 / 2)
 /-- Case III with `ψ > 1.065`: `H(ψ) = melzakB ψ + 2 ψ - π - bSuper > 0.04388`. -/
 lemma step3_caseIII_gt_1065 {ψ : ℝ} (hlo : 1065 / 1000 < ψ) (hhi : ψ ≤ Real.pi / 2) :
     (4388 / 100000 : ℝ) < melzakB ψ + 2 * ψ - Real.pi - bSuper := by
-  -- On `[π/3, π/2]`, `H'(t) = melzakBDeriv t + 2 > 3 / 2` (since `melzakBDeriv t ≥ melzakBDeriv(π/2) = 1/2 - √(11)/(2√3) > -1/2`)!
+  -- On `[π/3, π/2]`, `H'(t) = melzakBDeriv t + 2 > 3 / 2` (since `melzakBDeriv t ≥ melzakBDeriv(π/2) = 1/2 - √(11)/(2√3) > -1/2`).
   have hBd_pi2 : -(1 / 2 : ℝ) < melzakBDeriv (Real.pi / 2) := by
     unfold melzakBDeriv rhoTri
     simp only [Real.cos_pi_div_two, Real.sin_pi_div_two, mul_one, mul_zero, zero_add, add_zero]
@@ -2513,7 +2490,7 @@ lemma step3_J2_gt {ψ : ℝ} (hlo : Real.pi / 3 ≤ ψ) (hhi : ψ ≤ 1065 / 100
     (1718 / 100000 : ℝ) < melzakB ψ - Fmaster ψ +
       (3776 / 10000 : ℝ) * (3 / 2 * ψ - Real.pi / 2) + (6224 / 10000 : ℝ) * (3 * ψ - Real.pi) := by
   rw [Fmaster_eq_linear_ge_psi0 (by linarith [psi0_bounds.2, pi_gt_31415926])]
-  -- Derivative of `J2` on `[π/3, 1.065]` is `melzakBDeriv t - 1 + 0.5664 + 1.8672 = melzakBDeriv t + 1.4336 > 0`!
+  -- Derivative of `J2` on `[π/3, 1.065]` is `melzakBDeriv t - 1 + 0.5664 + 1.8672 = melzakBDeriv t + 1.4336 > 0`.
   have hMono : MonotoneOn (fun t => melzakB t - (bSuper + t) +
       (3776 / 10000 : ℝ) * (3 / 2 * t - Real.pi / 2) + (6224 / 10000 : ℝ) * (3 * t - Real.pi))
       (Set.Icc (Real.pi / 3) (Real.pi / 2)) := by

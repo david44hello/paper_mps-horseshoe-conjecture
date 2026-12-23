@@ -1,52 +1,85 @@
-# Reading Guide (`MPSHorseshoe`)
+# What to read
 
-This guide maps the Lean 4 (`v4.35.0`) formalization of *The Miranda--Paolini--Stepanov (2006) Horseshoe Conjecture Is True* (`v1.10`, 37 pp.) to the sections and appendices of the paper.
+This guide explains what the Lean files prove about *The Miranda–Paolini–Stepanov (2006) Horseshoe Conjecture Is True* and where to look.
 
-## 1. Entry Points
+## The short version
 
-- **`MPSHorseshoe/Paper/Statements.lean`** — All 29 numbered theorems, propositions, lemmas, and corollaries of the paper (`Sections 1--8` and `Appendix B`), with exact statement signatures and private imports of the proof modules.
-- **`RegistryChallenge.lean` & `RegistrySolution.lean`** — Standalone 265-line Mathlib-only Palomar challenge and zero-hole solution comparing five 100%-unconditional core theorems (`thm_4_3_Fmaster_admissible`, `thm_5_2_R_elim`, `thm_5_3_lambda_star_props`, `thm_5_4_single_attach`, `thm_8_1_steiner_surplus`).
-- **`CLAIM_MAP.tsv` & `AUDIT.md`** — Row-by-row map from TeX labels and line ranges to Lean declarations, together with the verified `#print axioms` audit table.
+1. All definitions that the statements use are in one file, `MPSHorseshoe/Defs.lean`.
+2. The 29 numbered results are stated in `MPSHorseshoe/Paper/Statements.lean`, each with a one-line proof that names the theorem behind it.
+3. `RegistryChallenge.lean` repeats the definitions and the 29 statements with open proofs. The library proves them under the same names. To trust the results, read this one file. Lean checks the rest.
+4. No theorem has a result of others or a step of the paper as a hypothesis, and there is no custom axiom.
 
-## 2. Pure Term-Mode Definition Layer (`MPSHorseshoe/Defs/`)
+The main theorem is `thm_1_1_main`. For all $R > r > 0$ it says three things: the horseshoe is a maximal distance minimizer (`IsMDM`), its length is `horseshoeLen R r`, and every minimizer is a rotated copy of it.
 
-1. **`Defs/HorseshoeGeom.lean`** — Planar geometry in `ℂ`, 1D Hausdorff measure `H1`, covering competitors `IsCompetitor`, MDMs `IsMDM`, the optimal horseshoe `horseshoeSet` / `horseshoeLen`, universal exterior cover `Ω̃_1 = [1, ∞) × ℝ` with its exact intrinsic path metric `dExt`, global unit-norm involute calibrations `phiPlus1` / `phiMinus1` / `psiPlus1` / `psiMinus1`, covering disks `InDiskExt`, supporting half-planes `InHalfPlaneExt`, the radius-dependent end cost `Lend` (`L_end(u, v; R)`) and trapezoid `TrapezoidB`, and the radius-independent functionals (`Mfunc`, `LambdaTilde`, the radius-independent lower bound `LambdaStar` on the adjusted end cost `L_end(u, v; R) - u + G_1(R)/2`, `TrapezoidB0`, `xiElim`, `deltaStar`, `etaEnd`, `LambdaLoose`, `phiHalf`, `etaMid`, `Mdual`, `Ddual`, `pairing1Len`, `pairing2Len`, `pairing3Len`).
-2. **`Defs/SteinerEngine.lean`** — Melzak--Ptolemy cherry barrier `melzakB`, admissibility conditions `(A1)--(A4)` (`AdmissibleW`), breakpoints `psi0` / `bSuper` / `uCap`, least concave majorant `Fmaster`, capped potentials `phi064` / `Phi064` / `c064` / `muBar`, the radius-dependent end-component deficit `deficitE` (`E(u, v; R)`), ordered circle terminal sets `CircleTerminals`, and planar embedded straight-line trees on `S¹` (`CircleSteinerTree`, whose `IsFull` and `IsPlanar` hypotheses cover both full length-minimizing Euclidean Steiner trees and stationary `120°` trivalent configurations without minimizing length).
-3. **`Defs/PlanarForest.lean`** — Covered arcs `coveredArc`, combinatorial planar arc forests `PlanarArcForest`, finite exterior/interior forest approximations `FiniteForestApprox`, and quantitative uniform margins (`etaTwoComp`, `epsZero`, `etaChord`).
-4. **`Defs/ExternalInputs.lean`** — Three minimal explicit `Prop` hypothesis records (`PlanarContinuumH1`, `PlanarJordanTopology`, `MDMExistenceAndSMT`) isolating classical 1D geometric measure theory, planar Jordan curve separation, and Blaschke/Gołąb/Gilbert--Pollak existence bridges (zero custom axioms; excluded from `RegistryChallenge.lean`).
+## The definitions to read first
 
-## 3. Proof Architecture (`MPSHorseshoe/Proofs/`)
+| Lean | Meaning |
+| --- | --- |
+| `H1`, `H1Real` | one-dimensional Hausdorff measure on $\mathbb{C}$, Mathlib's `hausdorffMeasure 1`, and its value as a real number |
+| `IsCompetitor R r S` | $S$ is compact and connected, and every point of $\partial B_R(0)$ is within distance $r$ of $S$ |
+| `IsMDM R r S` | $S$ is a competitor of least length |
+| `horseshoeSet R r`, `horseshoeLen R r` | the arc of $\partial B_{R-r}(0)$ with its two tangent segments, and the printed length |
+| `rotSet φ S` | the set $S$ turned by the angle $\varphi$ |
+| `dExt`, `H1Ext` | the path metric of the cover $[1, \infty) \times \mathbb{R}$ and its Hausdorff measure |
+| `IsPathExt`, `IsTwoBranchTree` | a path in the cover, and a union of five paths of the type `{a, b} \| {c, d}` whose length is the sum of the five lengths |
+| `CircleTerminals`, `CircleSteinerTree` | points of the unit circle in cyclic order, and a straight-line tree in the closed unit disk that contains them |
+| `IsFull`, `IsPlanar`, `IsMinimalPlanar` | local conditions on such a tree: every end has degree one and every inner node has three edges at $120^\circ$; no crossing; and the version with ends of degree one or two |
+| `FiniteForest R` | finitely many disjoint outer parts that cover the circle together, joined by full trees in the inner disk, with a tree as incidence graph |
 
-### Analytical Exterior & End/Middle Separation Track (`Proofs/*.lean`)
+## The 29 results
 
-- **`CalibrationsBase.lean` & `Calibrations.lean`** — Exact intrinsic metric geometry of `dExt` on `Ω̃_1`, triangle inequality, involute gradient bounds, unique radial-gradient contact points `qStarMinus` / `qStarPlus`, exact disk-distance formula, and supporting half-plane bound (**Lemma 2.2**).
-- **`TaylorBounds.lean`** — Kernel-checked polynomial Taylor enclosures for `sin`, `cos`, `tan`, `arcsin`, `arccos`, `arctan`, `sec`, and `√3` / `√5` / `π`.
-- **`EndDualBase.lean` & `EndDualBounds.lean`** — Four-regime Cauchy--Schwarz dual lower bound for `M(α, β)` and dominance `c_{0.64} ≤ Λ̃` (**Lemma B.1**), exact `M(π/2, v) = 1 + Λ̃(v)` (**Lemma B.2**), zero-wrapping bound outside `ℬ(R)` (**Theorem B.3**), half-plane limit `R → 1⁺` (**Corollary B.4**), and closed-form dual lower bound `𝒟(v, ψ)` (**Lemma B.5**).
-- **`EndRElim.lean`** — Multi-attachment end-component reduction (**Theorem 5.1**) and universal `R`-elimination `L_end(u, v; R) - u + G_1(R)/2 ≥ Λ_*(v)` (**Theorem 5.2**).
-- **`LambdaStarProps.lean`** — Exactness of `Λ_*` on `[3π/8, π]`, uniform strictness `η_end(v) > 0` with strict monotonicity, and complete 6-row deficit certification `ℰ(u, v; R) < 0.03890` (**Theorem 5.3**).
-- **`MiddleSingle.lean`** — Global uncapped separation `M(α, β) ≥ μ̄(α) + μ̄(β)` (**Corollary B.6**) and single-attachment middle separation `M(α, β) ≥ c_{0.64}(α) + c_{0.64}(β)` (**Theorem 5.4**).
-- **`Pairing1AndLoose.lean`, `Pairing2Base.lean`, `Pairing2Sub4A.lean`, `MiddleMulti.lean`** — Crossing Pairing-3 elimination (**Lemma B.7**), global `Λ_loose` / `η_mid` bounds (**Lemma 5.6**), and complete 4-region Pairing-1 and Pairing-2 multi-attachment separation (`V`-tree Subcase 4A and `Y`-tree Subcase 4B, **Theorem 5.5**).
+| Paper | Lean | Where it is proved (`MPSHorseshoe/`) |
+| --- | --- | --- |
+| Theorem 1.1 | `thm_1_1_main` | `Rows/Main` |
+| Corollary 1.2 | `cor_1_2_opaque` | `Rows/Main` |
+| Proposition 2.1 | `prop_2_1_outer_disk` | `Rows/Main`, `Proofs/Lane2/OuterDiskAndPockets` |
+| Lemma 2.2 | `lem_2_2_calibrations` | `Rows/Calibrations`, `Proofs/Calibrations` |
+| Theorem 3.1 | `thm_3_1_exterior_rigidity` | `Rows/Main`, `Cover/Rigidity`, `Forest/LowerBound` |
+| Lemma 4.1 | `lem_4_1_nonfull_split` | `Rows/Splitting` |
+| Theorem 4.2 | `thm_4_2_master_engine` | `Rows/Master`, `Proofs/Lane2/MasterSteinerEngine` |
+| Theorem 4.3 | `thm_4_3_Fmaster_admissible` | `Rows/Bridge`, `Proofs/Lane2/FmasterAdmissible` |
+| Theorem 5.1 | `thm_5_1_end_reduction` | `Rows/Components`, `Cover/Bounds` |
+| Theorem 5.2 | `thm_5_2_R_elim` | `Proofs/EndRElim` |
+| Theorem 5.3 | `thm_5_3_lambda_star_props` | `Proofs/LambdaStarProps` |
+| Theorem 5.4 | `thm_5_4_single_attach` | `Proofs/MiddleSingle` |
+| Theorem 5.5 | `thm_5_5_multi_attach` | `Rows/Components`, `Proofs/MiddleMulti` |
+| Lemma 5.6 | `lem_5_6_lambda_loose` | `Rows/Components`, `Proofs/Pairing1AndLoose` |
+| Lemma 6.1 | `lem_6_1_pockets` | `Rows/Reduction`, `Proofs/Lane2/OuterDiskAndPockets` |
+| Lemma 6.2 | `lem_6_2_no_two_comp` | `Rows/Reduction`, `Forest/LowerBound` |
+| Theorem 6.3 | `thm_6_3_forest_reduction` | `Rows/Reduction`, `Forest/Split`, `Forest/Build`, `Network/` |
+| Theorem 6.4 | `thm_6_4_annulus_order` | `Rows/Annulus`, `Forest/Cyclic`, `Forest/Order` |
+| Theorem 6.5 | `thm_6_5_forest_bijection` | `Forest/Gaps` |
+| Theorem 7.1 | `thm_7_1_chord_only` | `Rows/Reduction`, `Forest/LowerBound` |
+| Theorem 8.1 | `thm_8_1_steiner_surplus` | `Proofs/Lane2/SteinerSurplus` |
+| Theorem 8.2 | `thm_8_2_completion` | `Rows/Main`, `Forest/Unique` |
+| Lemma B.1 | `lem_B_1_M_dual` | `Rows/Dual`, `Proofs/EndDualBase` |
+| Lemma B.2 | `lem_B_2_M_half_pi` | `Proofs/EndDualBase` |
+| Theorem B.3 | `thm_B_3_outside_B` | `Proofs/EndDualBounds` |
+| Corollary B.4 | `cor_B_4_halfplane_limit` | `Proofs/EndDualBounds` |
+| Lemma B.5 | `lem_B_5_lambda_dual` | `Proofs/EndDualBounds` |
+| Corollary B.6 | `cor_B_6_uncapped_sep` | `Proofs/MiddleSingle` |
+| Lemma B.7 | `lem_B_7_pairing3` | `Rows/Components`, `Cover/Pairing`, `Cover/Paths` |
 
-### Circle-Steiner Engine, Forest Combinatorics & Global Closure Track (`Proofs/Lane2/*.lean`)
+`CLAIM_MAP.tsv` lists every result with its conditions.
 
-- **`Lane2/TrigBounds.lean` & `Lane2/FmasterAdmissible.lean`** — Exact outward breakpoint enclosures (`ψ_0`, `b_super`, `u_C`, `ψ_a`, `ψ_b`, `m_ab`), three-piece characterization of `F_master` as the exact least concave majorant, and full `(A1)--(A4)` admissibility (**Theorem 4.3**).
-- **`Lane2/SteinerSplit.lean`, `Lane2/PolygonalSeparation.lean`, `Lane2/SteinerCherry.lean`, `Lane2/MasterSteinerEngine.lean`** — Five-subcase non-full splitting (**Lemma 4.1**), Melzak--Ptolemy cherry contraction and full-component induction (**Theorem 4.2**).
-- **`Lane2/SteinerSurplusBounds.lean` & `Lane2/SteinerSurplus.lean`** — Quantitative circle-Steiner surplus `H¹(T^*) - ∑ Φ_{0.64}(ψ_ℓ) > 0.0780 > 0.07780` (**Theorem 8.1**).
-- **`Lane2/OuterDiskAndPockets.lean`** — 100%-unconditional outer-disk containment via Mathlib `hausdorffMeasure` (**Proposition 2.1**) and covered arcs / pocket exclusion (**Lemma 6.1**).
-- **`Lane2/PlanarForestBijection.lean`** — Non-crossing annulus ordering (**Theorem 6.4**) and 100%-unconditional laminar-arc induction for the planar forest gap-assignment bijection and forest-to-single-tree lift (**Theorem 6.5**).
-- **`Lane2/Closure.lean`** — Companion global classification results conditional on the three explicit project-specific `Prop` hypothesis records (`PlanarContinuumH1`, `PlanarJordanTopology`, `MDMExistenceAndSMT`) in `ExternalInputs.lean`: exterior rigidity (**Theorem 3.1**), two-component exclusion (**Lemma 6.2**), finite-forest reduction (**Theorem 6.3**), chord-only forest elimination (**Theorem 7.1**), `+0.00020` interior-penetration closure (**Theorem 8.2**), classification of all maximal distance minimizers for all `R > r > 0` (**Theorem 1.1**), and connected opaque-disk bound `ℋ¹(Γ) ≥ π + 2` (**Corollary 1.2**).
+## How the proof is organized
 
-## 4. Verification Commands & Independent Check Summary
+The calibrations, the bounds for one outer part, the function $F_{\mathrm{master}}$ and the surplus of Theorem 8.1 follow the paper (`Proofs/`). For plane topology and for sets of finite length the Lean proof goes its own way. It does not use that a continuum of finite length is arcwise connected, nor the Jordan curve theorem, nor the coarea formula, nor the existence of minimizers or of Steiner minimal trees.
 
-```sh
-cd lean
-bash scripts/check.sh
-```
+| Step | Files |
+| --- | --- |
+| A compact connected set of finite length is covered by finitely many small pieces. The graph of the pieces that touch is connected, and paths in it give lower bounds for the length. | `Planar/Covers`, `Planar/Nerve`, `Planar/Pieces`, `Planar/Slices` |
+| Two paths in a strip that cross in order have a common point. | `Planar/Crossing`, `Planar/NervePaths` |
+| A set that misses a ray has a copy in the cover, with its length in the path metric. There the bounds of Section 5 hold for sets. | `Cover/` |
+| Between disjoint outer parts there is a shortest network of straight edges with free nodes. It has no crossing, its free nodes have three edges at $120^\circ$, and it falls apart into full Steiner trees. | `Network/` |
+| So for every compact connected covering set of finite length in $\overline{B_R(0)}$ and every $\varepsilon > 0$ there is a finite forest that covers the circle, too, and is at most $\varepsilon$ longer. | `Forest/Split`, `Forest/Build` |
+| The outer parts of a forest have a cyclic order. Hall's marriage theorem assigns to each gap a gap of a tree. | `Forest/Cyclic`, `Forest/Order`, `Forest/Gaps` |
+| Every finite forest has length at least $L_H(R)$. | `Forest/LowerBound` |
+| Every compact connected covering set has length at least $L_H(R)$. If a shortest set entered the inner disk, taking out a small disk and joining the rest by short chords would make it shorter. | `Forest/Unique` |
+| By Theorem 3.1 a shortest set is then a rotated horseshoe. | `Cover/Rigidity`, `Rows/Main` |
 
-Pre-submission independent verification on a fresh Lean `v4.35.0` / Mathlib `v4.35.0` checkout confirmed:
-- Cold build via `bash lean/scripts/check.sh` (`2,803` jobs, `0` errors, `0` warnings, exact `AUDIT.md` match across all `29` mapped declarations) plus `RegistrySolution` build and `leanchecker` check (`0` warnings, exit `0`).
-- Independent `34`-declaration `#print axioms` probe covering all `29` `MPSHorseshoe` declarations and all `5` `MPSHorseshoeRegistry` declarations (`34/34` strictly `propext`, `Classical.choice`, `Quot.sound`).
-- Whole-library kernel replay (`28` declaration-bearing modules replayed via `leanchecker`; `44,263`-record export accepted across all `6` toolchain export checkers — `leanchecker --from-export`, `leanchecker-paranoid --from-export`, `lean4lean --import` with `44,260` declarations, bundled `nanoda` with `46,189` declarations, `con-leche --verified`, and `con-ron --verified` — plus standalone `nanoda 0.4.32` checking `46,189` declarations with `0` errors).
-- Sandboxed `lake comparator` verification on both the `5`-target standalone `RegistryChallenge` / `RegistrySolution` pair (`lean/comparator.json`: standard, external `nanoda 0.4.32`, `--paranoid` across `6` kernels, and a mutated-definition negative control on `InOtildeOne` confirming rejection) and the full `29`-target companion library (`comparator/comparator.json`: standard, external `nanoda 0.4.32`, and `--paranoid` across `6` kernels), all passing with `0` errors.
+## Not here
 
-Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+Section 9 of the paper (a conjecture on ellipses, an open problem on spheres, a remark on the numerical slack), the figures, and the history in the introduction.
+
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `../LICENSE`.

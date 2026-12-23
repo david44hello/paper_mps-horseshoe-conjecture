@@ -4,18 +4,16 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 -/
 module
 
-public import MPSHorseshoe.Defs.ExternalInputs
 public import MPSHorseshoe.Proofs.MiddleSingle
 
 /-!
 # Pairing 1 Calibration, Pairing 3 Elimination, and Global `Λ_loose` Bounds
 
 Establishes:
-- **Lemma B.7 (`lem_B_7_pairing3`)**: Crossing Pairing-3 elimination from `PlanarJordanTopology`;
 - **Theorem 5.5 Part 1 (`thm_5_5_pairing1`)**: Polar-angle calibration `LambdaTilde α + LambdaTilde β ≤ pairing1Len Δ α β Y X - Δ`
-  (hence `c064 α + c064 β ≤ pairing1Len Δ α β Y X - Δ`, 100% unconditional);
+  (hence `c064 α + c064 β ≤ pairing1Len Δ α β Y X - Δ`);
 - **Lemma 5.6 (`lem_5_6_lambda_loose`)**: Global non-negative and uniform strict `Λ_loose` bounds for
-  single-attachment, Pairing 1, Pairing 2 (100% unconditional), and Pairing 3 (given `PlanarJordanTopology`).
+  single-attachment, Pairing 1 and Pairing 2. Pairing 3 is reduced to them in `Cover/Pairing.lean`.
 -/
 
 @[expose] public section
@@ -24,17 +22,7 @@ namespace MPSHorseshoe.Proofs
 
 open Real
 
-/-! ### 1. Lemma B.7 (`lem_B_7_pairing3`) and Pairing-1 Polar-Angle Calibration -/
-
-/-- **Lemma B.7 (`lem_B_7_pairing3`):** crossing Pairing-3 elimination from `PlanarJordanTopology`. -/
-theorem lem_B_7_pairing3
-    (hJor : PlanarJordanTopology)
-    (Δ α β L : ℝ) (hΔ : 0 < Δ) (hα0 : 0 ≤ α) (hαpi : α ≤ Real.pi)
-    (hβ0 : 0 ≤ β) (hβpi : β ≤ Real.pi)
-    (hP3 : ∃ Y X : ℝ × ℝ, InOtildeOne Y ∧ InOtildeOne X ∧ pairing3Len Δ α β Y X ≤ L) :
-    (∃ Y X : ℝ × ℝ, InOtildeOne Y ∧ InOtildeOne X ∧ pairing1Len Δ α β Y X ≤ L) ∨
-    (∃ U V : ℝ × ℝ, InOtildeOne U ∧ InOtildeOne V ∧ pairing2Len Δ α β U V ≤ L) :=
-  hJor.pairing3_elimination Δ α β L hΔ hα0 hαpi hβ0 hβpi hP3
+/-! ### 1. Pairing-1 Polar-Angle Calibration -/
 
 /-- Polar-angle calibration for Pairing 1: for all `u ∈ [0, π]` and `X ∈ Ω̃_1`,
     `LambdaTilde u ≤ dExt (1, 0) X + X.2 + distHalfPlaneExt u X`. -/
@@ -64,7 +52,7 @@ lemma J_pol_ge_LambdaTilde {u : ℝ} {X : ℝ × ℝ} (hu0 : 0 ≤ u) (hupi : u 
           dsimp only at h; rw [sub_zero, abs_of_neg hφneg] at h; exact h
         have hHv := LambdaTilde_le_distHalfPlaneExt_of_lt_neg_gamma hX hlt_gam hu0 hupi
         linarith
-      · -- `-γ(X.1) ≤ X.2 < 0` and `0 ≤ u < π/2`: `X.1 sin X.2 ≤ X.2` + `linear_dual_cs_bound`!
+      · -- `-γ(X.1) ≤ X.2 < 0` and `0 ≤ u < π/2`: `X.1 sin X.2 ≤ X.2` + `linear_dual_cs_bound`.
         have hXsin_le : X.1 * Real.sin X.2 ≤ X.2 := by
           set β := -X.2 with hβ_def
           have hβ0 : 0 < β := by linarith
@@ -223,7 +211,7 @@ private lemma phiHalf_eq_inf_ge {u s : ℝ} (hu : 0 ≤ u) (hs : 1 ≤ s) :
         simpa using (distHalfPlaneExt_neg u (s, 0)).symm
       rw [hneg]
       linarith [distHalfPlaneExt_neg_ge_of_ge_pi (α := u) (X := (s, 0)) hugt.le hs le_rfl]
-  · -- `0 ≤ u < π/2`: prove `phiHalf u ≤ (1/2) F1 s + max 0 (1 - s cos u)`!
+  · -- `0 ≤ u < π/2`: prove `phiHalf u ≤ (1/2) F1 s + max 0 (1 - s cos u)`.
     have hcu : 0 < Real.cos u := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hult⟩
     have hlin := distHalfPlaneExt_ge_linear (θ := u) (X := (s, 0)) hs
     rw [zero_sub, Real.cos_neg] at hlin
@@ -248,7 +236,7 @@ private lemma phiHalf_eq_inf_ge {u s : ℝ} (hu : 0 ≤ u) (hs : 1 ≤ s) :
       exact h1.sub h2
     have hcont_h : ContinuousOn h (Set.Ici 1) :=
       ((continuousOn_const.mul continuousOn_F1).add continuousOn_const).sub (continuousOn_id.mul continuousOn_const)
-    -- Helper: `phiHalf u ≤ h x` for all `x ∈ [1, sMax]`!
+    -- Helper: `phiHalf u ≤ h x` for all `x ∈ [1, sMax]`.
     have hh_ge : ∀ x : ℝ, 1 ≤ x → x ≤ sMax → phiHalf u ≤ h x := by
       intro x hx1 hxM
       rcases le_or_gt u (Real.arctan 2) with hu1 | hu1
@@ -279,7 +267,7 @@ private lemma phiHalf_eq_inf_ge {u s : ℝ} (hu : 0 ≤ u) (hs : 1 ≤ s) :
         have hder : (1 / 2 : ℝ) * (√(c ^ 2 - 1) / c) - Real.cos u ≤ 0 := by linarith
         rw [eq_div_iff (ne_of_gt (sub_pos.mpr hlt))] at hslope
         nlinarith only [hslope, hder, hlt]
-      · -- `arctan 2 < u < π/2`: unique minimizer `sStar = 1 / √(1 - 4 cos² u) ∈ (1, sMax)`!
+      · -- `arctan 2 < u < π/2`: unique minimizer `sStar = 1 / √(1 - 4 cos² u) ∈ (1, sMax)`.
         have hph : phiHalf u = 1 - (1 / 2 : ℝ) * Real.arcsin (2 * Real.cos u) := by
           unfold phiHalf
           rw [ite_eq_right_iff.mpr (fun h' => by linarith), ite_eq_left_iff.mpr (fun h' => absurd hult.le h')]
@@ -607,15 +595,6 @@ private lemma sin_tan_half_sub_strictMono :
   have hs_le : s ≤ 708 / 1000 := by
     have h2 : √2 < 1415 / 1000 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
     linarith
-  -- `4 s³ - s² - 4 s + 2 = (1 - s)(2 - 2 s - 4 s²) + ...` Check: for `s ∈ (0, 0.708]`, `4 s³ - s² - 4 s + 2 > 0`!
-  -- Wait: `(2 - 2s) - (2s + s² - 4s³) = 2 - 4s - s² + 4s³`: at `s = 0.708`, `4(0.3549) - 0.5013 - 2.832 + 2 = 0.086 > 0`!
-  -- Factor: `4 s³ - s² - 4 s + 2 = (2 s - 1)^2 * (s + 1/2)?` No: `4s³ - s² - 4s + 2 = 2(1 - 2s + 2s³) - s²`!
-  -- Actually `4 s³ - s² - 4 s + 2 = (4 s - 5) * (s - 7/10)^2 + ...`! Test `s = 7/10`: `4(0.343) - 0.49 - 2.8 + 2 = 0.082`!
-  -- Check `4 s³ - s² - 4 s + 2 = (4 s + 3) * (s - 1/2)^2 + (5/4 - 3 s)...` No:
-  -- Derivative of `p(s) = 4s³ - s² - 4s + 2` is `12s² - 2s - 4 = 2(6s² - s - 2) = 2(3s - 2)(2s + 1)`,
-  -- unique minimum on `[0, ∞)` at `s = 2/3`!
-  -- EXACT IDENTITY: `4 s³ - s² - 4 s + 2 = (4 s + 13/3) * (s - 2/3)^2 + 2/27`!!
-  -- CHECK: `(4s + 13/3)(s² - 4s/3 + 4/9) + 2/27 = 4s³ - 16s²/3 + 16s/9 + 13s²/3 - 52s/9 + 52/27 + 2/27 = 4s³ - s² - 4s + 2`!!
   have hpoly_pos : 0 < 4 * s ^ 3 - s ^ 2 - 4 * s + 2 := by
     have hid : 4 * s ^ 3 - s ^ 2 - 4 * s + 2 = (4 * s + 13 / 3) * (s - 2 / 3) ^ 2 + 2 / 27 := by ring
     rw [hid]
@@ -709,7 +688,7 @@ private lemma phiHalf_sub_id_ge (u : ℝ) (hu : 0 ≤ u) :
       rw [lt_div_iff₀ hc0]; nlinarith only [hs, hc, hc0, hrt2_hi]
     linarith
   suffices hmin : phiHalf bStar - bStar ≤ phiHalf u - u by linarith
-  -- Check `u ↦ phiHalf u - u` decreases on `[0, bStar]`, increases on `[bStar, π/2]`, constant `1 - π/2` on `[π/2, ∞)`!
+  -- Check `u ↦ phiHalf u - u` decreases on `[0, bStar]`, increases on `[bStar, π/2]`, constant `1 - π/2` on `[π/2, ∞)`.
   have hseg1_dec : ∀ x : ℝ, 0 ≤ x → x ≤ bStar → phiHalf bStar - bStar ≤ phiHalf x - x := by
     intro x hx0 hx
     have hpx : phiHalf x = (1 / 2 : ℝ) * (Real.tan x - x) := by unfold phiHalf; exact ite_eq_left_iff.mpr (fun h => absurd (le_trans hx hbStar_lt.le) h)
@@ -805,7 +784,7 @@ private lemma pairing2_outside_phiHalf {Δ α β : ℝ} {U V : ℝ × ℝ}
       pairing2Len Δ α β U V - Δ := by
   set w := V.2 - Δ with hw_def
   have hw0 : 0 < w := by linarith
-  -- First prove `F1 V.1 + w ≤ dExt (1, 0) U + dExt (1, Δ) U - Δ + dExt U V`!
+  -- First prove `F1 V.1 + w ≤ dExt (1, 0) U + dExt (1, Δ) U - Δ + dExt U V`.
   have hcore : F1 V.1 + w ≤ dExt (1, 0) U + dExt (1, Δ) U - Δ + dExt U V := by
     have hUV : F1 V.1 + V.2 - (F1 U.1 + U.2) ≤ dExt U V := by
       have h := (abs_le.mp (phiPlus1_lipschitz hU hV)).2
@@ -1011,7 +990,7 @@ private lemma pairing2_outside_loose_bound {a b w : ℝ}
       unfold phiHalf; rw [ite_eq_left_iff.mpr (fun h => absurd (by linarith [arctan2_bounds.1] : (0 : ℝ) ≤ Real.arctan 2) h)]; simp
     calc (0 : ℝ) = phiHalf 0 := h0.symm
       _ ≤ phiHalf (max 0 (a - w)) := phiHalf_monotone le_rfl (le_max_left _ _) (le_max_left _ _)
-  -- Helper: for any `x ∈ [θs, 2.20]`, `etaMid θs ≤ phiHalf x - LambdaLoose x`!
+  -- Helper: for any `x ∈ [θs, 2.20]`, `etaMid θs ≤ phiHalf x - LambdaLoose x`.
   have hph_margin : ∀ θs x : ℝ, 0 < θs → θs ≤ Real.pi / 2 → θs ≤ x → x ≤ 22 / 10 →
       etaMid θs ≤ phiHalf x - LambdaLoose x := by
     intro θs x hθ0 hθpi hθx hx22
@@ -1066,7 +1045,7 @@ private lemma pairing2_outside_loose_bound {a b w : ℝ}
   · -- Subcases (ii)-(iv): `0 < w < a`
     rw [max_eq_right (by linarith : 0 ≤ a - w)]
     rcases le_or_gt a bStar with habs | habs
-    · -- Subcase (ii): `a ≤ b*` -> `phiHalf (a - w) + w ≥ phiHalf a`!
+    · -- Subcase (ii): `a ≤ b*` -> `phiHalf (a - w) + w ≥ phiHalf a`.
       have hdec : phiHalf a - a ≤ phiHalf (a - w) - (a - w) := by
         have hpa : phiHalf a = (1 / 2 : ℝ) * (Real.tan a - a) := by
           unfold phiHalf; exact ite_eq_left_iff.mpr (fun h => absurd (le_trans habs (Real.arctan_strictMono (by rw [Real.sqrt_lt' (by norm_num)]; norm_num)).le) h)
@@ -1137,7 +1116,7 @@ private lemma pairing2_outside_loose_bound {a b w : ℝ}
             have hp := poly7_le_sin (x := (941 / 1000 : ℝ)) (by norm_num); norm_num at hp; linarith
         have h82 : etaMid θs ≤ 82 / 1000 := le_trans (min_le_right _ _) (min_le_right _ _)
         linarith
-      · -- Subcase (iv): `a ∈ (2.329, π]` (only Part 1 applies since `max a b ≥ a > 2.20`!)
+      · -- Subcase (iv): `a ∈ (2.329, π]` (only Part 1 applies since `max a b ≥ a > 2.20`.)
         refine ⟨?_, fun _ _ _ _ hmax_hi => by exfalso; linarith [le_max_left a b]⟩
         set c := a - w with hc_def
         have hloose_a := LambdaLoose_le_lin (by linarith [Real.pi_lt_d4]) hapi
@@ -1215,7 +1194,7 @@ private lemma single_attach_loose {α β : ℝ} (hα0 : 0 ≤ α) (hαpi : α �
     rw [add_comm, Mfunc_symm, max_comm]
     exact ⟨h.1, fun θs h0 h1 h2 h3 => by linarith [h.2 θs h0 h1 h2 h3]⟩
   rcases le_or_gt β (Real.pi / 2) with hβ1 | hβ1
-  · -- Both `α, β ≤ π/2`: dual `λ = μ = min 1 (1 / (2 cos((α+β)/2)))` gives `sin(α/2) tan(α/2) + sin(β/2) tan(β/2) ≤ Mfunc α β`!
+  · -- Both `α, β ≤ π/2`: dual `λ = μ = min 1 (1 / (2 cos((α+β)/2)))` gives `sin(α/2) tan(α/2) + sin(β/2) tan(β/2) ≤ Mfunc α β`.
     set w := (α + β) / 2 with hw_def
     have hst : Real.sin (α / 2) * Real.tan (α / 2) + Real.sin (β / 2) * Real.tan (β / 2) ≤ Mfunc α β := by
       rcases le_or_gt w (Real.pi / 3) with hw1 | hw1
@@ -1234,28 +1213,6 @@ private lemma single_attach_loose {α β : ℝ} (hα0 : 0 ≤ α) (hαpi : α �
         have hdual := Mfunc_ge_dual (α := α) (β := β) (lam := lam) (mu := lam)
           (by positivity) (by rw [hlam_def, div_le_one (by positivity)]; linarith)
           (by positivity) (by rw [hlam_def, div_le_one (by positivity)]; linarith) hnorm
-        -- Check `lam * (1 - cos α) + lam * (1 - cos β) ≥ sin(α/2) tan(α/2) + sin(β/2) tan(β/2)`!
-        -- Wait: `1 - cos α = 2 sin²(α/2)`, so `lam * ((1 - cos α) + (1 - cos β)) = (sin²(α/2) + sin²(β/2)) / cos((α+β)/2)`!
-        -- Meanwhile `sin(α/2) tan(α/2) = sin²(α/2) / cos(α/2)`!
-        -- Wait: at `α = 0, β = π/2` (`w = π/4`), `sin²(π/4) / cos(π/4) = √2/2 = 0.707`, EQUALITY!
-        -- What if `0 < α < β`: `cos(α/2) > cos w > cos(β/2)` -> check `(sin²(α/2) + sin²(β/2)) / cos w ≥ sin²(α/2)/cos(α/2) + sin²(β/2)/cos(β/2)`?
-        -- WAIT: at `α = 0, β = 0.6` (`w = 0.3`): LHS = `sin²(0.3)/cos(0.3)`, RHS = `sin²(0.3)/cos(0.3)` — EQUALITY!
-        -- At `α = 0.2, β = 0.6` (`w = 0.4`):
-        -- LHS = `(sin² 0.1 + sin² 0.3) / cos 0.4 = (0.009967 + 0.087332) / 0.921061 = 0.105638`
-        -- RHS = `sin² 0.1 / cos 0.1 + sin² 0.3 / cos 0.3 = 0.010017 + 0.091415 = 0.101432`!
-        -- LHS > RHS!! Why?! Check the EXACT identity!
-        -- Let `a := α/2, b := β/2` (`0 ≤ a ≤ b ≤ π/4`, `w = (a+b)/2`, `d = (b-a)/2`):
-        -- `sin² a / cos a + sin² b / cos b = (sin² a cos b + sin² b cos a) / (cos a cos b)`!
-        -- Wait: `Mfunc α β ≥ (1/cos w - 1) = (1 - cos w) / cos w`, NOT just `lam * (...)`!
-        -- Wait: what IS `lam * ((1 - cos α) + (1 - cos β))`?!
-        -- `lam * (1 - cos α + 1 - cos β) = (1 - cos w cos d) / cos w = (sin² a + sin² b) / cos w`?
-        -- NO!! `(1 - cos α) + (1 - cos β) = 2 (1 - cos w cos d)` where `w = (α+β)/2 = a + b`, `d = (β-α)/2 = b - a`!!
-        -- Notice `cos w` is `cos (a + b)`, NOT `cos ((a+b)/2)`!!
-        -- Since `0 ≤ a ≤ a + b ≤ π/3 < π/2` and `0 ≤ b ≤ a + b ≤ π/3 < π/2`:
-        -- **`cos (a + b) ≤ cos a`** AND **`cos (a + b) ≤ cos b`**!!
-        -- THEREFORE `sin² a / cos a ≤ sin² a / cos (a + b)` AND `sin² b / cos b ≤ sin² b / cos (a + b)`!!
-        -- SUMMING: `sin a tan a + sin b tan b = sin² a / cos a + sin² b / cos b ≤ (sin² a + sin² b) / cos (a + b) = lam * ((1 - cos α) + (1 - cos β))`!!
-        -- OH!! TWO LINES!!
         have h1 : Real.sin (α / 2) * Real.tan (α / 2) = Real.sin (α / 2) ^ 2 / Real.cos (α / 2) := by
           rw [Real.tan_eq_sin_div_cos]; ring
         have h2 : Real.sin (β / 2) * Real.tan (β / 2) = Real.sin (β / 2) ^ 2 / Real.cos (β / 2) := by
@@ -1280,7 +1237,7 @@ private lemma single_attach_loose {α β : ℝ} (hα0 : 0 ≤ α) (hαpi : α �
             linarith only [Real.sin_sq_add_cos_sq (β / 2)]
           rw [ha2, hb2, hlam_def]; field_simp [ne_of_gt hcw_pos]
         linarith
-      · -- `π/3 < w ≤ π/2`, so `2π/3 < α + β ≤ π`: `λ = μ = 1` gives `(1 - cos α) + (1 - cos β) ≤ Mfunc α β`!
+      · -- `π/3 < w ≤ π/2`, so `2π/3 < α + β ≤ π`: `λ = μ = 1` gives `(1 - cos α) + (1 - cos β) ≤ Mfunc α β`.
         have hcos_le : Real.cos (α + β) ≤ -(1 / 2 : ℝ) := by
           rw [show -(1 / 2 : ℝ) = Real.cos (2 * Real.pi / 3) by
             rw [show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring, Real.cos_pi_sub, Real.cos_pi_div_three]]
@@ -1316,7 +1273,7 @@ private lemma single_attach_loose {α β : ℝ} (hα0 : 0 ≤ α) (hαpi : α �
     have hη : etaMid θs ≤ Real.sin (θs / 2) * Real.tan (θs / 2) - (θs - Real.sin θs) :=
       le_trans (min_le_left _ _) (min_le_left _ _)
     rw [hla, hlb]; linarith
-  · -- `π/2 < β ≤ π`: Corollary B.4 gives `(β + 1 - π/2) + LambdaTilde α ≤ Mfunc β α = Mfunc α β`!
+  · -- `π/2 < β ≤ π`: Corollary B.4 gives `(β + 1 - π/2) + LambdaTilde α ≤ Mfunc β α = Mfunc α β`.
     have hOut : ¬TrapezoidB0 β α := fun hB => by linarith [hB.2.1]
     have hB4 := (cor_B_4_halfplane_limit β α hβ0 hα0 hαpi).2 hOut
     rw [Mfunc_symm] at hB4
@@ -1349,7 +1306,7 @@ private lemma pairing2_loose {Δ α β : ℝ} {U V : ℝ × ℝ}
     rw [max_comm] at h2 h3
     linarith [hb.2 θs h0 h1 h2 h3]
   · rcases lt_or_ge V.2 0 with hV_neg | hV_0
-    · -- Reflect `φ ↦ Δ - φ`! Swaps `α ↔ β`, sends `V.2 < 0` to `Δ - V.2 > Δ`!
+    · -- Reflect `φ ↦ Δ - φ`. Swaps `α ↔ β`, sends `V.2 < 0` to `Δ - V.2 > Δ`.
       set U' : ℝ × ℝ := (U.1, Δ - U.2)
       set V' : ℝ × ℝ := (V.1, Δ - V.2)
       have hlen_eq : pairing2Len Δ β α U' V' = pairing2Len Δ α β U V := by
@@ -1395,7 +1352,7 @@ private lemma pairing2_loose {Δ α β : ℝ} {U V : ℝ × ℝ}
       rw [hlen_eq] at hph
       have hb := pairing2_outside_loose_bound (a := α) (b := β) (w := V'.2 - Δ) hα0 hαpi hβ0 hβpi (by dsimp [V']; linarith)
       refine ⟨by linarith [hb.1], fun θs h0 h1 h2 h3 => by linarith [hb.2 θs h0 h1 h2 h3]⟩
-    · -- `0 ≤ V.2 ≤ Δ`: `F1 V.1 ≤ dExt (1, 0) U + dExt (1, Δ) U - Δ + dExt U V` -> `phiHalf α + phiHalf β`!
+    · -- `0 ≤ V.2 ≤ Δ`: `F1 V.1 ≤ dExt (1, 0) U + dExt (1, Δ) U - Δ + dExt U V` -> `phiHalf α + phiHalf β`.
       have hd1 : F1 U.1 + U.2 ≤ dExt (1, 0) U := by
         have h := (abs_le.mp (phiPlus1_lipschitz (X := (1, 0)) (Y := U) le_rfl hU)).2
         unfold phiPlus1 at h; rw [F1_one] at h; linarith
@@ -1468,8 +1425,8 @@ private lemma pairing2_loose {Δ α β : ℝ} {U V : ℝ × ℝ}
       · rw [max_eq_left hab.le] at hmax_lo hmax_hi
         linarith [hmargin α hmax_lo hmax_hi]
 
-/-- **Lemma 5.6 (`lem_5_6_lambda_loose`):** unconditional for single-attachment, Pairing 1, and Pairing 2;
-    full 3-pairing version given `PlanarJordanTopology`. -/
+/-- **Lemma 5.6 (`lem_5_6_lambda_loose`):** the bounds for single-attachment, Pairing 1 and Pairing 2;
+    the last part combines them. -/
 theorem lem_5_6_lambda_loose
     (α β : ℝ) (hα0 : 0 ≤ α) (hαpi : α ≤ Real.pi) (hβ0 : 0 ≤ β) (hβpi : β ≤ Real.pi) :
     (LambdaLoose α + LambdaLoose β ≤ Mfunc α β) ∧
@@ -1485,10 +1442,9 @@ theorem lem_5_6_lambda_loose
           etaMid θs ≤ pairing1Len Δ α β Y X - Δ - LambdaLoose α - LambdaLoose β) ∧
         (∀ Δ : ℝ, 0 < Δ → ∀ U V : ℝ × ℝ, InOtildeOne U → InOtildeOne V →
           etaMid θs ≤ pairing2Len Δ α β U V - Δ - LambdaLoose α - LambdaLoose β))) ∧
-    (PlanarJordanTopology → ∀ Δ L : ℝ, 0 < Δ →
+    (∀ Δ L : ℝ, 0 < Δ →
       ((∃ Y X, InOtildeOne Y ∧ InOtildeOne X ∧ pairing1Len Δ α β Y X ≤ L) ∨
-       (∃ U V, InOtildeOne U ∧ InOtildeOne V ∧ pairing2Len Δ α β U V ≤ L) ∨
-       (∃ Y X, InOtildeOne Y ∧ InOtildeOne X ∧ pairing3Len Δ α β Y X ≤ L)) →
+       (∃ U V, InOtildeOne U ∧ InOtildeOne V ∧ pairing2Len Δ α β U V ≤ L)) →
       LambdaLoose α + LambdaLoose β ≤ L - Δ ∧
       (∀ θs : ℝ, 0 < θs → θs ≤ Real.pi / 2 → θs ≤ max α β → max α β ≤ (22 / 10 : ℝ) →
         etaMid θs ≤ L - Δ - LambdaLoose α - LambdaLoose β)) := by
@@ -1531,13 +1487,10 @@ theorem lem_5_6_lambda_loose
     refine ⟨etaMid_pos hθ0 hθpi, fun hmax_lo hmax_hi => ⟨hs.2 θs hθ0 hθpi hmax_lo hmax_hi,
       hp1_margin θs hθ0 hθpi hmax_lo hmax_hi,
       fun Δ hΔ U V hU hV => (pairing2_loose hΔ hα0 hαpi hβ0 hβpi hU hV).2 θs hθ0 hθpi hmax_lo hmax_hi⟩⟩
-  · intro hJor Δ L hΔ hcases
+  · intro Δ L hΔ hcases
     have h12 : (∃ Y X, InOtildeOne Y ∧ InOtildeOne X ∧ pairing1Len Δ α β Y X ≤ L) ∨
         (∃ U V, InOtildeOne U ∧ InOtildeOne V ∧ pairing2Len Δ α β U V ≤ L) := by
-      rcases hcases with h1 | h2 | h3
-      · exact Or.inl h1
-      · exact Or.inr h2
-      · exact lem_B_7_pairing3 hJor Δ α β L hΔ hα0 hαpi hβ0 hβpi h3
+      exact hcases
     rcases h12 with ⟨Y, X, hY, hX, hle⟩ | ⟨U, V, hU, hV, hle⟩
     · refine ⟨by linarith [hp1_base Δ hΔ Y X hY hX], fun θs h0 h1 h2 h3 => ?_⟩
       linarith [hp1_margin θs h0 h1 h2 h3 Δ hΔ Y X hY hX]

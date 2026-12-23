@@ -9,7 +9,7 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import MPSHorseshoe.Defs.SteinerEngine
+public import MPSHorseshoe.Defs.Auxiliary
 public import MPSHorseshoe.Proofs.Lane2.TrigBounds
 public import MPSHorseshoe.Proofs.Lane2.FmasterAdmissible
 public import MPSHorseshoe.Proofs.Lane2.SteinerSplit
@@ -20,7 +20,7 @@ public import MPSHorseshoe.Proofs.Lane2.SteinerSurplusBounds
 /-!
 # Quantitative Circle-Steiner Surplus (Theorem 8.1 / Appendix C)
 
-100%-unconditional proof of `thm_8_1_steiner_surplus_proof`:
+Proof of `thm_8_1_steiner_surplus_proof`:
 for every `κ ≥ 3`, every `S : CircleTerminals κ`, every planar embedded straight-line tree
 `T : CircleSteinerTree S` satisfying `T.IsFull` and `T.IsPlanar` (covering both full
 length-minimizing Euclidean Steiner trees and stationary `120°` trivalent configurations),
@@ -229,7 +229,7 @@ lemma full_k3_exit_bound (S : CircleTerminals 3) (T : CircleSteinerTree S) (hFul
       melzakG ψ₁ ϑ - Fmaster ψ₁ + h2Func (ψ₂ + (ψ₁ - ϑ) / 2) ≤
         T.length - gapSumOmit Fmaster S iMax := by
   classical
-  -- Order the 3 gaps of `S`: pick `i₁` minimizing `halfGap S` among `univ.erase iMax`, and `i₂` the other!
+  -- Order the 3 gaps of `S`: pick `i₁` minimizing `halfGap S` among `univ.erase iMax`, and `i₂` the other.
   have hEraseCard : ((Finset.univ : Finset (Fin 3)).erase iMax).card = 2 := by
     rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
   obtain ⟨a, b, habNe, hPair⟩ := Finset.card_eq_two.1 hEraseCard
@@ -304,7 +304,7 @@ lemma full_k3_exit_bound (S : CircleTerminals 3) (T : CircleSteinerTree S) (hFul
       · exact absurd h' hk2Ne
       · rw [h2', h']
       · exact absurd (h.trans h'.symm) hk12Ne
-  -- Extract the unique Steiner vertex `s` of `T'` adjacent to all 3 terminals `0, 1, 2`!
+  -- Extract the unique Steiner vertex `s` of `T'` adjacent to all 3 terminals `0, 1, 2`.
   have hnS : T'.nSteiner = 1 := by have := nSteiner_eq_sub_two T' hFull'; omega
   obtain ⟨j0, hj0All⟩ := full_k3_all_cherries S' T' hFull'
   let s : Fin (3 + T'.nSteiner) := ⟨3 + j0.val, Nat.add_lt_add_left j0.isLt 3⟩
@@ -420,7 +420,7 @@ lemma full_k3_exit_bound (S : CircleTerminals 3) (T : CircleSteinerTree S) (hFul
       · rw [← hRotV1, hRotDist]; exact dist_pos.2 (hFull'.1 s v1 hs1)
       · rw [← hRotV2, hRotDist]; exact dist_pos.2 (hFull'.1 s v2 hs2)
       · rwa [hRotV0, hRotV1, hRotV2] at hBalRot
-    · -- Conjugate `(z * unitPt (-μ))` and swap `v0 ↔ v1`!
+    · -- Conjugate `(z * unitPt (-μ))` and swap `v0 ↔ v1`.
       have hG2 : halfGap S' ⟨2, by omega⟩ = (S'.angle ⟨0, by omega⟩ + 2 * Real.pi - S'.angle ⟨2, by omega⟩) / 2 := by
         unfold halfGap; simp
       have hRotV2 : starRingEnd ℂ (T'.pos v2 * unitPt (-μ)) = unitPt (ψ₁ + 2 * ψ₂) := by
@@ -445,7 +445,7 @@ lemma full_k3_exit_bound (S : CircleTerminals 3) (T : CircleSteinerTree S) (hFul
   obtain ⟨zS, q0, q1, q2, hq0, hq1, hq2, hLenSum, hr0, hr1, hr2, hBal3⟩ := hMapped
   have hSumGt : Real.pi / 3 < ψ₁ + ψ₂ :=
     full_k3_angle_lt_120 hψ1_pos hψ2_pos h12 hSumLe hq0 hq1 hq2 hr0 hr1 hr2 hBal3
-  -- Step 1B: 5-line polynomial identity `dist (rhoTri ψ₁ : ℂ) q2 ≤ T.length`!
+  -- Step 1B: 5-line polynomial identity `dist (rhoTri ψ₁ : ℂ) q2 ≤ T.length`.
   have hDistLe : dist (rhoTri ψ₁ : ℂ) q2 ≤ T.length := by
     let e₁ : ℂ := (rhoTri ψ₁ : ℂ)
     have hId : e₁ - zS = (q0 - zS) * omega3 + (q1 - zS) * omega3Inv := by
@@ -468,7 +468,7 @@ lemma full_k3_exit_bound (S : CircleTerminals 3) (T : CircleSteinerTree S) (hFul
         _ = dist zS q0 + dist zS q1 := by rw [← Complex.dist_eq, ← Complex.dist_eq, dist_comm q0, dist_comm q1]
     have htri := dist_triangle e₁ zS q2
     linarith
-  -- Step 1C: Explicit circle exit `p = (1 - t₀) e₁ + t₀ q2` with `0 ≤ ϑ < ψ₁`!
+  -- Step 1C: Explicit circle exit `p = (1 - t₀) e₁ + t₀ q2` with `0 ≤ ϑ < ψ₁`.
   rw [hq2] at hDistLe
   obtain ⟨ϑ, hϑ0, hϑ_lt, hExitIneq⟩ := full_k3_circle_exit hψ1_pos hψ2_pos h12 hSumLe hSumGt hDistLe
   refine ⟨ψ₁, ψ₂, ϑ, hψ1_pos, h12, hSumLe, hSumGt, hϑ0, hϑ_lt, ?_, ⟨i₂, hi2NeM, rfl⟩, ?_⟩
@@ -527,14 +527,14 @@ lemma secondGapVal_spec {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
       exact ⟨j, (Finset.mem_erase.1 hj).1, hjeq⟩
   by_cases hEq : iM = iMax
   · rwa [← hEq]
-  · -- `iM ≠ iMax` both attain the max, so `secondGapVal hk3 S = halfGap S iMax`!
+  · -- `iM ≠ iMax` both attain the max, so `secondGapVal hk3 S = halfGap S iMax`.
     have hVal : secondGapVal hk3 S = halfGap S iMax := by
       apply le_antisymm
       · obtain ⟨j, _, hj⟩ := hSpecM.2; rw [← hj]; exact hiMax j
       · exact hSpecM.1 iMax (Ne.symm hEq)
     exact ⟨fun j _ => hVal ▸ hiMax j, ⟨iM, hEq, hMaxEq.trans hVal.symm⟩⟩
 
-/-- Sum of all half-gaps of `S` that are `≥ 1/2` (our scalar monotonicity potential `L(S)`!). -/
+/-- Sum of all half-gaps of `S` that are `≥ 1/2` (our scalar monotonicity potential `L(S)`.). -/
 noncomputable def largeGapSum {k : ℕ} (S : CircleTerminals k) : ℝ :=
   open Classical in
   ∑ j ∈ Finset.univ.filter (fun j : Fin k => (1 / 2 : ℝ) ≤ halfGap S j), halfGap S j
@@ -608,8 +608,8 @@ lemma largeGapSum_shiftTerminals {k : ℕ} (S : CircleTerminals k) (r : Fin k) :
   · intro i _; exact halfGap_shiftTerminals S r i
 
 /-- Monotonicity of `largeGapSum` under one small-cherry contraction (`ψ < 1/2`):
-    always `largeGapSum S ≤ largeGapSum S_red`, and whenever BOTH merged neighbor gaps
-    are `≥ 1/2`, `ψ ≤ largeGapSum S_red - largeGapSum S`! -/
+    always `largeGapSum S ≤ largeGapSum S_red`, and whenever both merged neighbor gaps
+    are `≥ 1/2`, `ψ ≤ largeGapSum S_red - largeGapSum S`. -/
 lemma largeGapSum_contraction_step {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTerminals k) (i : Fin k)
     (S_red : CircleTerminals (k - 1)) (ϑ : ℝ)
     (hψ_lt : halfGap S i < 1 / 2)
@@ -703,7 +703,7 @@ lemma titu_quad_add {a₁ a₂ b₁ b₂ : ℝ} (_ha1 : 0 ≤ a₁) (_ha2 : 0 �
 
 /-- Step 3 unified closure: given a single large cherry (`0.98 < ψ ≤ π/2`) with either Case Ia/Ib (`ψ ≤ π/3`)
     or Case III (`ψ ≤ 1.065`), combining `σ ≥ melzakG ψ ϑt - Fmaster ψ + Δk` with
-    `σ_base ≥ 0.034983 + 0.3776 * (π/2 - ψ̃₂)` and `2 ψ - γ - Δk ≤ ψ̃₃ < π - ψ̃₂` yields `0.0780 < σ + σ_base`! -/
+    `σ_base ≥ 0.034983 + 0.3776 * (π/2 - ψ̃₂)` and `2 ψ - γ - Δk ≤ ψ̃₃ < π - ψ̃₂` yields `0.0780 < σ + σ_base`. -/
 lemma step3_regime_closure {ψ ϑt Δk ψ₂_fin ψ₃_fin σ σ_base : ℝ}
     (hψ_lo : 49 / 50 < ψ) (hψ_hi : ψ ≤ 1065 / 1000)
     (hϑ1 : -ψ < ϑt) (hϑ2 : ϑt < ψ)
@@ -722,7 +722,7 @@ lemma step3_regime_closure {ψ ϑt Δk ψ₂_fin ψ₃_fin σ σ_base : ℝ}
       Real.pi / 2 - ψ₂_fin := by
     unfold betaZero deltaZero; linarith
   by_cases hNeg : ϑt < 0
-  · -- Regime 1 (`ϑt < 0`): `melzakG ψ ϑt ≥ rhoTri ψ - 1 + ψ / 2`!
+  · -- Regime 1 (`ϑt < 0`): `melzakG ψ ϑt ≥ rhoTri ψ - 1 + ψ / 2`.
     have hDist : rhoTri ψ - 1 ≤ Real.sqrt (rhoTri ψ ^ 2 + 1 - 2 * rhoTri ψ * Real.cos ϑt) := by
       rw [Real.le_sqrt (by linarith [rhoTri_ge_one (le_of_lt hψ_pos) hψ_pi2])
           (by have := Real.cos_le_one ϑt; nlinarith [rhoTri_ge_one (le_of_lt hψ_pos) hψ_pi2])]
@@ -746,7 +746,7 @@ lemma step3_regime_closure {ψ ϑt Δk ψ₂_fin ψ₃_fin σ σ_base : ℝ}
       have hB := melzakB_le_melzakG hψ_pos hψ_pi2 (le_of_lt hϑ1) (le_of_lt hϑ2)
       have hδnp : (ψ - ϑt) / 2 - betaZero ψ ≤ 0 := by unfold betaZero; linarith
       nlinarith
-    · -- Regime 3 (`0 ≤ ϑt < ϑ₀`): `melzakG_quad_ge_148` gives `+ 2.96 δ²`!
+    · -- Regime 3 (`0 ≤ ϑt < ϑ₀`): `melzakG_quad_ge_148` gives `+ 2.96 δ²`.
       push Not at hReg2
       have hQ := melzakG_quad_ge_148 (by linarith) hψ_pi2 hNeg (le_of_lt hReg2)
       set δ : ℝ := (ψ - ϑt) / 2 - betaZero ψ
@@ -1209,11 +1209,11 @@ private lemma one_step_caseI_branch {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTermina
 
 /-- Exact single-step surplus accounting for one cherry contraction on `k ≥ 4` terminals:
     produces `(S_red, T_red)` (`k - 1` terminals, full & planar) with `σ > 0`, `maxGapVal S ≤ maxGapVal S_red`,
-    AND exhaustively delivers ONE of:
+    and exhaustively delivers ONE of:
     1. Instant closure `4335 / 100000 < σ` (medium cherry, large Case II, or large Case III `ψ > 1.065`);
     2. Step-3 large-cherry certificate (closes whenever `1.46 < ψ̃₂` via `step3_regime_closure`);
     3. Small-cherry Step-4 accounting (`ψ < 1/2`, `largeGapSum S ≤ largeGapSum S_red`,
-       and whenever `1/2 ≤ secondGapVal S_red`, exact `(Δ₁, Δ₂)` linear+quadratic decomposition)! -/
+       and whenever `1/2 ≤ secondGapVal S_red`, exact `(Δ₁, Δ₂)` linear+quadratic decomposition). -/
 private lemma one_step_cherry_accounting {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTerminals k)
     (T : CircleSteinerTree S) (hFull : T.IsFull) (hPlanar : T.IsPlanar)
     (iMax : Fin k) (hiMax : IsMaxGapIdx S iMax) :
@@ -1364,7 +1364,7 @@ private lemma one_step_cherry_accounting {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTe
   have hσEq : σ = dist (unitPt ϑ) (rhoTri ψ : ℂ) - (gapSumOmit Fmaster S' iM - gapSumOmit Fmaster S_red iMax_red) := by
     dsimp only [σ]; rw [hLenEq, ← hGapShift]; ring
   refine ⟨S_red, T_red, iMax_red, hFullR, hPlanarR, hiMaxR, hMaxMono, ?_⟩
-  -- Helper: if `ψ < 1/2` and `1/2 ≤ secondGapVal S`, then `1/2 ≤ secondGapVal S_red`!
+  -- Helper: if `ψ < 1/2` and `1/2 ≤ secondGapVal S`, then `1/2 ≤ secondGapVal S_red`.
   have h2ndPres : ψ < 1 / 2 → (1 / 2 : ℝ) ≤ secondGapVal (by omega) S →
       (1 / 2 : ℝ) ≤ secondGapVal (by omega) S_red := by
     intro hSmall h2ge
@@ -1400,7 +1400,7 @@ private lemma one_step_cherry_accounting {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTe
     · exact le_trans hGeM ((secondGapVal_spec (by omega) S_red hiMaxR).1 (mapJ iM) hA)
   have hDispatchI_III := fun (ϑt Δk : ℝ) =>
     dispatch_I_III hk4 S i S_red ϑ σ ϑt Δk hψ_pos hψ_le hϑ1 hϑ2 hGap0 hGapLast hGapMid h2ndPres
-  -- Now split into Case I (`iM = 1 ∨ iM = k - 1`) vs Case II & III (`1 < iM < k - 1`)!
+  -- Now split into Case I (`iM = 1 ∨ iM = k - 1`) vs Case II & III (`1 < iM < k - 1`).
   by_cases hCaseI : iM.val = 1 ∨ iM.val = k - 1
   · exact one_step_caseI_branch hk4 S i iMax S_red iMax_red hiMaxR ϑ σ
       hψ_pos hψ_le (hiM_adj hCaseI) hϑ1 hϑ2 hGap0 hGapLast hGapMid
@@ -1445,7 +1445,7 @@ private lemma one_step_cherry_accounting {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTe
       exact (secondGapVal_spec (by omega) S' hiMax').1 ⟨t.val + 1, by omega⟩
         (fun h => htM (Fin.ext (by have hv : t.val + 1 = iM.val := congrArg Fin.val h; dsimp only [tM]; omega)))
     by_cases hCaseII : max (halfGap S_red t0) (halfGap S_red tL) ≤ halfGap S' iM
-    · -- **CASE II (`tM` stays largest in `S_red`!):**
+    · -- **CASE II (`tM` stays largest in `S_red`):**
       have hMaxTM : IsMaxGapIdx S_red tM := by
         intro t; rw [htM_gap]
         by_cases ht0 : t = t0
@@ -1488,7 +1488,7 @@ private lemma one_step_cherry_accounting {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTe
         refine ⟨Δ, 0, le_max_left _ _, le_rfl, by linarith [le_max_right 0 (secondGapVal (by omega) S_red - secondGapVal (by omega) S)],
           fun h => absurd h (lt_irrefl _), ?_⟩
         simp only [zero_pow (by norm_num : 2 ≠ 0), mul_zero, zero_div, add_zero]; linarith
-      · -- `ψ ≥ 1/2` in Case II: `σ ≥ 0.55 * 0.50 = 0.275 > 0.04336` (on `[1/2, π/3]`) or `> 0.337` (on `(π/3, π/2]`)!
+      · -- `ψ ≥ 1/2` in Case II: `σ ≥ 0.55 * 0.50 = 0.275 > 0.04336` (on `[1/2, π/3]`) or `> 0.337` (on `(π/3, π/2]`).
         push Not at hSmall
         have hBig : (4335 / 100000 : ℝ) < σ := by
           by_cases hpi3 : ψ ≤ Real.pi / 3
@@ -1549,7 +1549,7 @@ private lemma one_step_cherry_accounting {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTe
         intro hSmall h2ndGe
         obtain ⟨_, j2, hj2Ne, hj2Eq⟩ := secondGapVal_spec (by omega) S_red hM0
         by_cases hj2M : j2 = tM
-        · -- Subcase IIIa (`secondGapVal S_red = halfGap S' iM`): `Δ ≤ Δk`, linear!
+        · -- Subcase IIIa (`secondGapVal S_red = halfGap S' iM`): `Δ ≤ Δk`, linear.
           subst hj2M
           set Δ := max 0 (secondGapVal (by omega) S_red - secondGapVal (by omega) S)
           have hΔle : Δ ≤ Δk := max_le hΔk0 (by dsimp only [Δk]; linarith [htM_gap])
@@ -1558,7 +1558,7 @@ private lemma one_step_cherry_accounting {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTe
           have hA3 := Fmaster_admissible.2.2.2.2.1 ψ hψ_pos (by linarith [pi_gt_31415926])
           simp only [zero_pow (by norm_num : 2 ≠ 0), mul_zero, zero_div, add_zero]; linarith
         · by_cases hj2L : j2 = tL
-          · -- Subcase IIIb (`secondGapVal S_red = halfGap S_red tL = ψ_L + α`): quadratic!
+          · -- Subcase IIIb (`secondGapVal S_red = halfGap S_red tL = ψ_L + α`): quadratic.
             subst hj2L
             set Δ := max 0 (secondGapVal (by omega) S_red - secondGapVal (by omega) S)
             refine ⟨0, Δ, le_rfl, le_max_left _ _, by linarith [le_max_right 0 (secondGapVal (by omega) S_red - secondGapVal (by omega) S)], ?_, ?_⟩
@@ -1639,7 +1639,7 @@ private lemma one_step_cherry_accounting {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTe
 
 /-- Folded Cauchy–Schwarz induction on `n = k - 3`: every full planar circle Steiner tree on
     `n + 3` terminals EITHER already beats `0.0780` OR admits an extreme 3-terminal base `(ψ̃₂ > 1.46)`
-    with accumulated linear+quadratic Step-4 budget! -/
+    with accumulated linear+quadratic Step-4 budget. -/
 private lemma iterated_surplus_induction : ∀ (n : ℕ) (S : CircleTerminals (n + 3))
     (T : CircleSteinerTree S), T.IsFull → T.IsPlanar →
     ∀ (iMax : Fin (n + 3)), IsMaxGapIdx S iMax →
@@ -1669,7 +1669,7 @@ private lemma iterated_surplus_induction : ∀ (n : ℕ) (S : CircleTerminals (n
       set ψ₃ := maxGapVal S
       have hSum3 : ψ₂ + ψ₃ < Real.pi := by
         have hM := maxGapVal_eq_of_isMax S hiMax
-        -- `ψ₁ + ψ₂ + ψ₃ = π` (actually `ψ₁ > 0` and `ψ₁, ψ₂, ψ₃` are the 3 distinct gaps of `S`!):
+        -- `ψ₁ + ψ₂ + ψ₃ = π` (actually `ψ₁ > 0` and `ψ₁, ψ₂, ψ₃` are the 3 distinct gaps of `S`):
         have hExists3 : ∃ j1 : Fin 3, j1 ≠ j2 ∧ j1 ≠ iMax := by
           have hcard : ((Finset.univ : Finset (Fin 3)) \ {j2, iMax}).card = 1 := by
             rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin, Finset.card_pair hj2Ne]
@@ -1695,7 +1695,7 @@ private lemma iterated_surplus_induction : ∀ (n : ℕ) (S : CircleTerminals (n
     obtain ⟨S_red, T_red, iMax_red, hFullR, hPlanarR, hiMaxR, hMaxMono, hσPos, hCases⟩ :=
       one_step_cherry_accounting (by omega) S T hFull hPlanar iMax hiMax
     set σ := (T.length - gapSumOmit Fmaster S iMax) - (T_red.length - gapSumOmit Fmaster S_red iMax_red)
-    -- Apply IH to `(S_red, T_red)` (note `n + 1 + 3 - 1 = n + 3` definitionally!):
+    -- Apply IH to `(S_red, T_red)` (note `n + 1 + 3 - 1 = n + 3` definitionally):
     rcases iterated_surplus_induction n S_red T_red hFullR hPlanarR iMax_red hiMaxR with hEarly | hIH
     · left; linarith
     · obtain ⟨ψ₂_fin, ψ₃_fin, σ_base, xR, DlinR, DquadR, BquadR,
@@ -1710,7 +1710,7 @@ private lemma iterated_surplus_induction : ∀ (n : ℕ) (S : CircleTerminals (n
           · exact div_nonneg (by positivity) (le_of_lt (hQpos (lt_of_le_of_ne hDquad0 (Ne.symm h0))))
         linarith
       rcases hCases with hBigσ | hStep3 | hStep4
-      · -- Instant closure (`σ > 0.04336`, `+ σ_base > 0.07834 > 0.0780`)!
+      · -- Instant closure (`σ > 0.04336`, `+ σ_base > 0.07834 > 0.0780`).
         left; linarith
       · -- Step 3 large cherry (`0.98 < ψ ≤ 1.065`):
         obtain ⟨ψ, ϑt, Δk, hψlo, hψhi, hϑ1, hϑ2, hΔk0, hΔk3, hσGe, hMaxGe⟩ := hStep3
@@ -1724,7 +1724,7 @@ private lemma iterated_surplus_induction : ∀ (n : ℕ) (S : CircleTerminals (n
           obtain ⟨_, j2, _, hj2Eq⟩ := secondGapVal_spec (by omega) S hiMax
           rw [← hj2Eq]; exact halfGap_pos S j2
         by_cases hRgeHalf : (1 / 2 : ℝ) ≤ secondGapVal (by omega) S_red
-        · -- `S_red` is in Regime (a)! Merge `(Δ₁, Δ₂, ψ)` with `(DlinR, DquadR, BquadR)` via Titu's lemma!
+        · -- `S_red` is in Regime (a). Merge `(Δ₁, Δ₂, ψ)` with `(DlinR, DquadR, BquadR)` via Titu's lemma.
           obtain ⟨hxR, hBR⟩ := hRegA hRgeHalf
           obtain ⟨Δ₁, Δ₂, hΔ1_0, hΔ2_0, hΔsum, hΔ2L, hΔcost⟩ := hStep4Acc hRgeHalf
           right
@@ -1777,7 +1777,7 @@ private lemma iterated_surplus_induction : ∀ (n : ℕ) (S : CircleTerminals (n
             fun _ => ⟨rfl, hBquad'_le⟩,
             fun hlt => ⟨hlt, by linarith [largeGapSum_nonneg S]⟩,
             by dsimp only [Dlin']; linarith⟩
-        · -- `S_red` is in Regime (b) (`secondGapVal S_red < 1/2`), and by `h2ndPres`, `secondGapVal S < 1/2` too!
+        · -- `S_red` is in Regime (b) (`secondGapVal S_red < 1/2`), and by `h2ndPres`, `secondGapVal S < 1/2` too.
           push Not at hRgeHalf
           obtain ⟨hxRlt, hBRpi⟩ := hRegB hRgeHalf
           have hSltHalf : secondGapVal (by omega) S < 1 / 2 :=
@@ -1789,7 +1789,7 @@ private lemma iterated_surplus_induction : ∀ (n : ℕ) (S : CircleTerminals (n
             fun hge => absurd hSltHalf (not_lt.2 hge),
             fun _ => ⟨hxRlt, hBRpi⟩, by linarith⟩
 
-/-- **Theorem 8.1 (Quantitative Circle-Steiner Surplus — 100% Unconditional):**
+/-- **Theorem 8.1 (Quantitative Circle-Steiner Surplus):**
     for every `κ ≥ 3`, every `S : CircleTerminals κ`, every planar embedded straight-line tree
     `T : CircleSteinerTree S` satisfying `T.IsFull` and `T.IsPlanar` (covering both full
     length-minimizing Euclidean Steiner trees and stationary `120°` trivalent configurations),
@@ -1800,12 +1800,12 @@ theorem thm_8_1_steiner_surplus_proof
     (T : CircleSteinerTree S) (hFull : T.IsFull) (hPlanar : T.IsPlanar)
     (iMax : Fin κ) (hiMax : IsMaxGapIdx S iMax) :
     (780 / 10000 : ℝ) < T.length - gapSumOmit Phi064 S iMax := by
-  -- Part A: Early cap-surplus exit whenever `∃ ℓ ≠ iMax, 0.964 ≤ halfGap S ℓ`!
+  -- Part A: Early cap-surplus exit whenever `∃ ℓ ≠ iMax, 0.964 ≤ halfGap S ℓ`.
   by_cases hPartA : ∃ ℓ : Fin κ, ℓ ≠ iMax ∧ (964 / 1000 : ℝ) ≤ halfGap S ℓ
   · obtain ⟨ℓ, hℓNe, hℓGe⟩ := hPartA
     have hMinT : T.IsMinimalPlanar :=
       ⟨hPlanar, hFull.1, fun t => by have h := hFull.2.1 t; omega, hFull.2.2⟩
-    have hME := (thm_4_2_master_engine_proof Fmaster Fmaster_admissible S iMax hiMax).1 T hMinT
+    have hME := thm_4_2_master_engine_tree Fmaster Fmaster_admissible κ S iMax hiMax T hMinT
     have hDiff : (780 / 10000 : ℝ) < gapSumOmit Fmaster S iMax - gapSumOmit Phi064 S iMax := by
       unfold gapSumOmit
       rw [← Finset.sum_sub_distrib]
@@ -1816,7 +1816,7 @@ theorem thm_8_1_steiner_surplus_proof
       have hSingle := Finset.single_le_sum hTermNN (Finset.mem_erase.2 ⟨hℓNe, Finset.mem_univ ℓ⟩)
       exact lt_of_lt_of_le (Fmaster_cap_surplus_ge_0964 hℓGe) hSingle
     linarith
-  · -- Part B: All non-largest half-gaps are `< 0.964`!
+  · -- Part B: All non-largest half-gaps are `< 0.964`.
     push Not at hPartA
     have hPhiLe : gapSumOmit Phi064 S iMax ≤ gapSumOmit Fmaster S iMax := by
       unfold gapSumOmit
@@ -1824,7 +1824,7 @@ theorem thm_8_1_steiner_surplus_proof
       unfold Phi064 phi064 phiMaster
       linarith [min_le_left (Fmaster (halfGap S j) / 2) (64 / 100 : ℝ)]
     suffices hF : (780 / 10000 : ℝ) < T.length - gapSumOmit Fmaster S iMax by linarith
-    -- Cast `κ` to `n + 3` (`n := κ - 3`) and apply `iterated_surplus_induction`!
+    -- Cast `κ` to `n + 3` (`n := κ - 3`) and apply `iterated_surplus_induction`.
     obtain ⟨n, rfl⟩ : ∃ n : ℕ, κ = n + 3 := ⟨κ - 3, by omega⟩
     rcases iterated_surplus_induction n S T hFull hPlanar iMax hiMax with hDone | hStep4
     · exact hDone
@@ -1861,7 +1861,7 @@ theorem thm_8_1_steiner_surplus_proof
             · rw [ite_eq_right (fun h => absurd h h0)]
               exact div_le_div_of_nonneg_left (by positivity) (hQpos (lt_of_le_of_ne hDquad0 (Ne.symm h0))) hBA
           -- Convex quadratic `f(d) = 0.55(L - d) + 0.25 d² / A` on `[0, L]` has `f(d) - f(L) = (L - d)(0.55 - 0.25(L + d)/A) ≥ 0`
-          -- since `L + d ≤ 2 L ≤ 2.2 A`!
+          -- since `L + d ≤ 2 L ≤ 2.2 A`.
           have hDiff : (55 / 100 : ℝ) * (146 / 100 - x - Dquad) + (1 / 4 : ℝ) * Dquad ^ 2 / A -
               (1 / 4 : ℝ) * (146 / 100 - x) ^ 2 / A =
               (146 / 100 - x - Dquad) * ((55 / 100 : ℝ) - (1 / 4 : ℝ) * ((146 / 100 - x) + Dquad) / A) := by
@@ -1872,7 +1872,7 @@ theorem thm_8_1_steiner_surplus_proof
             mul_nonneg (by linarith) hFac
           linarith
       by_cases hReg : (1 / 2 : ℝ) ≤ secondGapVal (by omega) S
-      · -- Regime (a): `x = secondGapVal S ∈ [0.50, 0.964)`, `A := π - 2 x`!
+      · -- Regime (a): `x = secondGapVal S ∈ [0.50, 0.964)`, `A := π - 2 x`.
         obtain ⟨hxEq, hBle⟩ := hRegA hReg
         obtain ⟨_, j2, hj2Ne, hj2Eq⟩ := secondGapVal_spec (by omega) S hiMax
         have hxLt : x < 964 / 1000 := by rw [hxEq, ← hj2Eq]; exact hPartA j2 hj2Ne
@@ -1882,9 +1882,9 @@ theorem thm_8_1_steiner_surplus_proof
           have := two_mul_secondGapVal_le_largeGapSum (by omega) S hReg; linarith
         have hSlope : 146 / 100 - x ≤ (11 / 10 : ℝ) * (Real.pi - 2 * x) := by linarith [pi_gt_31415926]
         have hCl := hClosure (Real.pi - 2 * x) hApos hBA hSlope
-        -- `(1.46 - x)² / (π - 2 x) ≥ (1.46 - 0.964)² / (π - 1.928) > 0.2026`!
+        -- `(1.46 - x)² / (π - 2 x) ≥ (1.46 - 0.964)² / (π - 1.928) > 0.2026`.
         have hNum : (496 / 1000 : ℝ) ^ 2 * (Real.pi - 2 * x) ≤ (146 / 100 - x) ^ 2 * (Real.pi - 1928 / 1000) := by
-          -- Factor `(1.46 - x)² (π - 1.928) - 0.496² (π - 2x) = (0.964 - x) * [(π - 1.928)(2.424 - x) - 2 * 0.496²] > 0`!
+          -- Factor `(1.46 - x)² (π - 1.928) - 0.496² (π - 2x) = (0.964 - x) * [(π - 1.928)(2.424 - x) - 2 * 0.496²] > 0`.
           have hId : (146 / 100 - x) ^ 2 * (Real.pi - 1928 / 1000) - (496 / 1000 : ℝ) ^ 2 * (Real.pi - 2 * x) =
               (964 / 1000 - x) * ((Real.pi - 1928 / 1000) * (1956 / 1000 - x) - 2 * (496 / 1000 : ℝ) ^ 2) := by ring
           have hPos : 0 < (Real.pi - 1928 / 1000) * (1956 / 1000 - x) - 2 * (496 / 1000 : ℝ) ^ 2 := by
@@ -1897,7 +1897,7 @@ theorem thm_8_1_steiner_surplus_proof
           have hDen2 : 0 < Real.pi - 1928 / 1000 := by linarith [pi_gt_31415926]
           nlinarith
         linarith
-      · -- Regime (b): `x < 1 / 2`, `A := π`!
+      · -- Regime (b): `x < 1 / 2`, `A := π`.
         push Not at hReg
         obtain ⟨hxLt, hBpi⟩ := hRegB hReg
         have hSlope : 146 / 100 - x ≤ (11 / 10 : ℝ) * Real.pi := by linarith [pi_gt_31415926]

@@ -9,10 +9,10 @@ public import MPSHorseshoe.Proofs.Pairing1AndLoose
 /-!
 # Pairing 2 Building Blocks and Regions 1–3 + Region 4 Large `Δ`
 
-Establishes 100% unconditionally:
+Proves:
 1. Geodesic ray-crossing lemma `dExt_crosses_ray` and monotonicity `Mfunc_mono_left`, closing `φ_U ∉ (0, Δ)`;
 2. Drop-one-side bound and sharp `LambdaExact` lower bound on `(0, 0.31]`;
-3. Minkowski / radial-cost lower bound `pairing2_Q_bound`, `pairing2_minkowski_bound`, and `two_F1_sub_ge`;
+3. Minkowski / radial-cost lower bound `pairing2_Q_bound`, `minkowski_sqrt_bound`, and `two_F1_sub_ge`;
 4. Convexity and slope bounds on `c064` (`c064_convex`, `c064_le_cube`, `c064_slope_ge_of_ge_026`);
 5. Complete closure of Pairing 2 in **Region 1** (`α, β ≥ 0.26`), **Region 2** (`α < 0.26, β ≥ 0.40`),
    **Region 3** (`α < 0.26, β < 0.40, α ≤ β/2`), and **Region 4 Large `Δ`** (`Δ ≥ 0.90`).
@@ -37,7 +37,7 @@ private lemma cos_sin_add_cos_sin_le_sin {u v a b : ℝ}
   have hc_lt_pi : c < Real.pi := by linarith
   have hsin_c : 0 < Real.sin c := Real.sin_pos_of_pos_of_lt_pi hpos hc_lt_pi
   rcases le_or_gt |u - v| c with hge | hlt
-  · -- `|u - v| ≤ c ≤ u + v`: Cauchy–Schwarz gives `(cos v sin a + cos u sin b)² ≤ A² + B² ≤ sin² c`!
+  · -- `|u - v| ≤ c ≤ u + v`: Cauchy–Schwarz gives `(cos v sin a + cos u sin b)² ≤ A² + B² ≤ sin² c`.
     set A := Real.cos v - Real.cos u * Real.cos c
     set B := Real.cos u * Real.sin c
     have hexp : Real.cos v * Real.sin a + Real.cos u * Real.sin b = A * Real.sin a + B * Real.cos a := by
@@ -78,7 +78,7 @@ private lemma cos_sin_add_cos_sin_le_sin {u v a b : ℝ}
       have hdiff : 0 ≤ Real.sin c ^ 2 - (A ^ 2 + B ^ 2) := by rw [hAB, hfac]; nlinarith only [hp1, hp2]
       rw [hexp]; linarith
     nlinarith only [hsq_le, hsin_c]
-  · -- `c < |u - v|`: WLOG `v < u` (`c < u - v`), then `g(t) = cos v sin t + cos u sin(c - t)` is increasing on `[0, c]`!
+  · -- `c < |u - v|`: WLOG `v < u` (`c < u - v`), then `g(t) = cos v sin t + cos u sin(c - t)` is increasing on `[0, c]`.
     wlog huv : v ≤ u generalizing u v a b
     · have h := this hv0 hvpi hu0 hupi hb0 ha0 (by linarith) (by linarith) rfl (by linarith)
         (by rwa [add_comm b a]) (by rwa [add_comm b a, abs_sub_comm]) (le_of_not_ge huv)
@@ -147,7 +147,7 @@ lemma dExt_crosses_ray {X Y : ℝ × ℝ} {θ : ℝ}
   have hupi : u < Real.pi / 2 := gammaRad_lt_half_pi hX1
   have hvpi : v < Real.pi / 2 := gammaRad_lt_half_pi hY1
   by_cases hwrap : |X.2 - Y.2| ≤ u + v
-  · -- Straight-chord geodesic: intersect straight segment with ray `{φ = θ}`!
+  · -- Straight-chord geodesic: intersect straight segment with ray `{φ = θ}`.
     have hab_le : a + b ≤ u + v := by
       have : |X.2 - Y.2| = a + b := by rw [show X.2 - Y.2 = a + b by linarith, abs_of_pos (by linarith)]
       linarith
@@ -165,7 +165,7 @@ lemma dExt_crosses_ray {X Y : ℝ × ℝ} {θ : ℝ}
       have hlhs : X.1 * Y.1 * (1 / Y.1 * Real.sin a + 1 / X.1 * Real.sin b) = den := by
         rw [hden_def]; field_simp [show X.1 ≠ 0 by linarith, show Y.1 ≠ 0 by linarith]
       linarith
-    -- Check `a ≤ u + gammaRad sZ` and `b ≤ v + gammaRad sZ`!
+    -- Check `a ≤ u + gammaRad sZ` and `b ≤ v + gammaRad sZ`.
     have ha_chord : a ≤ u + gammaRad sZ := by
       rcases le_or_gt a u with hle | hgt
       · linarith [gammaRad_nonneg sZ]
@@ -230,7 +230,7 @@ lemma dExt_crosses_ray {X Y : ℝ × ℝ} {θ : ℝ}
         have hlhs : X.1 * Y.1 * (1 / Y.1 * Real.sin a + 1 / X.1 * Real.sin b) = den := by
           rw [hden_def]; field_simp [show X.1 ≠ 0 by linarith, show Y.1 ≠ 0 by linarith]
         linarith
-    -- Verify `projExt (sZ, θ)` is a convex combination of `projExt X` and `projExt Y`, so norms add!
+    -- Verify `projExt (sZ, θ)` is a convex combination of `projExt X` and `projExt Y`, so norms add.
     set lam := Y.1 * Real.sin b / den with hlam_def
     have hlam0 : 0 < lam := div_pos (by positivity) hden_pos
     have hlam1 : lam < 1 := by rw [hlam_def, div_lt_one hden_pos, hden_def]; linarith [mul_pos (by linarith : 0 < X.1) hsina]
@@ -259,7 +259,7 @@ lemma dExt_crosses_ray {X Y : ℝ × ℝ} {θ : ℝ}
       module
     rw [hsub1, hsub2, norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs,
         abs_of_pos (by linarith), abs_of_pos hlam0]; ring
-  · -- Wrapping geodesic: `u + v < a + b`!
+  · -- Wrapping geodesic: `u + v < a + b`.
     push Not at hwrap
     have hab_gt : u + v < a + b := by
       have : |X.2 - Y.2| = a + b := by rw [show X.2 - Y.2 = a + b by linarith, abs_of_pos (by linarith)]
@@ -268,7 +268,7 @@ lemma dExt_crosses_ray {X Y : ℝ × ℝ} {θ : ℝ}
       rw [dExt_eq_wrap (X := X) (Y := Y) hwrap, show X.2 - Y.2 = a + b by linarith, abs_of_pos (by linarith)]
     rcases le_or_gt u a with hua | hua
     · rcases le_or_gt v b with hvb | hvb
-      · -- Both `a ≥ u` and `b ≥ v`: `sZ = 1`!
+      · -- Both `a ≥ u` and `b ≥ v`: `sZ = 1`.
         refine ⟨1, le_rfl, ?_⟩
         have hd1 : dExt X (1, θ) = a + F1 X.1 := by
           rcases eq_or_lt_of_le hua with hseam | hgt
@@ -283,7 +283,7 @@ lemma dExt_crosses_ray {X Y : ℝ × ℝ} {θ : ℝ}
           · have hg' : gammaRad 1 + gammaRad Y.1 < |θ - Y.2| := by rw [show θ - Y.2 = b from rfl, abs_of_pos hb0, gammaRad_one, zero_add]; exact hgt
             rw [dExt_eq_wrap (X := (1, θ)) (Y := Y) hg', show θ - Y.2 = b from rfl, abs_of_pos hb0, F1_one, add_zero]
         rw [hd1, hd2, hdXY]; ring
-      · -- `b < v` (so `a > u` automatically): `Z` on the tangent segment from `Y` to `(1, Y.2 + v)` at angle `θ`!
+      · -- `b < v` (so `a > u` automatically): `Z` on the tangent segment from `Y` to `(1, Y.2 + v)` at angle `θ`.
         set αZ := v - b with hαZ_def
         have hαZ_pos : 0 < αZ := by linarith
         have hαZ_lt : αZ < Real.pi / 2 := by linarith
@@ -321,7 +321,7 @@ lemma dExt_crosses_ray {X Y : ℝ × ℝ} {θ : ℝ}
         have hF1Y : F1 Y.1 = Real.tan v - v := by unfold F1; rw [← tan_gammaRad hY1]; rfl
         refine ⟨sZ, hsZ_ge1, ?_⟩
         rw [hd1, hd2, hdXY, hF1Z, hF1Y]; linarith
-    · -- `a < u` (so `b > v` automatically): `Z` on the tangent segment from `X` to `(1, X.2 - u)` at angle `θ`!
+    · -- `a < u` (so `b > v` automatically): `Z` on the tangent segment from `X` to `(1, X.2 - u)` at angle `θ`.
       set αZ := u - a with hαZ_def
       have hαZ_pos : 0 < αZ := by linarith
       have hαZ_lt : αZ < Real.pi / 2 := by linarith
@@ -436,7 +436,7 @@ lemma pairing2_outside_interval {Δ α β : ℝ} {U V : ℝ × ℝ}
 /-! ### 2. Building Block 2: Drop-One-Side Bound and Sharp `LambdaExact` on `(0, 0.31]` -/
 
 /-- Drop-one-side bound: `d((1, 0), X) + F1 X.1 + X.2 + distHalfPlaneExt β X ≤ pairing2Len Δ α β U V - Δ`
-    at `X = (V.1, V.2 - Δ)`? More directly, at `X = (U.1, U.2 - Δ)`! -/
+    at `X = (V.1, V.2 - Δ)`? More directly, at `X = (U.1, U.2 - Δ)`. -/
 lemma pairing2_drop_left {Δ α β : ℝ} {U V : ℝ × ℝ}
     (_hΔ : 0 < Δ) (hU : InOtildeOne U) (hV : InOtildeOne V) :
     dExt (1, 0) (U.1, U.2 - Δ) + F1 U.1 + (U.2 - Δ) + distHalfPlaneExt β (U.1, U.2 - Δ) ≤
@@ -519,7 +519,7 @@ lemma LambdaExact_ge_sharp {u : ℝ} {X : ℝ × ℝ}
     have htri := distHalfPlaneExt_triangle (θ := u) (X := (1, 0)) (Y := X) le_rfl hX
     exact le_trans (min_le_right _ _) (by linarith [F1_nonneg hX1])
   · rcases le_or_gt X.2 (-gammaRad X.1) with hle_gam | hgt_gam
-    · -- `X.2 ≤ -γ(X.1)`: `d((1,0), X) + X.2 ≥ 0` and `1 - cos u ≤ distHalfPlaneExt u X`!
+    · -- `X.2 ≤ -γ(X.1)`: `d((1,0), X) + X.2 ≥ 0` and `1 - cos u ≤ distHalfPlaneExt u X`.
       have hd0 : -X.2 ≤ dExt (1, 0) X := by
         have h := abs_angle_sub_le_dExt (X := (1, 0)) (Y := X) le_rfl hX
         dsimp only at h; rw [sub_zero, abs_of_neg hφneg] at h; exact h
@@ -586,7 +586,7 @@ lemma LambdaExact_ge_sharp {u : ℝ} {X : ℝ × ℝ}
               have hcu : 0 ≤ Real.cos u := Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], by linarith [Real.pi_gt_three]⟩
               linarith [F1_nonneg hX1]
       exact le_trans (min_le_right _ _) (by linarith [F1_nonneg hX1])
-    · -- `-γ(X.1) < X.2 < 0`: `x = 1 + a > 1`, `y = -b < 0`!
+    · -- `-γ(X.1) < X.2 < 0`: `x = 1 + a > 1`, `y = -b < 0`.
       set a := X.1 * Real.cos X.2 - 1 with ha_def
       set b := -(X.1 * Real.sin X.2) with hb_def
       have ha_pos : 0 < a := by
@@ -640,7 +640,7 @@ lemma LambdaExact_ge_sharp {u : ℝ} {X : ℝ × ℝ}
             norm_num at hs hc; rw [lt_div_iff₀ hc0]; linarith
           linarith
         exact le_trans (min_le_right _ _) (by linarith [distHalfPlaneExt_nonneg (θ := u) hX])
-      · -- Remaining box: `0 < a ≤ 0.20`, `0 < b ≤ 0.50`, `distHalfPlaneExt u X < 0.62 (1 - cos u)`!
+      · -- Remaining box: `0 < a ≤ 0.20`, `0 < b ≤ 0.50`, `distHalfPlaneExt u X < 0.62 (1 - cos u)`.
         refine le_trans (min_le_left _ _) ?_
         set su := Real.sin u with hsu_def
         have hsu_pos : 0 < su := Real.sin_pos_of_pos_of_lt_pi hu0 (by linarith [Real.pi_gt_three])
@@ -675,7 +675,7 @@ lemma LambdaExact_ge_sharp {u : ℝ} {X : ℝ × ℝ}
         have hF_lb : (717 / 1000 : ℝ) * a * √a ≤ F1 X.1 := by
           have hs_ge : 1 + a ≤ X.1 := by nlinarith only [ha_def, Real.cos_le_one X.2, hX1]
           exact le_trans (F1_ge_717_mul ha_pos.le ha_le) (monotoneOn_F1 (show (1 : ℝ) ≤ 1 + a by linarith) hX1 hs_ge)
-        -- Cauchy–Schwarz on `dExt (1, 0) X ≥ √(a² + b²)` with `v = (lam cos u, 1 - lam sin u)`, `lam = 230/100 * su`!
+        -- Cauchy–Schwarz on `dExt (1, 0) X ≥ √(a² + b²)` with `v = (lam cos u, 1 - lam sin u)`, `lam = 230/100 * su`.
         set lam := (230 / 100 : ℝ) * su with hlam_def
         have hlam0 : 0 ≤ lam := by positivity
         have hlam1 : lam ≤ 1 := by linarith
@@ -708,7 +708,6 @@ lemma LambdaExact_ge_sharp {u : ℝ} {X : ℝ × ℝ}
             nlinarith only [hsq, hrhs_nn]
           nlinarith only [hle1, heuc, sq_nonneg su]
         have hd_le_ab : dExt (1, 0) X ≤ dExt (1, 0) X := le_rfl
-        -- Wait: we need `dist (projExt (1, 0)) (projExt X) ≤ a + b` BEFORE replacing `dist` by `dExt (1, 0) X`!
         have hcs_ab : a * (lam * Real.cos u) + b * (1 - lam * su) - (345 / 1000 : ℝ) * su ^ 2 * (a + b) ≤ dExt (1, 0) X := by
           have heuc : dist (projExt (1, 0)) (projExt X) ≤ dExt (1, 0) X := euclid_le_dExt le_rfl hX
           have hdsq : dist (projExt (1, 0)) (projExt X) ^ 2 = a ^ 2 + b ^ 2 := by
@@ -732,7 +731,7 @@ lemma LambdaExact_ge_sharp {u : ℝ} {X : ℝ × ℝ}
         have hmul_u : lam * (1 - (1 + a) * Real.cos u + b * su) ≤ distHalfPlaneExt u X := by
           have hnn := distHalfPlaneExt_nonneg (θ := u) hX
           nlinarith only [hlam0, hlam1, hlin_u, hnn]
-        -- Finish: `0.717 a^(3/2) + (5/6) a b - 0.345 su² (a + b) ≥ 0`!
+        -- Finish: `0.717 a^(3/2) + (5/6) a b - 0.345 su² (a + b) ≥ 0`.
         have hrta_ge : (435 / 1000 : ℝ) * su ≤ √a := by
           rw [Real.le_sqrt (by positivity) ha_pos.le]
           have hb_su : 0 ≤ b * su := mul_nonneg hb_pos.le hsu_pos.le
@@ -965,7 +964,7 @@ lemma c064_le_cube {u : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ 4 / 10) : c064 u ≤ u 
     linarith
 
 /-- Explicit affine majorant `L(t) = (42/25) t + 1/20` (`1.68 t + 0.05`) of `Fmaster`,
-    giving `c064(x + t) - c064 x ≥ (15 / 100) * t` for all `x ≥ 0.26, t ≥ 0`! -/
+    giving `c064(x + t) - c064 x ≥ (15 / 100) * t` for all `x ≥ 0.26, t ≥ 0`. -/
 private lemma Fmaster_le_affine_168 (x : ℝ) (hx : 0 ≤ x) :
     Fmaster x ≤ (42 / 25 : ℝ) * x + 1 / 20 := by
   unfold Fmaster
@@ -1001,8 +1000,8 @@ private lemma Fmaster_le_affine_168 (x : ℝ) (hx : 0 ≤ x) :
     intro t ht0
     unfold Phi0Func
     split_ifs with h
-    · -- On `[0, psi0]`: `1/cos t - 1 ≥ (8/25) t - 1/20`!
-      -- Equivalently `1 - cos t ≥ ((8/25) t - 1/20) cos t`, i.e., `1 ≥ (1 + (8/25) t - 1/20) cos t`!
+    · -- On `[0, psi0]`: `1/cos t - 1 ≥ (8/25) t - 1/20`.
+      -- Equivalently `1 - cos t ≥ ((8/25) t - 1/20) cos t`, i.e., `1 ≥ (1 + (8/25) t - 1/20) cos t`.
       have hct : 0 < Real.cos t := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [psi0_bounds.2, Real.pi_gt_three]⟩
       suffices hs : (8 / 25 : ℝ) * t - 1 / 20 ≤ 1 / Real.cos t - 1 by linarith
       rw [le_sub_iff_add_le, le_div_iff₀ hct]
@@ -1010,15 +1009,6 @@ private lemma Fmaster_le_affine_168 (x : ℝ) (hx : 0 ≤ x) :
       · have hlin : (8 / 25 : ℝ) * t - 1 / 20 + 1 ≤ 1 := by linarith
         nlinarith only [hlin, Real.cos_le_one t, hct]
       · have hcos4 := cos_le_poly4 ht0
-        -- Show `(19/20 + (8/25) t) * (1 - t²/2 + t⁴/24) ≤ 1` on `[0.15, 0.667]`!
-        -- Wait: `1 - (19/20 + (8/25) t)(1 - t²/2 + t⁴/24)`:
-        -- At `t = 0.30`: `1 - (1.046)(0.9553375) = 1 - 0.99928 = +0.00072 > 0`!!
-        -- At `t = 0.667`: `1 - (1.16344)(0.7858) = +0.0858 > 0`!!
-        -- Exact SOS around `t0 = 3/10`:
-        -- `1 - (19/20 + 8/25 t)(1 - t²/2 + t⁴/24) = 1/20 - 8/25 t + 19/40 t² + 4/25 t³ - 19/480 t⁴ - 1/75 t⁵`
-        -- Since `t ≤ 667/1000`, `19/480 t⁴ + 1/75 t⁵ ≤ (19/480 + 1/75 * 0.667) t⁴ < (5/100) t⁴ < (5/100) * (667/1000) t³ < (35/1000) t³`!
-        -- So `LHS ≥ 1/20 - 8/25 t + 19/40 t² + (125/1000) t³`!
-        -- Check at `t = 0.30`: `0.05 - 0.096 + 0.04275 + 0.003375 = +0.000125 > 0`!!
         have ht_hi : t ≤ 667 / 1000 := by linarith [psi0_bounds.2]
         have htail : (19 / 480 : ℝ) * t ^ 4 + (1 / 75 : ℝ) * t ^ 5 ≤ (33 / 1000 : ℝ) * t ^ 3 := by
           have ht3 : 0 ≤ t ^ 3 := by positivity
@@ -1046,7 +1036,7 @@ lemma c064_slope_ge_of_ge_026 {x t : ℝ} (hx : (26 / 100 : ℝ) ≤ x) (ht : 0 
     (15 / 100 : ℝ) * t ≤ c064 (x + t) - c064 x := by
   rcases eq_or_lt_of_le ht with rfl | htpos
   · simp
-  -- By concavity of `Fmaster`: `(Fmaster (x + t) - Fmaster x) / t ≤ (Fmaster 0.26 - Fmaster 0.235) / 0.025 ≤ 1.70`!
+  -- By concavity of `Fmaster`: `(Fmaster (x + t) - Fmaster x) / t ≤ (Fmaster 0.26 - Fmaster 0.235) / 0.025 ≤ 1.70`.
   have hF26 : Fmaster (26 / 100) ≤ 4868 / 10000 := by
     have h := Fmaster_le_affine_168 (26 / 100) (by norm_num); linarith
   have hF235 : (4443 / 10000 : ℝ) ≤ Fmaster (47 / 200) := by
@@ -1058,7 +1048,7 @@ lemma c064_slope_ge_of_ge_026 {x t : ℝ} (hx : (26 / 100 : ℝ) ≤ x) (ht : 0 
     have hc1 : Real.cos (47 / 200 : ℝ) ≤ 1 := Real.cos_le_one _
     norm_num at hs hc
     nlinarith only [h, hs, hc, hsn, hc1]
-  -- Concavity gives secant monotonicity: `(Fmaster (x+t) - Fmaster x) / t ≤ (Fmaster 0.26 - Fmaster 0.235) / 0.025`!
+  -- Concavity gives secant monotonicity: `(Fmaster (x+t) - Fmaster x) / t ≤ (Fmaster 0.26 - Fmaster 0.235) / 0.025`.
   have hsec1 : (Fmaster (x + t) - Fmaster x) / t ≤ (Fmaster (26 / 100) - Fmaster (47 / 200)) / (26 / 100 - 47 / 200) := by
     -- Express `x` as convex combination of `47/200` and `x + t` (or `26/100` as convex combination of `47/200` and `x`):
     have hslope_le : ∀ p q r : ℝ, 0 ≤ p → p < q → q < r →
@@ -1085,7 +1075,7 @@ lemma c064_slope_ge_of_ge_026 {x t : ℝ} (hx : (26 / 100 : ℝ) ≤ x) (ht : 0 
   have hF_diff : Fmaster (x + t) - Fmaster x ≤ (17 / 10 : ℝ) * t := by
     rw [div_le_div_iff₀ htpos (by norm_num : (0 : ℝ) < 26 / 100 - 47 / 200)] at hsec1
     nlinarith only [hsec1, hF26, hF235, htpos]
-  -- Also `phi064 (x + t) - phi064 x ≤ max 0 ((Fmaster (x + t) - Fmaster x) / 2) ≤ (85 / 100) * t`!
+  -- Also `phi064 (x + t) - phi064 x ≤ max 0 ((Fmaster (x + t) - Fmaster x) / 2) ≤ (85 / 100) * t`.
   unfold c064 phi064 phiMaster
   have hmin : min (Fmaster (x + t) / 2) (64 / 100 : ℝ) - min (Fmaster x / 2) (64 / 100 : ℝ) ≤ (85 / 100 : ℝ) * t := by
     rcases le_or_gt (Fmaster x / 2) (64 / 100 : ℝ) with h1 | h1
@@ -1106,17 +1096,6 @@ private lemma c064_051_sub_026 : Real.pi / 3 - 1 < c064 (51 / 100) - c064 (26 / 
     have hc1 : Real.cos (26 / 100 : ℝ) ≤ 1 := Real.cos_le_one _
     norm_num at hs hc
     nlinarith only [h, hs, hc, hsn, hc1]
-  -- Lower bound `c064 0.51`: show `Fmaster 0.51 ≤ 0.875` using affine majorant `L(t) = (42/25) t + 1/20`?
-  -- Wait: `(42/25) * 0.51 + 0.05 = 0.9068` -> `0.51 - 0.9068/2 = 0.0566` -> `0.0566 - 0.0175 = 0.0391 < 0.0472`!
-  -- Need a slightly steeper tangent near `0.51`! Take `L(t) = (135/100) t + 19/100` (`1.35 t + 0.19`):
-  -- Check `1.35 * 0.51 + 0.19 = 0.8785` -> `0.51 - 0.8785/2 = 0.07075` -> `0.07075 - 0.0175 = 0.05325 > 0.04720`!!
-  -- Check `1.35 t + 0.19 ≥ g1Func t` on `[0, 0.30]`: `2t - 1.35t = 0.65t ≤ 0.195`... at `0.30`, `g1(0.30) = 0.547 < 0.595 = 1.35*0.30 + 0.19`!
-  -- Even simpler: `g1Func t ≤ 2 t` on `[0, 0.30]` and `2 t ≤ 1.35 t + 0.195` (`0.65 * 0.30 = 0.195`)!
-  -- Check `1.35 * 0.51 + 0.195 = 0.8835` -> `0.51 - 0.8835/2 = 0.06825` -> `0.06825 - 0.0175 = 0.05075 > 0.04720 = π/3 - 1`!!
-  -- AND check `Phi0Func t ≤ 1.35 t + 0.195` on `[0, ∞)`!
-  -- On `[psi0, ∞)`: `bSuper + t ≤ 0.395 + t ≤ 1.35 t + 0.195` iff `0.20 ≤ 0.35 t`, true for `t ≥ 0.666 > 0.571`!
-  -- On `[0, psi0]`: `2 t - (sec t - 1) ≤ 1.35 t + 0.195` iff `0.65 t - 0.195 ≤ sec t - 1`, i.e., `(0.805 + 0.65 t) cos t ≤ 1`!
-  -- Check at `t = 0.51`: `(0.805 + 0.3315) * cos(0.51) = 1.1365 * 0.8727 = 0.9918 < 1`!!
   have hF51 : Fmaster (51 / 100) ≤ (135 / 100 : ℝ) * (51 / 100) + 195 / 1000 := by
     unfold Fmaster
     refine csInf_le ⟨Phi0Func (51 / 100), by rintro _ ⟨a, b, _, hP, rfl⟩; exact hP (51 / 100) (by norm_num)⟩ ?_
@@ -1145,8 +1124,6 @@ private lemma c064_051_sub_026 : Real.pi / 3 - 1 < c064 (51 / 100) - c064 (26 / 
             have hid : (195 / 1000 : ℝ) - (65 / 100 : ℝ) * t + (805 / 2000 : ℝ) * t ^ 2 + (289 / 1000 : ℝ) * t ^ 3 =
                 (t - 1 / 2) ^ 2 * ((289 / 1000 : ℝ) * t + 6915 / 10000) +
                 (675 / 100000 : ℝ) - (3075 / 100000 : ℝ) * (t - 1 / 2) := by ring
-            -- Wait: `(t - 0.5)^2 * 0.6915 - 0.031*(t - 0.5) = 0.6915*(t - 0.5 - 0.0224)^2 - 0.000347`!
-            -- `0.00675 - 0.00035 = +0.0064 > 0`!
             have hsq1 : 0 ≤ (289 / 1000 : ℝ) * t * (t - 1 / 2) ^ 2 := mul_nonneg (by linarith) (sq_nonneg _)
             have hsq2 : 0 ≤ (6915 / 10000 : ℝ) * (t - 1 / 2 - 225 / 10000) ^ 2 := by positivity
             nlinarith only [hid, hsq1, hsq2]
@@ -1163,7 +1140,7 @@ private lemma c064_051_sub_026 : Real.pi / 3 - 1 < c064 (51 / 100) - c064 (26 / 
 
 /-! ### 5. Complete Closure of Regions 1, 2, 3, and Region 4 Large `Δ ≥ 0.90` -/
 
-/-- **Region 1 (`α, β ≥ 0.26`, `U.2 ∈ (0, Δ)`):** 100% unconditional. -/
+/-- **Region 1 (`α, β ≥ 0.26`, `U.2 ∈ (0, Δ)`):** -/
 lemma pairing2_region1 {Δ α β : ℝ} {U V : ℝ × ℝ}
     (hΔ : 0 < Δ) (hα : (26 / 100 : ℝ) ≤ α) (hβ : (26 / 100 : ℝ) ≤ β)
     (hU : InOtildeOne U) (hV : InOtildeOne V) (hU1 : 0 < U.2) (hU2 : U.2 < Δ) :
@@ -1174,7 +1151,7 @@ lemma pairing2_region1 {Δ α β : ℝ} {U V : ℝ × ℝ}
   have hmono_c : ∀ x y : ℝ, (26 / 100 : ℝ) ≤ x → x ≤ y → c064 x ≤ c064 y := fun x y hx hxy => by
     have h := c064_slope_ge_of_ge_026 hx (show 0 ≤ y - x by linarith)
     rw [add_sub_cancel] at h; linarith
-  -- Case 1a: `max Δ1 Δ2 ≥ 0.25` -> `XM - (c064 α + c064 β) ≥ c064 0.51 - c064 0.26 > π/3 - 1`!
+  -- Case 1a: `max Δ1 Δ2 ≥ 0.25` -> `XM - (c064 α + c064 β) ≥ c064 0.51 - c064 0.26 > π/3 - 1`.
   rcases le_or_gt (1 / 4 : ℝ) (max Δ1 Δ2) with hbig | hsm
   · have hpi3 := pairing2_ge_XM_sub_pi3 (α := α) (β := β) hΔ hU hV hU1 hU2
     have hsec_c : ∀ x t : ℝ, (26 / 100 : ℝ) ≤ x → (1 / 4 : ℝ) ≤ t →
@@ -1182,7 +1159,7 @@ lemma pairing2_region1 {Δ α β : ℝ} {U V : ℝ × ℝ}
       have h1 : c064 (51 / 100) - c064 (26 / 100) ≤ c064 (x + 1 / 4) - c064 x := by
         rcases eq_or_lt_of_le hx with rfl | hxgt
         · norm_num
-        -- Convexity secant monotonicity: `(c064(x+1/4) - c064 x)/(1/4) ≥ (c064 0.51 - c064 0.26)/(1/4)`!
+        -- Convexity secant monotonicity: `(c064(x+1/4) - c064 x)/(1/4) ≥ (c064 0.51 - c064 0.26)/(1/4)`.
         have hsec : ∀ p q r : ℝ, 0 ≤ p → p < q → q < r →
             (c064 q - c064 p) / (q - p) ≤ (c064 r - c064 q) / (r - q) := fun p q r hp hpq hqr => by
           set a := (r - q) / (r - p)
@@ -1204,8 +1181,6 @@ lemma pairing2_region1 {Δ α β : ℝ} {U V : ℝ × ℝ}
             rw [div_le_div_iff₀ (by norm_num) (by norm_num)] at h'; linarith
           · have hA := hsec (26 / 100) x (51 / 100) (by norm_num) hxgt hx2lt
             have hB := hsec x (51 / 100) (x + 1 / 4) (by linarith) hx2lt (by linarith)
-            -- Wait: `(c064(x+1/4) - c064 x) = (c064(x+1/4) - c064 0.51) + (c064 0.51 - c064 x)`
-            -- `≥ s * (x - 0.26) + (c064 0.51 - c064 x)` where `s = (c064 0.51 - c064 x) / (0.51 - x) ≥ (c064 x - c064 0.26) / (x - 0.26)`!
             rw [div_le_div_iff₀ (by linarith) (by linarith)] at hA hB
             have hprod : (c064 x - c064 (26 / 100)) * (51 / 100 - x) ≤ (c064 (51 / 100) - c064 x) * (x - 26 / 100) := by linarith
             have hprod2 : (c064 (51 / 100) - c064 x) * (x - 26 / 100) ≤ (c064 (x + 1 / 4) - c064 (51 / 100)) * (51 / 100 - x) := by linarith
@@ -1225,7 +1200,7 @@ lemma pairing2_region1 {Δ α β : ℝ} {U V : ℝ × ℝ}
       have hA := hmono_c α (α + Δ1) hα (by linarith)
       have hB := hsec_c β Δ2 hβ h2
       linarith [c064_051_sub_026]
-  · -- Case 1b: `Δ1, Δ2 < 0.25` -> `Q(h) ≥ XM + √3 sin(Δ1/2) + √3 sin(Δ2/2)` and `c064 slope ≥ 0.15 > 1 - (√3/2) cos(t/2)`!
+  · -- Case 1b: `Δ1, Δ2 < 0.25` -> `Q(h) ≥ XM + √3 sin(Δ1/2) + √3 sin(Δ2/2)` and `c064 slope ≥ 0.15 > 1 - (√3/2) cos(t/2)`.
     have hΔ1_lt : Δ1 < 1 / 4 := lt_of_le_of_lt (le_max_left _ _) hsm
     have hΔ2_lt : Δ2 < 1 / 4 := lt_of_le_of_lt (le_max_right _ _) hsm
     have hQ := pairing2_Q_bound (α := α) (β := β) hΔ hU hV hU1 hU2
@@ -1266,7 +1241,7 @@ lemma pairing2_region1 {Δ α β : ℝ} {U V : ℝ × ℝ}
       linarith only [hMY, hrew]
     linarith only [hQ, hmink, hMY', hXM, hc1, hc2, hmax_le, h1', h2', hΔ1_def, hΔ2_def]
 
-/-- **Region 2 (`α < 0.26`, `β ∈ [0.40, π]`):** 100% unconditional. -/
+/-- **Region 2 (`α < 0.26`, `β ∈ [0.40, π]`):** -/
 lemma pairing2_region2 {Δ α β : ℝ} {U V : ℝ × ℝ}
     (hΔ : 0 < Δ) (hα0 : 0 ≤ α) (hα : α < 26 / 100) (hβ1 : (4 / 10 : ℝ) ≤ β) (hβpi : β ≤ Real.pi)
     (hU : InOtildeOne U) (hV : InOtildeOne V) :
@@ -1367,7 +1342,7 @@ lemma pairing2_region2 {Δ α β : ℝ} {U V : ℝ × ℝ}
         have hcβ : c064 β ≤ (β - bSuper) / 2 := by
           rw [← muBar_eq_lin_of_ge_psi0 h2]; exact c064_le_muBar_of_le_uCap (by linarith) h3
         rw [hLT]
-        -- `1 - cos β - (β - bSuper)/2` increases on `[psi0, uCap]` from `> 0.077`!
+        -- `1 - cos β - (β - bSuper)/2` increases on `[psi0, uCap]` from `> 0.077`.
         let f : ℝ → ℝ := fun x => 1 - Real.cos x - (x - bSuper) / 2
         have hinc : f psi0 ≤ f β := by
           have hdiff : ∀ x ∈ Set.Icc psi0 β, HasDerivAt f (Real.sin x - 1 / 2) x := fun x _ => by
@@ -1390,7 +1365,7 @@ lemma pairing2_region2 {Δ α β : ℝ} {U V : ℝ × ℝ}
             unfold LambdaTilde; rw [ite_eq_right_iff.mpr (fun h => by linarith [uCap_bounds.1, Real.pi_lt_d4]),
                 ite_eq_left_iff.mpr (fun h => absurd h4 h)]
           rw [hLT]
-          -- `1 - cos β - (β - 0.64)` decreases on `[uCap, π/2]` to `1 - π/2 + 0.64 > 0.069`!
+          -- `1 - cos β - (β - 0.64)` decreases on `[uCap, π/2]` to `1 - π/2 + 0.64 > 0.069`.
           have hdec : (1 - Real.cos (Real.pi / 2)) - (Real.pi / 2 - 64 / 100) ≤ (1 - Real.cos β) - (β - 64 / 100) := by
             rcases eq_or_lt_of_le h4 with rfl | hlt
             · exact le_rfl
@@ -1410,7 +1385,7 @@ lemma pairing2_region2 {Δ α β : ℝ} {U V : ℝ × ℝ}
                 ite_eq_right_iff.mpr (fun h => by linarith)]
           rw [hLT]; linarith [Real.pi_lt_d4]
 
-/-- **Region 3 (`α < 0.26`, `β < 0.40`, `α ≤ β/2`):** 100% unconditional. -/
+/-- **Region 3 (`α < 0.26`, `β < 0.40`, `α ≤ β/2`):** -/
 lemma pairing2_region3 {Δ α β : ℝ} {U V : ℝ × ℝ}
     (hΔ : 0 < Δ) (hα0 : 0 ≤ α) (hβ : β < 4 / 10) (hαβ : α ≤ β / 2)
     (hU : InOtildeOne U) (hV : InOtildeOne V) :
@@ -1423,11 +1398,11 @@ lemma pairing2_region3 {Δ α β : ℝ} {U V : ℝ × ℝ}
     unfold LambdaTilde at hdrop; rw [ite_eq_left_iff.mpr (fun h => absurd (by positivity : (0 : ℝ) ≤ Real.pi / 6) h)] at hdrop
     simpa using hdrop
   rcases le_or_gt β (31 / 100 : ℝ) with hβ1 | hβ1
-  · -- `(0, 0.31]`: Building Block 2 (`LambdaExact_ge_sharp`)!
+  · -- `(0, 0.31]`: Building Block 2 (`LambdaExact_ge_sharp`).
     have hdrop := pairing2_drop_left (α := α) (β := β) hΔ hU hV
     have hsh := LambdaExact_ge_sharp hβpos hβ1 (X := (U.1, U.2 - Δ)) hU
     dsimp only at hsh
-    -- Check `c064 α + c064 β` against BOTH branches of `min`!
+    -- Check `c064 α + c064 β` against both branches of `min`.
     have hα_30 : α ≤ 3 / 10 := by linarith
     have hcα_g1 : c064 α ≤ 2 * Real.sin (β / 2) * (1 - Real.cos (β / 2)) := by
       have h1 := c064_le_g1_half_of_le_030 hα0 hα_30
@@ -1444,7 +1419,7 @@ lemma pairing2_region3 {Δ α β : ℝ} {U V : ℝ × ℝ}
       have h := lem_B_1_M_dual.2 β hβpos.le
       unfold LambdaTilde at h; rw [ite_eq_left_iff.mpr (fun h' => absurd (by linarith [Real.pi_gt_three] : β ≤ Real.pi / 6) h')] at h
       exact h
-    -- Branch 1: `c064 α + c064 β ≤ 2.30 * sin β * (1 - cos β)`!
+    -- Branch 1: `c064 α + c064 β ≤ 2.30 * sin β * (1 - cos β)`.
     have hb1 : c064 α + c064 β ≤ (230 / 100 : ℝ) * Real.sin β * (1 - Real.cos β) := by
       -- `2 sin(β/2)(1 - cos(β/2)) = sin β (1 - cos β) / (2 cos(β/2) (1 + cos(β/2)))`
       have hcb2 : (98 / 100 : ℝ) ≤ Real.cos (β / 2) := by
@@ -1466,7 +1441,7 @@ lemma pairing2_region3 {Δ α β : ℝ} {U V : ℝ × ℝ}
       have hle_a : 2 * Real.sin (β / 2) * (1 - Real.cos (β / 2)) ≤ (30 / 100 : ℝ) * Real.sin β * (1 - Real.cos β) := by
         nlinarith only [hid, hden, hnn]
       linarith
-    -- Branch 2: `c064 α + c064 β ≤ 0.62 * (1 - cos β)`!
+    -- Branch 2: `c064 α + c064 β ≤ 0.62 * (1 - cos β)`.
     have hb2 : c064 α + c064 β ≤ (62 / 100 : ℝ) * (1 - Real.cos β) := by
       have hcβ_sec : c064 β ≤ (1 - Real.cos β) / (2 * Real.cos β) := by
         have h := c064_le_muBar_of_le_uCap hβpos.le (by linarith [uCap_bounds.1])
@@ -1499,7 +1474,7 @@ lemma pairing2_region3 {Δ α β : ℝ} {U V : ℝ × ℝ}
     have hmin_le : c064 α + c064 β ≤ min ((230 / 100 : ℝ) * Real.sin β * (1 - Real.cos β)) ((62 / 100 : ℝ) * (1 - Real.cos β)) :=
       le_min hb1 hb2
     linarith
-  · -- `(0.31, 0.40)`: `D3(β) = 2 sin β (1 - cos β) - (sec β - 1)/2 - 2 sin(β/2)(1 - cos(β/2)) ≥ D3(0.31) > 0`!
+  · -- `(0.31, 0.40)`: `D3(β) = 2 sin β (1 - cos β) - (sec β - 1)/2 - 2 sin(β/2)(1 - cos(β/2)) ≥ D3(0.31) > 0`.
     have hdrop := pairing2_ge_LambdaTilde_right (α := α) (β := β) hΔ hβpos.le (by linarith [Real.pi_gt_three]) hU hV
     have hLT : LambdaTilde β = 2 * Real.sin β * (1 - Real.cos β) := by
       unfold LambdaTilde; exact ite_eq_left_iff.mpr (fun h => absurd (by linarith [Real.pi_gt_three] : β ≤ Real.pi / 6) h)
@@ -1557,7 +1532,7 @@ lemma pairing2_region3 {Δ α β : ℝ} {U V : ℝ × ℝ}
         convert (hA.sub ((hinv.sub_const 1).div_const 2)).sub hC using 1; ring
       obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope D3 _ hβ1
         (fun x hx => (hdiff x hx).continuousAt.continuousWithinAt) (fun x hx => hdiff x ⟨hx.1.le, hx.2.le⟩)
-      -- Notice `cos x (1 - cos x) + sin² x = 1 + cos x - 2 cos² x = (1 - cos x)(1 + 2 cos x)` (increasing in `x` on `[0, 0.40]`)!
+      -- Notice `cos x (1 - cos x) + sin² x = 1 + cos x - 2 cos² x = (1 - cos x)(1 + 2 cos x)` (increasing in `x` on `[0, 0.40]`).
       have hder : 0 ≤ 2 * (Real.cos c * (1 - Real.cos c) + Real.sin c ^ 2) - Real.sin c / (2 * Real.cos c ^ 2) -
           (Real.cos (c / 2) * (1 - Real.cos (c / 2)) + Real.sin (c / 2) ^ 2) := by
         have hrew1 : Real.cos c * (1 - Real.cos c) + Real.sin c ^ 2 = (1 - Real.cos c) * (1 + 2 * Real.cos c) := by
@@ -1582,7 +1557,6 @@ lemma pairing2_region3 {Δ α β : ℝ} {U V : ℝ × ℝ}
           have hm := Real.strictMonoOn_sin.monotoneOn ⟨by linarith [hc.1, Real.pi_pos], by linarith [hc.2, Real.pi_gt_three]⟩
             ⟨by linarith [Real.pi_pos], by linarith [Real.pi_gt_three]⟩ (by linarith [hc.2] : c ≤ 4 / 10)
           have hp := sin_le_poly5 (x := (4 / 10 : ℝ)) (by norm_num); norm_num at hp; linarith
-        -- Wait: split at `c = 0.35` so `sin c / (2 cos² c) ≤ 0.231` vs `0.276`!
         rcases le_or_gt c (35 / 100 : ℝ) with hc35 | hc35
         · have hsc35 : Real.sin c ≤ 343 / 1000 := by
             have hm := Real.strictMonoOn_sin.monotoneOn ⟨by linarith [hc.1, Real.pi_pos], by linarith [hc.2, Real.pi_gt_three]⟩
@@ -1617,7 +1591,7 @@ lemma pairing2_region3 {Δ α β : ℝ} {U V : ℝ × ℝ}
       nlinarith only [hslope, hder, hβ1]
     dsimp [D3] at hD3_31 hD3_mono; linarith
 
-/-- **Region 4 Large `Δ ≥ 0.90` (`α < 0.26`, `β < 0.40`):** 100% unconditional. -/
+/-- **Region 4 Large `Δ ≥ 0.90` (`α < 0.26`, `β < 0.40`):** -/
 lemma pairing2_region4_large_delta {Δ α β : ℝ} {U V : ℝ × ℝ}
     (hΔ : (9 / 10 : ℝ) ≤ Δ) (hα0 : 0 ≤ α) (hα : α < 26 / 100) (hβ0 : 0 ≤ β) (hβ : β < 4 / 10)
     (hU : InOtildeOne U) (hV : InOtildeOne V) :
@@ -1638,7 +1612,7 @@ lemma pairing2_region4_large_delta {Δ α β : ℝ} {U V : ℝ × ℝ}
       have hsq : α ^ 2 ≤ (26 / 100 : ℝ) ^ 2 := by nlinarith only [hα0, hα]
       nlinarith only [hα0, hα, hsq]
     nlinarith only [ha, hb, hsec, ha3]
-  -- Core lower bound: `2 F1 U.1 + |V.1 - U.1| + distHalfPlaneExt (-α) V + distHalfPlaneExt (Δ + β) V ≤ pairing2Len Δ α β U V - Δ`!
+  -- Core lower bound: `2 F1 U.1 + |V.1 - U.1| + distHalfPlaneExt (-α) V + distHalfPlaneExt (Δ + β) V ≤ pairing2Len Δ α β U V - Δ`.
   have h2FU : 2 * F1 U.1 ≤ dExt (1, 0) U + dExt (1, Δ) U - Δ := by
     have hd1a : F1 U.1 + U.2 ≤ dExt (1, 0) U := by
       have h := (abs_le.mp (phiPlus1_lipschitz (X := (1, 0)) (Y := U) le_rfl hU)).2
@@ -1673,7 +1647,7 @@ lemma pairing2_region4_large_delta {Δ α β : ℝ} {U V : ℝ × ℝ}
     norm_num at hs hc
     have hdiv : (483 / 1000 : ℝ) < Real.sin γ1 / Real.cos γ1 := by rw [lt_div_iff₀ hcγ1]; linarith
     linarith
-  -- Helper: `2 * F1 (min V.1 s1) ≤ 2 * F1 U.1 + dExt U V`!
+  -- Helper: `2 * F1 (min V.1 s1) ≤ 2 * F1 U.1 + dExt U V`.
   have hg_lb : 2 * F1 (min V.1 s1) ≤ 2 * F1 U.1 + dExt U V := by
     rcases le_or_gt (min V.1 s1) U.1 with hle | hgt
     · have hm := monotoneOn_F1 (le_min hV hs1_ge1) hU hle
@@ -1699,7 +1673,7 @@ lemma pairing2_region4_large_delta {Δ α β : ℝ} {U V : ℝ × ℝ}
       have hle_m : m ≤ V.1 := min_le_left _ _
       have hrad' : V.1 - U.1 ≤ dExt U V := by linarith [(abs_le.mp hrad).1]
       nlinarith only [hslope, hsin_le, hgt, hle_m, hrad']
-  -- Now split on `s1 ≤ V.1` vs `V.1 < s1`!
+  -- Now split on `s1 ≤ V.1` vs `V.1 < s1`.
   rcases le_or_gt s1 V.1 with hVs1 | hVs1
   · rw [min_eq_right hVs1] at hg_lb
     unfold pairing2Len; linarith [distHalfPlaneExt_nonneg (θ := -α) hV, distHalfPlaneExt_nonneg (θ := Δ + β) hV]
@@ -1708,7 +1682,7 @@ lemma pairing2_region4_large_delta {Δ α β : ℝ} {U V : ℝ × ℝ}
     have hγ_ge : γ1 ≤ γ := by rw [hγ1_def, hγ_def]; linarith
     set c0 := (Δ + β - α) / 2 with hc0_def
     set φV := V.2 - c0 with hφV_def
-    -- Shift both half-planes by `-c0` so they are `H̃_{-γ}` and `H̃_{+γ}`!
+    -- Shift both half-planes by `-c0` so they are `H̃_{-γ}` and `H̃_{+γ}`.
     have hshL : distHalfPlaneExt (-γ) (V.1, φV) = distHalfPlaneExt (-α) V := by
       calc distHalfPlaneExt (-γ) (V.1, φV)
           = distHalfPlaneExt (-γ + c0) (V.1, φV + c0) := (distHalfPlaneExt_shift (-γ) c0 (V.1, φV)).symm
@@ -1725,12 +1699,12 @@ lemma pairing2_region4_large_delta {Δ α β : ℝ} {U V : ℝ × ℝ}
             · exact Prod.ext rfl (by rw [hφV_def]; ring)
     suffices hsum : 65 / 1000 ≤ 2 * F1 V.1 + distHalfPlaneExt (-γ) (V.1, φV) + distHalfPlaneExt γ (V.1, φV) by
       unfold pairing2Len; linarith
-    -- WLOG `0 ≤ φV` (otherwise negate `φV` which swaps `-γ` and `+γ`)!
+    -- WLOG `0 ≤ φV` (otherwise negate `φV` which swaps `-γ` and `+γ`).
     have hmain : ∀ φ : ℝ, 0 ≤ φ →
         65 / 1000 ≤ 2 * F1 V.1 + distHalfPlaneExt (-γ) (V.1, φ) + distHalfPlaneExt γ (V.1, φ) := by
       intro φ hφ0
       rcases le_or_gt (Real.pi / 2) (φ + γ) with hbig | hsm
-      · -- `φ + γ ≥ π/2`: `distHalfPlaneExt (-γ) (V.1, φ) ≥ 1`!
+      · -- `φ + γ ≥ π/2`: `distHalfPlaneExt (-γ) (V.1, φ) ≥ 1`.
         have hshift : distHalfPlaneExt (-γ) (V.1, φ) = distHalfPlaneExt (γ + φ) (V.1, 0) := by
           calc distHalfPlaneExt (-γ) (V.1, φ)
               = distHalfPlaneExt (-γ + -φ) (V.1, φ + -φ) := (distHalfPlaneExt_shift (-γ) (-φ) (V.1, φ)).symm
@@ -1749,7 +1723,7 @@ lemma pairing2_region4_large_delta {Δ α β : ℝ} {U V : ℝ × ℝ}
             rw [hneg]
             linarith [distHalfPlaneExt_neg_ge_of_ge_pi (α := γ + φ) (X := (V.1, 0)) hpi.le hV le_rfl, Real.pi_gt_three]
         linarith [F1_nonneg hV, distHalfPlaneExt_nonneg (θ := γ) (X := (V.1, φ)) hV]
-      · -- `0 ≤ φ < π/2 - γ` (forces `γ < π/2`): linear bounds give `2 F1 V.1 + 2 (1 - V.1 cos γ1) ≥ 2 F1 s1 > 0.065`!
+      · -- `0 ≤ φ < π/2 - γ` (forces `γ < π/2`): linear bounds give `2 F1 V.1 + 2 (1 - V.1 cos γ1) ≥ 2 F1 s1 > 0.065`.
         have hlin1 := distHalfPlaneExt_ge_linear (θ := -γ) (X := (V.1, φ)) hV
         have hlin2 := distHalfPlaneExt_ge_linear (θ := γ) (X := (V.1, φ)) hV
         dsimp only at hlin1 hlin2
@@ -1764,7 +1738,7 @@ lemma pairing2_region4_large_delta {Δ α β : ℝ} {U V : ℝ × ℝ}
           have h1 : Real.cos γ * Real.cos φ ≤ Real.cos γ1 := by
             have := Real.cos_le_one φ; nlinarith only [hcosγ_le, hcosγ_nn, this]
           nlinarith only [h1, hV1]
-        -- `h(s) = 2 F1 s + 2 (1 - s cos γ1)` decreases on `[V.1, s1]` to `2 F1 s1 > 0.065`!
+        -- `h(s) = 2 F1 s + 2 (1 - s cos γ1)` decreases on `[V.1, s1]` to `2 F1 s1 > 0.065`.
         let h : ℝ → ℝ := fun s => 2 * F1 s + 2 * (1 - s * Real.cos γ1)
         have hh_dec : h s1 ≤ h V.1 := by
           have hcont : ContinuousOn h (Set.Icc V.1 s1) :=

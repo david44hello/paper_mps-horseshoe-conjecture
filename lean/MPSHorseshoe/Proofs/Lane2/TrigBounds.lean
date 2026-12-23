@@ -18,7 +18,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Exact Alternating Taylor Bounds for `sin`, `cos`, `π`, `√3`, `√5`
 
-Elementary, 100%-unconditional degree-12/14 alternating Taylor brackets on `[0, ∞)` for `Real.sin`
+Elementary degree-12/14 alternating Taylor brackets on `[0, ∞)` for `Real.sin`
 and `Real.cos` proved solely via `monotoneOn_of_deriv_nonneg`, yielding 7-digit decimal brackets
 for `Real.pi` and instantaneous rational verification of all outward-rounded bounds in
 Theorems 4.3 and 8.1.

@@ -9,7 +9,7 @@ public import MPSHorseshoe.Proofs.CalibrationsBase
 /-!
 # Lemma 2.2: Universal Calibration Bound on Disks and Half-Planes
 
-Complete unconditional proof of **Lemma 2.2 (`lem_2_2_calibrations`)** on `Ω̃_1 = [1, ∞) × ℝ`:
+Proof of **Lemma 2.2 (`lem_2_2_calibrations`)** on `Ω̃_1 = [1, ∞) × ℝ`:
 1. `distDiskExt R (-u) X ≥ u + φ - F_1(s) - (1/2) G_1(R)`, with `Ψ_-^{(1)} ≤ -u + (1/2) G_1(R)`
    on `D_{-u}(R)` attaining equality uniquely at `Q_{-u}^*` (and symmetrically for `Ψ_+^{(1)}`
    on `D_u(R)` at `Q_u^*`);
@@ -753,7 +753,7 @@ lemma distDiskExt_nonwrap_witness {R u : ℝ} {X : ℝ × ℝ}
   rw [hsub1, hsub2, hsum_sq2, Real.sqrt_sq (mul_nonneg ht0.le hd0.le), ht_def]
   field_simp [ne_of_gt hd0]
 
-/-- **Lemma 2.2 (`lem_2_2_calibrations`):** 100% unconditional proof in `Ω̃_1`. -/
+/-- **Lemma 2.2 (`lem_2_2_calibrations`):** proof in `Ω̃_1`. -/
 theorem lem_2_2_calibrations
     (R : ℝ) (hR : 1 < R) (X : ℝ × ℝ) (hX : InOtildeOne X) :
     (∀ u : ℝ, 0 ≤ u →

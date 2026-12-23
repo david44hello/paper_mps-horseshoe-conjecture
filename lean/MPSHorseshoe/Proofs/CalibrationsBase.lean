@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
-public import MPSHorseshoe.Defs.HorseshoeGeom
+public import MPSHorseshoe.Defs.Auxiliary
 
 /-!
 # Universal Exterior Cover Metric and Global Involute Calibrations (Foundations)

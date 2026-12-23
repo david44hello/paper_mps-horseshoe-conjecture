@@ -9,7 +9,7 @@ public import MPSHorseshoe.Proofs.EndDualBounds
 /-!
 # End-Component Reduction and Universal `R`-Elimination
 
-Establishes 100% unconditionally:
+Proves:
 - **Theorem 5.1 (`thm_5_1_end_reduction`)**: Multi-attachment end-component shift reduction;
 - **Theorem 5.2 (`thm_5_2_R_elim`)**: Universal `R`-elimination (`ξ(s)`, `δ_*(s)`, and
   `LambdaStar v ≤ Lend u v R - u + halfG1 R` for all `R > 1, u ≥ 0, v ∈ [0, π]`).
@@ -60,7 +60,7 @@ lemma distDiskExt_shift (R θ c : ℝ) (X : ℝ × ℝ) :
         nlinarith only [hsq1, hsq2, hdist, hnn1, hnn2]
     · exact dExt_shift X Q c
 
-/-- **Theorem 5.1 (`thm_5_1_end_reduction`):** 100% unconditional. -/
+/-- **Theorem 5.1 (`thm_5_1_end_reduction`):** -/
 theorem thm_5_1_end_reduction
     (R Δ θ1m θ1p L_C : ℝ) (hR : 1 < R) (_hΔ : 0 ≤ Δ) (_h1m : 0 ≤ θ1m)
     (_h1p0 : 0 ≤ θ1p) (_h1ppi : θ1p ≤ Real.pi)
@@ -141,7 +141,7 @@ private lemma two_cos_sub_sin_le_one_add_cos {t : ℝ} (ht0 : 0 ≤ t) (ht : t �
       dsimp [h]; rw [show Real.pi / 2 / 2 = Real.pi / 4 by ring, Real.tan_pi_div_four]
     rw [← hpi]; exact hh_mono ⟨ht0, ht⟩ ⟨by linarith [Real.pi_pos], le_rfl⟩ ht
   rcases le_or_gt t 1 with ht1 | ht1
-  · -- `t ∈ [0, 1]`: `h'(x) ≥ 1/3` so `h(t) ≥ t/3`, hence `sin(h t) ≥ t/4 ≥ t²/4`, and `1 + cos t ≥ 2 - t²/2`!
+  · -- `t ∈ [0, 1]`: `h'(x) ≥ 1/3` so `h(t) ≥ t/3`, hence `sin(h t) ≥ t/4 ≥ t²/4`, and `1 + cos t ≥ 2 - t²/2`.
     have hht_ge : t / 3 ≤ h t := by
       have hm := nonneg_of_hasDerivAt_nonneg (f := fun x => h x - x / 3)
         (f' := fun x => Real.cos x / (1 + Real.cos x) - 1 / 3) ht0 (by simp [h])
@@ -173,7 +173,7 @@ private lemma two_cos_sub_sin_le_one_add_cos {t : ℝ} (ht0 : 0 ≤ t) (ht : t �
     have hcos_t := one_sub_sq_div_two_le_cos ht0
     have hcos_h := Real.cos_le_one (h t)
     nlinarith only [hsin_ge, hcos_t, hcos_h, ht0, ht1]
-  · -- `t ∈ (1, π/2]`: `h(t) ≥ h(1) > 0.45`, so `cos(h t) - sin(h t) ≤ cos 0.45 - sin 0.45 < 1/2`, and `cos t ≥ 0`!
+  · -- `t ∈ (1, π/2]`: `h(t) ≥ h(1) > 0.45`, so `cos(h t) - sin(h t) ≤ cos 0.45 - sin 0.45 < 1/2`, and `cos t ≥ 0`.
     have htan_half : Real.tan (1 / 2 : ℝ) < 55 / 100 := by
       rw [Real.tan_eq_sin_div_cos]
       have hs := sin_le_poly5 (x := (1 / 2 : ℝ)) (by norm_num)
@@ -215,7 +215,7 @@ private lemma cos_gamma_sub_h_le {s R : ℝ} (hs : √2 < s) (hR : 1 < R) :
   set t0 := Real.pi / 2 - alphaStar R 1 with ht0_def
   have ht0_pos : 0 < t0 := by linarith [alphaStar_lt_half_pi hR]
   have ht0_lt : t0 < Real.pi / 2 := by linarith [alphaStar_pos hR]
-  -- Check `Real.pi / 2 - 1 - halfG1 R = t0 - tan (t0 / 2)`!
+  -- Check `Real.pi / 2 - 1 - halfG1 R = t0 - tan (t0 / 2)`.
   have hh_eq : Real.pi / 2 - 1 - halfG1 R = t0 - Real.tan (t0 / 2) := by
     set α := alphaStar R 1 with hα_def
     have hcα : 0 < Real.cos α := Real.cos_pos_of_mem_Ioo ⟨by linarith [alphaStar_pos hR, Real.pi_pos], alphaStar_lt_half_pi hR⟩
@@ -234,7 +234,7 @@ private lemma cos_gamma_sub_h_le {s R : ℝ} (hs : √2 < s) (hR : 1 < R) :
       field_simp; linarith only [Real.sin_sq_add_cos_sq (t0 / 2)]
     rw [hG, hfrac, ht0_def]; ring
   rw [hh_eq, show Real.cos (alphaStar R 1) = Real.sin t0 by rw [ht0_def, Real.sin_pi_div_two_sub], ← cos_gammaRad hs1.le]
-  -- Now prove `f(t0) ≥ 0` where `f(t) = cos γ + ((s² - 1)/(2 s)) sin t - cos(γ - (t - tan(t/2)))`!
+  -- Now prove `f(t0) ≥ 0` where `f(t) = cos γ + ((s² - 1)/(2 s)) sin t - cos(γ - (t - tan(t/2)))`.
   let h : ℝ → ℝ := fun t => t - Real.tan (t / 2)
   let f : ℝ → ℝ := fun t => Real.cos γ + (s ^ 2 - 1) / (2 * s) * Real.sin t - Real.cos (γ - h t)
   have hf0 : f 0 = 0 := by simp [f, h]
@@ -273,7 +273,7 @@ private lemma cos_gamma_sub_h_le {s R : ℝ} (hs : √2 < s) (hR : 1 < R) :
       rw [mul_right_comm, mul_div_cancel_right₀ _ (ne_of_gt h1ct)] at hdiv
       have : Real.sin (γ - h t) * (Real.cos t / (1 + Real.cos t)) = Real.sin (γ - h t) * Real.cos t / (1 + Real.cos t) := by ring
       linarith
-    -- Rewrite in terms of `x = cot γ = cos γ / sin γ ∈ (0, 1)`!
+    -- Rewrite in terms of `x = cot γ = cos γ / sin γ ∈ (0, 1)`.
     have hsγ : 0 < Real.sin γ := Real.sin_pos_of_pos_of_lt_pi (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
     have hcγ : 0 < Real.cos γ := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hγ_lt⟩
     have hs_eq : (s ^ 2 - 1) / (2 * s) = Real.sin γ ^ 2 / (2 * Real.cos γ) := by
@@ -296,7 +296,7 @@ private lemma cos_gamma_sub_h_le {s R : ℝ} (hs : √2 < s) (hR : 1 < R) :
           ⟨by linarith [Real.pi_pos], hγ_lt.le⟩ hγ_gt.le
       rw [Real.cos_pi_div_four] at h1; rw [Real.sin_pi_div_four] at h2; linarith
     -- Goal: `sin γ cos(h t) - cos γ sin(h t) ≤ (sin² γ / (2 cos γ)) * (1 + cos t)`
-    -- Multiply by `2 cos γ / sin² γ > 0`: `2 x cos(h t) - 2 x² sin(h t) ≤ 1 + cos t`!
+    -- Multiply by `2 cos γ / sin² γ > 0`: `2 x cos(h t) - 2 x² sin(h t) ≤ 1 + cos t`.
     suffices hQ : 2 * x * Real.cos (h t) - 2 * x ^ 2 * Real.sin (h t) ≤ 1 + Real.cos t by
       have hmul := mul_le_mul_of_nonneg_left hQ (show 0 ≤ Real.sin γ ^ 2 / (2 * Real.cos γ) by positivity)
       have hlhs : Real.sin γ ^ 2 / (2 * Real.cos γ) * (2 * x * Real.cos (h t) - 2 * x ^ 2 * Real.sin (h t)) =
@@ -333,7 +333,7 @@ private lemma cos_gamma_sub_h_le {s R : ℝ} (hs : √2 < s) (hR : 1 < R) :
     have hch_nn : 0 ≤ Real.cos (h t) := Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], hht_lt⟩
     have hsh_nn : 0 ≤ Real.sin (h t) := Real.sin_nonneg_of_nonneg_of_le_pi hht_nn (by linarith [Real.pi_pos])
     rcases le_or_gt (Real.cos (h t)) (2 * Real.sin (h t)) with hle | hgt
-    · -- `cos h ≤ 2 sin h` -> `2 x cos h - 2 x² sin h ≤ cos h ≤ 1 ≤ 1 + cos t`!
+    · -- `cos h ≤ 2 sin h` -> `2 x cos h - 2 x² sin h ≤ cos h ≤ 1 ≤ 1 + cos t`.
       have h1 : 0 ≤ 2 * Real.sin (h t) * (Real.cos (h t) - (2 * x * Real.cos (h t) - 2 * x ^ 2 * Real.sin (h t))) := by
         have hid : 2 * Real.sin (h t) * (Real.cos (h t) - (2 * x * Real.cos (h t) - 2 * x ^ 2 * Real.sin (h t))) =
             (2 * Real.sin (h t) - Real.cos (h t)) * Real.cos (h t) + (2 * x * Real.sin (h t) - Real.cos (h t)) ^ 2 := by ring
@@ -346,7 +346,7 @@ private lemma cos_gamma_sub_h_le {s R : ℝ} (hs : √2 < s) (hR : 1 < R) :
       · have hle_ch : 2 * x * Real.cos (h t) - 2 * x ^ 2 * Real.sin (h t) ≤ Real.cos (h t) := by
           nlinarith only [h1, hsh_pos]
         linarith [Real.cos_le_one (h t)]
-    · -- `2 sin h < cos h` -> `2 x cos h - 2 x² sin h ≤ 2 (cos h - sin h) ≤ 1 + cos t`!
+    · -- `2 sin h < cos h` -> `2 x cos h - 2 x² sin h ≤ 2 (cos h - sin h) ≤ 1 + cos t`.
       have hle2 : 2 * x * Real.cos (h t) - 2 * x ^ 2 * Real.sin (h t) ≤ 2 * (Real.cos (h t) - Real.sin (h t)) := by
         have hid : 2 * (Real.cos (h t) - Real.sin (h t)) - (2 * x * Real.cos (h t) - 2 * x ^ 2 * Real.sin (h t)) =
             2 * (1 - x) * (Real.cos (h t) - (1 + x) * Real.sin (h t)) := by ring
@@ -402,7 +402,7 @@ private lemma thm_5_2_part1 (X : ℝ × ℝ) (R u : ℝ) (hX : InOtildeOne X) (h
           have := sq_nonneg (s - R1)
           have hprod : 0 ≤ 2 * s * R1 := by positivity
           nlinarith only [this, Real.cos_le_one t, hprod]
-        -- Interior bound: whenever `d t ≤ r1` and `0 ≤ t < α + γ`, `π/2 - 1 - γ ≤ -t + halfG1 R`!
+        -- Interior bound: whenever `d t ≤ r1` and `0 ≤ t < α + γ`, `π/2 - 1 - γ ≤ -t + halfG1 R`.
         have hint : ∀ t : ℝ, 0 ≤ t → t < α + γ → d t ≤ r1 →
             Real.pi / 2 - 1 - γ ≤ -t + halfG1 R := by
           intro t ht0 htlt hdt
@@ -430,13 +430,13 @@ private lemma thm_5_2_part1 (X : ℝ × ℝ) (R u : ℝ) (hX : InOtildeOne X) (h
             have := Real.strictAntiOn_cos ⟨htStar_nn, htStar_le⟩ ⟨ht0, by linarith⟩ hgt
             linarith
           linarith
-        -- Now handle `d δ ≤ r1` vs `r1 < d δ`!
+        -- Now handle `d δ ≤ r1` vs `r1 < d δ`.
         rcases le_or_gt (d δ) r1 with hle | hgt
         · rw [max_eq_left (by linarith)]
           have := hint δ hδ0 hwrap hle
           linarith
         · rw [max_eq_right (by linarith)]
-          -- Exterior non-wrapping: show `π/2 - 1 - γ ≤ d δ - r1 - δ + halfG1 R = d δ - δ + α - tan α`!
+          -- Exterior non-wrapping: show `π/2 - 1 - γ ≤ d δ - r1 - δ + halfG1 R = d δ - δ + α - tan α`.
           have hGr : halfG1 R - r1 = α - Real.tan α := by rw [halfG1_eq_alpha_form hR, ← hα_def]; ring
           suffices hH : Real.pi / 2 - 1 - γ ≤ d δ - δ + α - Real.tan α by linarith
           let H : ℝ → ℝ := fun t => d t - t + α - Real.tan α
@@ -541,7 +541,7 @@ private lemma thm_5_2_part1 (X : ℝ × ℝ) (R u : ℝ) (hX : InOtildeOne X) (h
               nlinarith only [hsq_neg, hdc, hsR]
             rw [eq_div_iff (ne_of_gt (sub_pos.mpr hlt))] at hslope
             nlinarith only [hslope, hder, hlt]
-          -- Split on `d dm ≤ r1` vs `r1 < d dm`!
+          -- Split on `d dm ≤ r1` vs `r1 < d dm`.
           rcases le_or_gt (d dm) r1 with hdm_le | hdm_gt
           · have hdm_lt_δ : dm < δ := by
               by_contra hle'; push Not at hle'
@@ -551,7 +551,7 @@ private lemma thm_5_2_part1 (X : ℝ × ℝ) (R u : ℝ) (hX : InOtildeOne X) (h
             have hH_le := hH_inc δ0 δ hδ0_mem.1 hδ0_mem.2 le_rfl (by rw [hdδ0]; exact hr1_pos)
             have hint0 := hint δ0 (by linarith [hδ0_mem.1]) (by linarith [hδ0_mem.2]) hdδ0.le
             dsimp [H] at hH_le; linarith
-          · -- `r1 < d dm`: first compute `d dm = |tan γ - tan α|` and deduce `γ > α` and `tan γ - tan α > r1`!
+          · -- `r1 < d dm`: first compute `d dm = |tan γ - tan α|` and deduce `γ > α` and `tan γ - tan α > r1`.
             have hdm_val : d dm = |Real.tan γ - Real.tan α| := by
               dsimp [d]; rw [hdm_def, Real.cos_abs, Real.cos_sub, Real.tan_eq_sin_div_cos, Real.tan_eq_sin_div_cos]
               have hcγ : Real.cos γ ≠ 0 := ne_of_gt (Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hγ_lt⟩)
@@ -618,7 +618,7 @@ private lemma thm_5_2_part1 (X : ℝ × ℝ) (R u : ℝ) (hX : InOtildeOne X) (h
                   rw [eq_div_iff (ne_of_gt (sub_pos.mpr hlt))] at hslope
                   dsimp [g] at hslope; nlinarith only [hslope, hder, hlt]
                 linarith
-              · -- `α > π/4`: `tan γ > tan α + r1 = tan α + 1/cos α - 1`, so `LHS > 1/cos α - tan α + 2 α - π/2 = cos α / (1 + sin α) + 2 α - π/2 > 0`!
+              · -- `α > π/4`: `tan γ > tan α + r1 = tan α + 1/cos α - 1`, so `LHS > 1/cos α - tan α + 2 α - π/2 = cos α / (1 + sin α) + 2 α - π/2 > 0`.
                 have hsec : r1 = 1 / Real.cos α - 1 := by
                   have h1 : R1 = 1 / Real.cos α := by rw [hcos_α, one_div_one_div]
                   linarith
@@ -683,7 +683,7 @@ private lemma thm_5_2_part2 (X : ℝ × ℝ) (hX : InOtildeOne X) (hφ : X.2 ≤
       rw [← hgam2]; exact monotoneOn_gammaRad hX1 sqrt2_mem_Ici_one hsle
     have hδs : deltaStar s = Real.pi / 2 - gammaRad s := max_eq_left (by linarith)
     have hxi : xiElim s = -F1 s := by unfold xiElim; exact ite_eq_left_iff.mpr (fun h => absurd hsle h)
-    -- Witness `Q = (√2, π/4) ∈ InHalfPlaneExt 0`!
+    -- Witness `Q = (√2, π/4) ∈ InHalfPlaneExt 0`.
     set Q : ℝ × ℝ := (√2, Real.pi / 4)
     have hQ : InHalfPlaneExt 0 Q := by
       refine ⟨by rw [Real.le_sqrt zero_le_one (by norm_num)]; norm_num, ?_, ?_⟩
@@ -751,7 +751,7 @@ lemma LambdaStar_le_LambdaTilde {v : ℝ} (hv0 : 0 ≤ v) (hvpi : v ≤ Real.pi)
   rw [lem_B_2_M_half_pi v hv0 hvpi] at hle
   linarith
 
-/-- **Theorem 5.2 (`thm_5_2_R_elim`):** 100% unconditional. -/
+/-- **Theorem 5.2 (`thm_5_2_R_elim`):** -/
 theorem thm_5_2_R_elim :
     (∀ (X : ℝ × ℝ) (R u : ℝ), InOtildeOne X → 1 < R → 0 ≤ u →
       X.2 + xiElim X.1 ≤ distDiskExt R (-u) X - u + halfG1 R) ∧

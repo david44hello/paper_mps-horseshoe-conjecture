@@ -12,19 +12,19 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import MPSHorseshoe.Defs.SteinerEngine
+public import MPSHorseshoe.Defs.Auxiliary
 public import MPSHorseshoe.Proofs.Lane2.PolygonalSeparation
 public import MPSHorseshoe.Proofs.Lane2.SteinerSplit
 
 /-!
 # Geometry and Combinatorics of Planar Circle Steiner Trees
 
-100%-unconditional geometric and combinatorial engine for `CircleSteinerTree`:
+Geometric and combinatorial engine for `CircleSteinerTree`:
 1. Handshaking Lemma (`nSteiner_eq_sub_two`), two-leaf theorem for finite trees (`tree_has_two_leaves`),
-   and path-length lower bound (`length_ge_dist_of_path`, base case `k = 2`);
+   and lower bound for the length (`dist_le_length_of_tree`, base case `k = 2`);
 2. Planar non-interleaving of vertex-disjoint tree paths (`planar_paths_non_interleaving`, via
    `polygonal_crosscut_separates`);
-3. Non-full splitting at a degree-2 terminal (`nonfull_split_tree`, feeding `lem_4_1_nonfull_split`);
+3. Non-full splitting at a degree-2 terminal (`tree_split_at_deg_two`, `nonfull_split_step`);
 4. `120°` force-balance algebra, Maximum Principle (`steiner_has_neighbor_gt`), and existence of
    two vertex-disjoint consecutive cherries (`full_has_two_cherries`);
 5. Complex Melzak–Ptolemy cherry contraction (`cherry_contraction`) preserving `IsFull`, `IsPlanar`,
@@ -326,7 +326,7 @@ lemma walk_support_adj {V : Type*} {G : SimpleGraph V} :
 /-- **Planar Non-Interleaving of Vertex-Disjoint Tree Paths:**
     In any planar `CircleSteinerTree S`, if a walk `p` joins terminals `a, b` (`S.angle a < S.angle b`)
     and a walk `q` joins terminals `c, d` with `p.support` and `q.support` disjoint, then
-    `c` and `d` cannot lie in opposite open arcs of `S¹ \ {a, b}`! -/
+    `c` and `d` cannot lie in opposite open arcs of `S¹ \ {a, b}`. -/
 lemma planar_paths_non_interleaving {k : ℕ} {S : CircleTerminals k} (T : CircleSteinerTree S)
     (hPlanar : T.IsPlanar)
     {a b c d : Fin k}
@@ -417,7 +417,7 @@ lemma planar_paths_non_interleaving {k : ℕ} {S : CircleTerminals k} (T : Circl
 /-! ### Section 2b: Cyclic Shift of `CircleTerminals` and `CircleSteinerTree` -/
 
 /-- Cyclically shift `S : CircleTerminals k` so that terminal `r` becomes index `0`,
-    preserving every `unitPt`, every `halfGap`, and `gapSumOmit`! -/
+    preserving every `unitPt`, every `halfGap`, and `gapSumOmit`. -/
 noncomputable def shiftTerminals {k : ℕ} (S : CircleTerminals k) (r : Fin k) : CircleTerminals k where
   hk := S.hk
   angle := fun i =>
@@ -805,7 +805,7 @@ lemma tree_split_at_deg_two {V : Type*} [Fintype V] [DecidableEq V]
     intro w hw
     have : w ∈ ({u₁, u₂} : Finset V) := by rw [← hEqPair]; exact (SimpleGraph.mem_neighborFinset G v0 w).2 hw
     simpa using this
-  -- Define `P₁ x := x = v0 ∨ (first step of unique path from v0 to x is u₁)` (equivalently `u₁ ∈ (unique path v0 → x).support`)!
+  -- Define `P₁ x := x = v0 ∨ (first step of unique path from v0 to x is u₁)` (equivalently `u₁ ∈ (unique path v0 → x).support`).
   let pathV0 (x : V) : G.Walk v0 x := Classical.choose (hT.existsUnique_path v0 x)
   have hpathV0_spec (x : V) : (pathV0 x).IsPath ∧ ∀ q : G.Walk v0 x, q.IsPath → q = pathV0 x :=
     Classical.choose_spec (hT.existsUnique_path v0 x)
@@ -830,7 +830,7 @@ lemma tree_split_at_deg_two {V : Type*} [Fintype V] [DecidableEq V]
         simp only [SimpleGraph.Walk.support_cons, List.mem_cons] at hmem
         rcases hmem with rfl | hu2In
         · exact G.ne_of_adj hu₂ rfl
-        · -- `q` reaches `u₂` without visiting `v0`, contradicting unique path `v0 → u₂`!
+        · -- `q` reaches `u₂` without visiting `v0`, contradicting unique path `v0 → u₂`.
           let q' : G.Walk u₁ u₂ := q.takeUntil u₂ hu2In
           have hq'P : q'.IsPath := hqP.takeUntil hu2In
           have hv0Not' : v0 ∉ q'.support := fun hv => hv0Not (q.support_takeUntil_subset_support hu2In hv)
@@ -868,7 +868,7 @@ lemma tree_split_at_deg_two {V : Type*} [Fintype V] [DecidableEq V]
             | cons _ _ => simp
           simp only [pA, pB, SimpleGraph.Walk.length_cons, SimpleGraph.Walk.length_nil] at hLen
           omega
-  -- Helper: if `x ≠ v0` and `G.Adj x y` with `y ≠ v0`, then `pathV0 x` and `pathV0 y` start with the same neighbor!
+  -- Helper: if `x ≠ v0` and `G.Adj x y` with `y ≠ v0`, then `pathV0 x` and `pathV0 y` start with the same neighbor.
   have hSameSide : ∀ {x y : V}, G.Adj x y → (P₁ x ∧ P₁ y) ∨ (P₂ x ∧ P₂ y) := by
     intro x y hxy
     by_cases hx : x = v0
@@ -897,7 +897,7 @@ lemma tree_split_at_deg_two {V : Type*} [Fintype V] [DecidableEq V]
             have hp : pathV0 u₂ = SimpleGraph.Walk.cons hu₂ SimpleGraph.Walk.nil :=
               ((hpathV0_spec u₂).2 _ (by rw [SimpleGraph.Walk.isPath_def]; simp [G.ne_of_adj hu₂])).symm
             rw [hp]; simp), Or.inl rfl⟩
-      · -- Neither `x` nor `y` is `v0`. By uniqueness of paths, either `y ∈ (pathV0 x).support` or `x ∈ (pathV0 y).support`!
+      · -- Neither `x` nor `y` is `v0`. By uniqueness of paths, either `y ∈ (pathV0 x).support` or `x ∈ (pathV0 y).support`.
         have hSub : ∀ (a b : V) (hab : G.Adj a b), b ∉ (pathV0 a).support →
             (pathV0 b) = (pathV0 a).concat hab := by
           intro a b hab hbNot
@@ -907,7 +907,7 @@ lemma tree_split_at_deg_two {V : Type*} [Fintype V] [DecidableEq V]
             intro z hz w hw heq; simp only [List.mem_singleton] at hw; subst hw; subst heq; exact hbNot hz
           exact ((hpathV0_spec b).2 _ hp).symm
         by_cases hyIn : y ∈ (pathV0 x).support
-        · -- Then `pathV0 y = (pathV0 x).takeUntil y hyIn`, so `pathV0 y` has the same first vertex as `pathV0 x`!
+        · -- Then `pathV0 y = (pathV0 x).takeUntil y hyIn`, so `pathV0 y` has the same first vertex as `pathV0 x`.
           have hpY : pathV0 y = (pathV0 x).takeUntil y hyIn :=
             ((hpathV0_spec y).2 _ ((hpathV0_spec x).1.takeUntil hyIn)).symm
           have hSubSupp : (pathV0 y).support ⊆ (pathV0 x).support := by
@@ -921,17 +921,17 @@ lemma tree_split_at_deg_two {V : Type*} [Fintype V] [DecidableEq V]
           rcases hFirstStep x hx with ⟨hu1, _⟩ | ⟨hu2, _⟩
           · left; exact ⟨Or.inr hu1, Or.inr (hSubSupp hu1)⟩
           · right; exact ⟨Or.inr hu2, Or.inr (hSubSupp hu2)⟩
-  -- Induced subgraphs on `{x | P₁ x}` and `{x | P₂ x}` are trees!
+  -- Induced subgraphs on `{x | P₁ x}` and `{x | P₂ x}` are trees.
   have hInduceTree : ∀ (Q : V → Prop), Q v0 →
       (∀ x, Q x → ∀ z ∈ (pathV0 x).support, Q z) →
       (G.induce {x | Q x}).IsTree := by
     intro Q hQv0 hClosed
     rw [SimpleGraph.isTree_iff_existsUnique_path]
     refine ⟨⟨⟨v0, hQv0⟩⟩, fun a b => ?_⟩
-    -- Every path in `G` between `a.1` and `b.1` stays inside `Q` (because `G` is a tree and both connect to `v0` inside `Q`)!
+    -- Every path in `G` between `a.1` and `b.1` stays inside `Q` (because `G` is a tree and both connect to `v0` inside `Q`).
     obtain ⟨p, hp, huniq⟩ := hT.existsUnique_path a.1 b.1
     have hpIn : ∀ z ∈ p.support, Q z := by
-      -- The walk `(pathV0 a.1).reverse.append (pathV0 b.1)` stays inside `Q`, and its `toPath` is `p`!
+      -- The walk `(pathV0 a.1).reverse.append (pathV0 b.1)` stays inside `Q`, and its `toPath` is `p`.
       let w : G.Walk a.1 b.1 := (pathV0 a.1).reverse.append (pathV0 b.1)
       have hwIn : ∀ z ∈ w.support, Q z := by
         intro z hz
@@ -1133,7 +1133,7 @@ lemma unit_sum_zero_cases {u₁ u₂ u₃ : ℂ}
 
 /-- **120° Force-Balance Maximum Principle:** at any Steiner vertex with 3 unit edge vectors
     summing to `0`, for every nonzero direction `e : ℂ` (real inner product `Re(· * conj e)`),
-    at least one neighbor has strictly larger projection along `e`! -/
+    at least one neighbor has strictly larger projection along `e`. -/
 lemma unit_sum_zero_exists_pos_proj {u₁ u₂ u₃ e : ℂ}
     (h1 : ‖u₁‖ = 1) (h2 : ‖u₂‖ = 1) (h3 : ‖u₃‖ = 1)
     (hsum : u₁ + u₂ + u₃ = 0) (he : e ≠ 0) :
@@ -1243,7 +1243,7 @@ lemma leaf_not_mem_path {V : Type*} [Fintype V] [DecidableEq V]
     If `k ≥ 3`, `T : CircleSteinerTree S` is `IsMinimalPlanar`, and terminal `0` has degree `2`,
     then `T` splits into two smaller minimal planar trees `T₁ : CircleSteinerTree S₁`
     and `T₂ : CircleSteinerTree S₂` (`2 ≤ k₁, k₂ < k`, `k₁ + k₂ = k + 1`) with
-    `T.length = T₁.length + T₂.length` and `S₂ \ {0}` strictly inside the first gap `(0, 1)` of `S₁`! -/
+    `T.length = T₁.length + T₂.length` and `S₂ \ {0}` strictly inside the first gap `(0, 1)` of `S₁`. -/
 lemma nonfull_split_tree_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
     (T : CircleSteinerTree S) (hMin : T.IsMinimalPlanar)
     (hpDeg : T.deg ⟨0, by omega⟩ = 2) :
@@ -1268,7 +1268,7 @@ lemma nonfull_split_tree_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
   obtain ⟨u₁, u₂, P₁, P₂, huNe, huv1, huv2, hP1vp, hP2vp, hP1u1, hNP2u1, hP2u2, hNP1u2,
       hCover, hInter, hEdgeSide, hTree1, hTree2, hNbr1, hNbr2⟩ :=
     tree_split_at_deg_two T.isTree vp hvpDeg
-  -- Helper: build a `CircleTerminals` and `CircleSteinerTree` on any side `P` of the split!
+  -- Helper: build a `CircleTerminals` and `CircleSteinerTree` on any side `P` of the split.
   have hBuildSide : ∀ (P : Fin (k + T.nSteiner) → Prop) (uNbr : Fin (k + T.nSteiner)),
       P vp → P uNbr → T.graph.Adj vp uNbr →
       (∀ x, P x → T.graph.Adj vp x → x = uNbr) →
@@ -1561,7 +1561,7 @@ lemma nonfull_split_tree_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
     omega
   have hk₁lt : k₁ < k := by have := S₂.hk; omega
   have hk₂lt : k₂ < k := by have := S₁.hk; omega
-  -- Since `p = ⟨0, _⟩ ∈ range ι₁` and `ι₁` is strictly monotone, `ι₁ ⟨0, _⟩ = p`, and similarly `ι₂ ⟨0, _⟩ = p`!
+  -- Since `p = ⟨0, _⟩ ∈ range ι₁` and `ι₁` is strictly monotone, `ι₁ ⟨0, _⟩ = p`, and similarly `ι₂ ⟨0, _⟩ = p`.
   have hι1_zero : ι₁ ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two S₁.hk⟩ = p := by
     obtain ⟨i0, hi0⟩ : p ∈ Set.range ι₁ := by rw [hR₁]; exact hP1vp
     have hle : (ι₁ ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two S₁.hk⟩).val ≤ (ι₁ i0).val :=
@@ -1572,7 +1572,7 @@ lemma nonfull_split_tree_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
     have hle : (ι₂ ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two S₂.hk⟩).val ≤ (ι₂ j0).val :=
       ι₂.monotone (Nat.zero_le _)
     rw [hj0] at hle; exact Fin.ext (by simp [p] at hle ⊢; omega)
-  -- Verify `T.length = T₁.length + T₂.length`!
+  -- Verify `T.length = T₁.length + T₂.length`.
   have hLenEq : T.length = T₁.length + T₂.length := by
     unfold CircleSteinerTree.length
     have hSumSplit : ∀ f : Fin (k + T.nSteiner) × Fin (k + T.nSteiner) → ℝ,
@@ -1643,7 +1643,6 @@ lemma nonfull_split_tree_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
           if T₂.graph.Adj u v then dist (T₂.pos u) (T₂.pos v) else 0 := by
       congr 1; ext u; congr 1; ext v; simp [hAdj₂, hPos₂]
     rw [h1, h2] at hMain; linarith
-  -- Non-interleaving in linear order `0 < ... < k - 1` (ZERO `% k` wraparound!!):
   have hDisjPaths : ∀ (a b : Fin k₁) (c d : Fin k₂),
       (ι₁ a ≠ p ∧ ι₁ b ≠ p) ∨ (ι₂ c ≠ p ∧ ι₂ d ≠ p) →
       ∃ (pa : T.graph.Walk ⟨(ι₁ a).val, Nat.lt_add_right T.nSteiner (ι₁ a).isLt⟩
@@ -1697,7 +1696,7 @@ lemma nonfull_split_tree_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
         have h1 : (emb₂ ⟨d.val, Nat.lt_add_right T₂.nSteiner d.isLt⟩).1 = vp := h ▸ hEqVP2
         rw [hEmbTerm₂ d] at h1; exact hdNe (Fin.ext (by simpa [vp, p] using congrArg Fin.val h1))
       exact leaf_not_mem_path hDeg2 hcNeV hdNeV pb0 hpb0 hv2
-  -- Directly prove: no `0 < a < c < b` (`a, b ∈ S₁, c ∈ S₂`) and no `0 < c < a < d` (`c, d ∈ S₂, a ∈ S₁`)!
+  -- Directly prove: no `0 < a < c < b` (`a, b ∈ S₁, c ∈ S₂`) and no `0 < c < a < d` (`c, d ∈ S₂, a ∈ S₁`).
   have hNoACB : ∀ (a b : Fin k₁) (c : Fin k₂),
       0 < (ι₁ a).val → (ι₁ a).val < (ι₂ c).val → (ι₂ c).val < (ι₁ b).val → False := by
     intro a b c ha0 hac hcb
@@ -1723,7 +1722,7 @@ lemma nonfull_split_tree_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
       (by rw [hι1_zero]; exact S.strictMono (by change 0 < (ι₁ a).val; omega))
       ⟨by rw [hι1_zero]; exact S.strictMono hc0, S.strictMono hca⟩
       (Or.inl ⟨S.strictMono had, hlt2pi⟩)
-  -- Therefore EITHER `∀ j ≠ 0, (ι₂ j).val < (ι₁ 1).val` OR `∀ i ≠ 0, (ι₁ i).val < (ι₂ 1).val`!
+  -- Therefore EITHER `∀ j ≠ 0, (ι₂ j).val < (ι₁ 1).val` OR `∀ i ≠ 0, (ι₁ i).val < (ι₂ 1).val`.
   have hNeIJ : ∀ (i : Fin k₁) (j : Fin k₂), 0 < i.val → 0 < j.val → (ι₁ i).val ≠ (ι₂ j).val := by
     intro i j hi hj hEq
     have hIn : ι₁ i ∈ Set.range ι₁ ∩ Set.range ι₂ := ⟨⟨i, rfl⟩, ⟨j, (Fin.ext hEq).symm⟩⟩
@@ -1733,7 +1732,7 @@ lemma nonfull_split_tree_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
   let i1 : Fin k₁ := ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two S₁.hk⟩
   let j1 : Fin k₂ := ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two S₂.hk⟩
   rcases lt_or_gt_of_ne (hNeIJ i1 j1 (by simp [i1]) (by simp [j1])) with hlt | hgt
-  · -- `(ι₁ 1).val < (ι₂ 1).val`, so ALL `i ≠ 0` have `(ι₁ i).val < (ι₂ 1).val`: SWAP `(S₂, S₁)`!
+  · -- `(ι₁ 1).val < (ι₂ 1).val`, so all `i ≠ 0` have `(ι₁ i).val < (ι₂ 1).val`: swap `(S₂, S₁)`.
     have hAll : ∀ i : Fin k₁, ι₁ i ≠ p → (ι₁ i).val < (ι₂ j1).val := by
       intro i hi
       have hi0 : 0 < i.val := by
@@ -1757,7 +1756,7 @@ lemma nonfull_split_tree_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
     refine ⟨S.strictMono (by
       have := ι₁.strictMono (show (⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two S₁.hk⟩ : Fin k₁) < i from hi0)
       rw [hι1_zero] at this; exact this), S.strictMono (hAll i hi)⟩
-  · -- `(ι₂ 1).val < (ι₁ 1).val`, so ALL `j ≠ 0` have `(ι₂ j).val < (ι₁ 1).val`: KEEP `(S₁, S₂)`!
+  · -- `(ι₂ 1).val < (ι₁ 1).val`, so all `j ≠ 0` have `(ι₂ j).val < (ι₁ 1).val`: keep `(S₁, S₂)`.
     have hAll : ∀ j : Fin k₂, ι₂ j ≠ p → (ι₂ j).val < (ι₁ i1).val := by
       intro j hj
       have hj0 : 0 < j.val := by
@@ -1782,7 +1781,7 @@ lemma nonfull_split_tree_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
       rw [hι2_zero] at this; exact this), S.strictMono (hAll j hj)⟩
 
 /-- Wrapper combining `shiftTree`, `nonfull_split_tree_zero`, and `lem_4_1_nonfull_split_proof`
-    for ANY degree-2 terminal `p : Fin k`! -/
+    for any degree-2 terminal `p : Fin k`. -/
 lemma nonfull_split_step (W : ℝ → ℝ) (hW_mono : MonotoneOn W (Set.Icc 0 (Real.pi / 2)))
     {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
     (T : CircleSteinerTree S) (hMin : T.IsMinimalPlanar)
@@ -1858,7 +1857,7 @@ lemma full_k3_all_cherries (S : CircleTerminals 3) (T : CircleSteinerTree S) (hF
   let s : Fin (3 + T.nSteiner) := ⟨3 + 0, by omega⟩
   refine ⟨j0, fun i => ?_⟩
   -- Every terminal `a : Fin 3` has degree `1` in `T`, and since `T` is a connected tree with `3` terminals
-  -- of degree `1` and `1` Steiner vertex `s` of degree `3`, `s` MUST be adjacent to ALL 3 terminals!
+  -- of degree `1` and `1` Steiner vertex `s` of degree `3`, `s` must be adjacent to all 3 terminals.
   have hAdjAll : ∀ a : Fin 3, T.graph.Adj s ⟨a.val, Nat.lt_add_right T.nSteiner a.isLt⟩ := by
     intro a
     have hdegS : (T.graph.neighborFinset s).card = 3 := by
@@ -1877,8 +1876,8 @@ lemma full_k3_all_cherries (S : CircleTerminals 3) (T : CircleSteinerTree S) (hF
   exact ⟨hAdjAll i, hAdjAll ⟨(i.val + 1) % 3, Nat.mod_lt _ (by norm_num)⟩⟩
 
 /-- For any full planar Steiner tree on `k ≥ 4` terminals, the `(k - 2)`-vertex Steiner subtree
-    has at least two distinct leaves, yielding two vertex-disjoint (hence non-adjacent!)
-    consecutive cherries `(i₁, j₁)` and `(i₂, j₂)`! -/
+    has at least two distinct leaves, yielding two vertex-disjoint (hence non-adjacent)
+    consecutive cherries `(i₁, j₁)` and `(i₂, j₂)`. -/
 lemma full_has_two_cherries {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTerminals k)
     (T : CircleSteinerTree S) (hFull : T.IsFull) (hPlanar : T.IsPlanar) :
     ∃ (i₁ i₂ : Fin k) (j₁ j₂ : Fin T.nSteiner),
@@ -1891,7 +1890,7 @@ lemma full_has_two_cherries {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTerminals k)
                                     ⟨k + b.val, Nat.add_lt_add_left b.isLt k⟩
       symm := ⟨fun _ _ h => h.symm⟩
       loopless := ⟨fun a h => T.graph.loopless.irrefl _ h⟩ }
-  -- Prove `GS.IsTree` (no simple path between two Steiner vertices can visit a degree-1 terminal!):
+  -- Prove `GS.IsTree` (no simple path between two Steiner vertices can visit a degree-1 terminal):
   have hGSTree : GS.IsTree := by
     rw [SimpleGraph.isTree_iff_existsUnique_path]
     refine ⟨⟨⟨0, by omega⟩⟩, fun a b => ?_⟩
@@ -1950,10 +1949,10 @@ lemma full_has_two_cherries {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTerminals k)
       List.map_injective_iff.2 hEmbInj
         (by simpa [SimpleGraph.Walk.support_map] using congrArg SimpleGraph.Walk.support (h1.trans h2.symm))
     exact SimpleGraph.Walk.ext_support hSupp
-  -- By `tree_has_two_leaves`, `GS` has two distinct leaves `j₁ ≠ j₂`!
+  -- By `tree_has_two_leaves`, `GS` has two distinct leaves `j₁ ≠ j₂`.
   have hCardS : 2 ≤ Fintype.card (Fin T.nSteiner) := by rw [Fintype.card_fin]; omega
   obtain ⟨j₁, j₂, hjNe, hDeg1, hDeg2⟩ := tree_has_two_leaves hGSTree hCardS
-  -- Helper: any leaf `j` of `GS` is a consecutive cherry at some `i : Fin k`!
+  -- Helper: any leaf `j` of `GS` is a consecutive cherry at some `i : Fin k`.
   have hLeafCherry : ∀ j : Fin T.nSteiner, GS.degree j = 1 → ∃ i : Fin k, IsConsecCherry T i j := by
     intro j hjDeg
     let sj : Fin (k + T.nSteiner) := ⟨k + j.val, Nat.add_lt_add_left j.isLt k⟩
@@ -1996,7 +1995,7 @@ lemma full_has_two_cherries {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTerminals k)
     have hvbLt : vb.val < k := (Finset.mem_filter.1 hvb).2
     have hvaAdj : T.graph.Adj sj va := (SimpleGraph.mem_neighborFinset _ _ _).1 (Finset.mem_filter.1 hva).1
     have hvbAdj : T.graph.Adj sj vb := (SimpleGraph.mem_neighborFinset _ _ _).1 (Finset.mem_filter.1 hvb).1
-    -- Also grab the unique Steiner neighbor `vw` of `sj`!
+    -- Also grab the unique Steiner neighbor `vw` of `sj`.
     obtain ⟨vw, hvwEq⟩ := Finset.card_eq_one.1 hSteinCard
     have hAllOnly : ∀ x, T.graph.Adj sj x → x = va ∨ x = vb ∨ x = vw := by
       intro x hx
@@ -2007,7 +2006,7 @@ lemma full_has_two_cherries {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTerminals k)
       · have : x ∈ ({vw} : Finset _) := by rw [← hvwEq]; exact Finset.mem_filter.2 ⟨(SimpleGraph.mem_neighborFinset _ _ _).2 hx, hxLt⟩
         simp only [Finset.mem_singleton] at this
         exact Or.inr (Or.inr this)
-    -- Let `a, b : Fin k` be the ordered terminal pair (`a.val < b.val`)!
+    -- Let `a, b : Fin k` be the ordered terminal pair (`a.val < b.val`).
     let a0 : Fin k := ⟨va.val, hvaLt⟩
     let b0 : Fin k := ⟨vb.val, hvbLt⟩
     have hab0Ne : a0 ≠ b0 := fun h => hvNe (Fin.ext (congrArg (Fin.val : Fin k → ℕ) h))
@@ -2023,7 +2022,7 @@ lemma full_has_two_cherries {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTerminals k)
       dsimp only [a]; split_ifs <;> [exact hvaAdj; exact hvbAdj]
     have hbAdj : T.graph.Adj sj ⟨b.val, Nat.lt_add_right T.nSteiner b.isLt⟩ := by
       dsimp only [b]; split_ifs <;> [exact hvbAdj; exact hvaAdj]
-    -- Show `b.val = a.val + 1 ∨ (a.val = 0 ∧ b.val = k - 1)` using `planar_paths_non_interleaving`!
+    -- Show `b.val = a.val + 1 ∨ (a.val = 0 ∧ b.val = k - 1)` using `planar_paths_non_interleaving`.
     have hConsec : b.val = a.val + 1 ∨ (a.val = 0 ∧ b.val = k - 1) := by
       by_contra hNot
       push Not at hNot
@@ -2039,7 +2038,7 @@ lemma full_has_two_cherries {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTerminals k)
                            ⟨b.val, Nat.lt_add_right T.nSteiner b.isLt⟩ :=
         SimpleGraph.Walk.cons haAdj.symm (SimpleGraph.Walk.cons hbAdj SimpleGraph.Walk.nil)
       obtain ⟨q, hq, _⟩ := T.isTree.existsUnique_path vc vd
-      -- Check `p.support = [a, sj, b]` is disjoint from `q.support`!
+      -- Check `p.support = [a, sj, b]` is disjoint from `q.support`.
       have hcVal : vc.val = a.val + 1 := rfl
       have hdVal : (0 < a.val ∧ vd.val = 0) ∨ (a.val = 0 ∧ vd.val = k - 1 ∧ b.val + 1 < k) := by
         by_cases h0 : 0 < a.val
@@ -2064,10 +2063,10 @@ lemma full_has_two_cherries {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTerminals k)
         leaf_not_mem_path (by rw [← deg_eq_degree]; exact hFull.2.1 b0) hcNeB hdNeB q hq
       have hsjNotQ : sj ∉ q.support := by
         intro hsjIn
-        -- Since `vc ≠ sj` and `vd ≠ sj`, `q` visits two distinct neighbors of `sj`!
+        -- Since `vc ≠ sj` and `vd ≠ sj`, `q` visits two distinct neighbors of `sj`.
         have hvcNeS : vc ≠ sj := fun h => by have := congrArg Fin.val h; simp [vc, sj] at this; have := c.isLt; omega
         have hvdNeS : vd ≠ sj := fun h => by have := congrArg Fin.val h; simp [vd, sj] at this; have := d.isLt; omega
-        -- Split `q` at `sj`: `q1 = q.takeUntil sj hsjIn` (`vc → sj`, length `≥ 1`) and `q2 = q.dropUntil sj hsjIn` (`sj → vd`, length `≥ 1`)!
+        -- Split `q` at `sj`: `q1 = q.takeUntil sj hsjIn` (`vc → sj`, length `≥ 1`) and `q2 = q.dropUntil sj hsjIn` (`sj → vd`, length `≥ 1`).
         let q1 := q.takeUntil sj hsjIn
         let q2 := q.dropUntil sj hsjIn
         have hqEq : q1.append q2 = q := SimpleGraph.Walk.take_spec q hsjIn
@@ -2134,7 +2133,7 @@ lemma full_has_two_cherries {k : ℕ} (hk4 : 4 ≤ k) (S : CircleTerminals k)
       rw [hV]; exact haAdj
   obtain ⟨i₁, hc₁⟩ := hLeafCherry j₁ hDeg1
   obtain ⟨i₂, hc₂⟩ := hLeafCherry j₂ hDeg2
-  -- Show `{i₁, next(i₁)}` and `{i₂, next(i₂)}` are disjoint (since every terminal has degree `1` in `T` and `j₁ ≠ j₂`)!
+  -- Show `{i₁, next(i₁)}` and `{i₂, next(i₂)}` are disjoint (since every terminal has degree `1` in `T` and `j₁ ≠ j₂`).
   have hTermDisj : ∀ a b : Fin k,
       T.graph.Adj ⟨k + j₁.val, Nat.add_lt_add_left j₁.isLt k⟩ ⟨a.val, Nat.lt_add_right T.nSteiner a.isLt⟩ →
       T.graph.Adj ⟨k + j₂.val, Nat.add_lt_add_left j₂.isLt k⟩ ⟨b.val, Nat.lt_add_right T.nSteiner b.isLt⟩ →
@@ -2310,7 +2309,7 @@ private lemma cherry_ptolemy_orient {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTermina
       intro c x; simp only [rot, s', Complex.real_smul]; ring
     rw [add_mul, add_mul, hRewrite, hRewrite, hRewrite, hRotV0, hRotV1] at hMul
     dsimp only [u₁, u₂, u₃, a0', a1', w']; linear_combination hMul
-  -- Exact cross-product formula: `Im((a1' - s') * conj(a0' - s')) = 2 sin ψ (cos ψ - s'.re)`!
+  -- Exact cross-product formula: `Im((a1' - s') * conj(a0' - s')) = 2 sin ψ (cos ψ - s'.re)`.
   have hCrossIm : ((a1' - s') * starRingEnd ℂ (a0' - s')).im = 2 * Real.sin ψ * (Real.cos ψ - s'.re) := by
     simp only [a0', a1', unitPt, Real.cos_neg, Real.sin_neg, Complex.mul_im, Complex.sub_re,
       Complex.sub_im, Complex.conj_re, Complex.conj_im]
@@ -2326,10 +2325,10 @@ private lemma cherry_ptolemy_orient {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTermina
     have hEq : ((d₂ : ℂ) * u₂) * ((d₁ : ℂ) * starRingEnd ℂ u₁) = ((d₁ * d₂ : ℝ) : ℂ) * (u₂ * starRingEnd ℂ u₁) := by
       push_cast; ring
     rw [hEq, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
-  -- Helper: `(T.pos v * starRingEnd ℂ (unitPt μ)).re = (rot (T.pos v)).re`!
+  -- Helper: `(T.pos v * starRingEnd ℂ (unitPt μ)).re = (rot (T.pos v)).re`.
   have hConjEq : starRingEnd ℂ (unitPt μ) = unitPt (-μ) := by
     apply Complex.ext <;> simp [unitPt, Real.cos_neg, Real.sin_neg]
-  -- Prove `u₂ = omega3Sq * u₁` by ruling out `u₂ = omega3SqInv * u₁` via Maximum Principle!
+  -- Prove `u₂ = omega3Sq * u₁` by ruling out `u₂ = omega3SqInv * u₁` via Maximum Principle.
   have hOrient : u₂ = omega3Sq * u₁ := by
     rcases unit_sum_zero_cases hu1_norm hu2_norm hu3_norm hu_sum with h | hBad
     · exact h
@@ -2385,7 +2384,7 @@ private lemma cherry_ptolemy_orient {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTermina
         have hRe := congrArg Complex.re hwEq3
         simp only [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at hRe
         nlinarith
-      -- Maximize `(rot (T.pos v)).re` over `V_rest := univ \ {v0, v1, s}` (which contains `w`!):
+      -- Maximize `(rot (T.pos v)).re` over `V_rest := univ \ {v0, v1, s}` (which contains `w`):
       let Vrest : Finset (Fin (k + T.nSteiner)) := Finset.univ.filter (fun v => v ≠ v0 ∧ v ≠ v1 ∧ v ≠ s)
       have hwMemR : w ∈ Vrest := Finset.mem_filter.2 ⟨Finset.mem_univ _, hwNe0, hwNe1, hwNeS⟩
       obtain ⟨vmax, hvmaxMem, hvmaxGe⟩ := Finset.exists_max_image Vrest (fun v => (rot (T.pos v)).re) ⟨w, hwMemR⟩
@@ -2414,7 +2413,7 @@ private lemma cherry_ptolemy_orient {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTermina
           · rintro rfl; change (rot (T.pos vmax)).re < (rot (T.pos v1)).re at hzGt; rw [hRotV1] at hzGt; simp [a1', unitPt] at hzGt; linarith
           · rintro rfl; change (rot (T.pos vmax)).re < s'.re at hzGt; linarith
         linarith [hvmaxGe z hzMemR]
-  -- From `hOrient : u₂ = omega3Sq * u₁`, deduce `s'.re < cos ψ`, exact Ptolemy, and universal half-plane bound!
+  -- From `hOrient : u₂ = omega3Sq * u₁`, deduce `s'.re < cos ψ`, exact Ptolemy, and universal half-plane bound.
   have hsReLt : s'.re < Real.cos ψ := by
     have hImPos : (u₂ * starRingEnd ℂ u₁).im = Real.sqrt 3 / 2 := by
       rw [hOrient, mul_assoc]
@@ -2578,7 +2577,7 @@ private lemma cherry_ptolemy_exit {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals
   have htStar0 : 0 < tStar := lt_of_le_of_ne htStarIcc.1 (fun h => by rw [← h, hVal0] at hpNorm; linarith)
   have htStar1 : tStar < 1 := lt_of_le_of_ne htStarIcc.2 (fun h => by rw [h, hVal1] at hpNorm; linarith)
   set p' : ℂ := (1 - tStar) • s' + tStar • e'
-  -- Prove `Real.cos ψ < p'.re` via chord crossing `q'` on `(s', e')` with `q'.re = Real.cos ψ` and `‖q'‖ < 1`!
+  -- Prove `Real.cos ψ < p'.re` via chord crossing `q'` on `(s', e')` with `q'.re = Real.cos ψ` and `‖q'‖ < 1`.
   have hpReGt : Real.cos ψ < p'.re := by
     have heRe : e'.re = Real.cos ψ + Real.sqrt 3 * Real.sin ψ := by
       rw [show e'.re = rhoTri ψ from Complex.ofReal_re _]; rfl
@@ -2676,7 +2675,7 @@ private lemma cherry_ptolemy_exit {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals
           rwa [sq_abs, sq] at h2
         linarith [show Real.cos ψ * Real.cos ψ = Real.cos ψ ^ 2 from (sq _).symm]
       exact lt_of_pow_lt_pow_left₀ 2 (by norm_num) hsq
-    -- Since `‖s'‖ < 1` and `‖q'‖ < 1`, convexity of `‖·‖` shows every point on `[s', q']` has `‖·‖ < 1`, so `tq < tStar`!
+    -- Since `‖s'‖ < 1` and `‖q'‖ < 1`, convexity of `‖·‖` shows every point on `[s', q']` has `‖·‖ < 1`, so `tq < tStar`.
     have htqLt : tq < tStar := by
       by_contra hle; push Not at hle
       let r : ℝ := tStar / tq
@@ -2706,7 +2705,7 @@ private lemma cherry_ptolemy_exit {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals
       dsimp only [tq]; rw [div_mul_cancel₀ _ (ne_of_gt hdenPos)]; ring
     have hmul : tq * (e'.re - s'.re) < tStar * (e'.re - s'.re) := mul_lt_mul_of_pos_right htqLt hdenPos
     linarith
-  -- Extract `ϑ = Complex.arg p'` with `-ψ < ϑ < ψ` and `unitPt ϑ = p'`!
+  -- Extract `ϑ = Complex.arg p'` with `-ψ < ϑ < ψ` and `unitPt ϑ = p'`.
   set ϑ : ℝ := Complex.arg p'
   have hpUnit : unitPt ϑ = p' := by
     apply Complex.ext
@@ -2727,7 +2726,7 @@ private lemma cherry_ptolemy_exit {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals
     by_contra hle; push Not at hle
     have := Real.cos_le_cos_of_nonneg_of_le_pi (le_of_lt hψ_pos) (by linarith [Real.pi_pos]) (by linarith : ψ ≤ -ϑ)
     rw [Real.cos_neg] at this; linarith
-  -- Unrotate back to `p = unitPt (μ + ϑ)` and verify ALL 5 conclusions!
+  -- Unrotate back to `p = unitPt (μ + ϑ)` and verify all 5 conclusions.
   refine ⟨w, ϑ, tStar, hsw, hwNe0, hwNe1, hwNeS, hNbrs, hϑ_gt, hϑ_lt, htStar0, htStar1, ?_, ?_, ?_, hAllLt, ?_, ?_⟩
   · -- `unitPt (μ + ϑ) = (1 - tStar) • T.pos s + tStar • (rhoTri ψ * unitPt μ)`:
     have h1 : unitPt (μ + ϑ) = p' * unitPt μ := by rw [← hpUnit, unitPt_add, mul_comm]
@@ -3230,7 +3229,7 @@ private lemma cherry_red_no_crossing {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTermin
     Contracts a consecutive cherry `(0, 1)` (with `ψ = halfGap S 0 ≤ π/2`) of a full planar
     `CircleSteinerTree S` (`k ≥ 3`) into a full planar `CircleSteinerTree S_red` on `k - 1`
     terminals, with exact exit angle `ϑ ∈ (-ψ, ψ)`, exact gap formulas, and exact length identity
-    `T.length = T_red.length + dist (unitPt ϑ) (rhoTri ψ : ℂ)`! -/
+    `T.length = T_red.length + dist (unitPt ϑ) (rhoTri ψ : ℂ)`. -/
 lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
     (T : CircleSteinerTree S) (hFull : T.IsFull) (hPlanar : T.IsPlanar)
     (j₀ : Fin T.nSteiner) (hCherry : IsConsecCherry T ⟨0, by omega⟩ j₀)
@@ -3313,11 +3312,11 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
     have hne0 : ¬(t.val = 0) := by omega
     have hne1 : ¬(t.val + 1 = 0) := by omega
     simp only [S_red, h1, h2, hne0, hne1, ↓reduceDIte]
-  -- 2. Build the reduced tree `T_red : CircleSteinerTree S_red` with `nSteiner := T.nSteiner - 1`!
+  -- 2. Build the reduced tree `T_red : CircleSteinerTree S_red` with `nSteiner := T.nSteiner - 1`.
   -- Vertex map `oldOf : Fin ((k - 1) + (T.nSteiner - 1)) → Fin (k + T.nSteiner)`:
-  --   `0` → `s` (represents the new terminal `p`, connected ONLY to `w`!),
+  --   `0` → `s` (represents the new terminal `p`, connected only to `w`),
   --   `t` (`1 ≤ t < k - 1`) → terminal `t + 1` of `S` (`2 ≤ t + 1 < k`),
-  --   `k - 1 + j'` (`j' < T.nSteiner - 1`) → Steiner vertex `k + (j₀.succAbove j')` of `T`!
+  --   `k - 1 + j'` (`j' < T.nSteiner - 1`) → Steiner vertex `k + (j₀.succAbove j')` of `T`.
   have hnS_pos : 1 ≤ T.nSteiner := by have := nSteiner_eq_sub_two T hFull; omega
   let nS' : ℕ := T.nSteiner - 1
   have hnSEq : nS' + 1 = T.nSteiner := by omega
@@ -3334,7 +3333,7 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
     have hj' : Fin.cast hnSEq.symm j ≠ Fin.cast hnSEq.symm j₀ := fun h => hj (Fin.cast_injective hnSEq.symm h)
     obtain ⟨j', hjEq⟩ := Fin.exists_succAbove_eq hj'
     exact ⟨j', by dsimp only [embS]; rw [hjEq, Fin.cast_cast, Fin.cast_eq_self]⟩
-  -- Map `oldOf` sends `0` to `s`, `1..k-2` to `2..k-1`, and `k-1..` to `k + embS j'` (all of `V \ {v0, v1}`!)
+  -- Map `oldOf` sends `0` to `s`, `1..k-2` to `2..k-1`, and `k-1..` to `k + embS j'` (all of `V \ {v0, v1}`.)
   let oldOf (x : Fin ((k - 1) + nS')) : Fin (k + T.nSteiner) :=
     if h0 : x.val = 0 then s
     else if h1 : x.val < k - 1 then ⟨x.val + 1, by omega⟩
@@ -3389,7 +3388,7 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
         simp only [oldOf, show ¬(k - 1 + j'.val = 0) by omega, show ¬(k - 1 + j'.val < k - 1) by omega, ↓reduceDIte]
         have hsub : (⟨k - 1 + j'.val - (k - 1), by omega⟩ : Fin nS') = j' := Fin.ext (by simp)
         rw [hsub, hj']; simp [j]; omega
-  -- Notice `oldOf` is a BIJECTION `Fin ((k - 1) + nS') ≃ {v | v ≠ v0 ∧ v ≠ v1}`!
+  -- Notice `oldOf` is a BIJECTION `Fin ((k - 1) + nS') ≃ {v | v ≠ v0 ∧ v ≠ v1}`.
   let embV : Fin ((k - 1) + nS') ≃ {v : Fin (k + T.nSteiner) | v ≠ v0 ∧ v ≠ v1} :=
     Equiv.ofBijective (fun x => ⟨oldOf x, hOld_ne0 x, hOld_ne1 x⟩)
       ⟨fun a b h => hOld_inj (congrArg Subtype.val h), fun ⟨v, hv0, hv1⟩ => by
@@ -3402,7 +3401,7 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
   have hs1 : T.graph.Adj s v1 := by
     have hmod : (0 + 1) % k = 1 := Nat.mod_eq_of_lt (by omega)
     simpa [IsConsecCherry, hmod, v1, s] using hCherry.2
-  -- Deleting the two degree-1 leaves `v0, v1` from tree `T.graph` leaves a tree `T.graph.induce {v | v ≠ v0 ∧ v ≠ v1}`!
+  -- Deleting the two degree-1 leaves `v0, v1` from tree `T.graph` leaves a tree `T.graph.induce {v | v ≠ v0 ∧ v ≠ v1}`.
   have hSubTree : (T.graph.induce {v : Fin (k + T.nSteiner) | v ≠ v0 ∧ v ≠ v1}).IsTree := by
     rw [SimpleGraph.isTree_iff_existsUnique_path]
     refine ⟨⟨⟨s, (T.graph.ne_of_adj hs0), (T.graph.ne_of_adj hs1)⟩⟩, fun a b => ?_⟩
@@ -3476,7 +3475,7 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
         split_ifs
         · simp [p, norm_unitPt]
         · exact T.pos_in_disk _ }
-  -- Find `xw : Fin ((k - 1) + nS')` with `oldOf xw = w`!
+  -- Find `xw : Fin ((k - 1) + nS')` with `oldOf xw = w`.
   let z0 : Fin ((k - 1) + nS') := ⟨0, by omega⟩
   let z0T : Fin (k - 1) := ⟨0, by omega⟩
   obtain ⟨xw, hxw⟩ := hOld_surj w hwNe0 hwNe1
@@ -3505,7 +3504,7 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
         rw [← Real.cos_neg ϑ]
         exact Real.cos_lt_cos_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos]) (by linarith)
     linarith
-  -- Verify `T_red.IsFull`!
+  -- Verify `T_red.IsFull`.
   have hTredFull : T_red.IsFull := by
     refine ⟨?_, ?_, ?_⟩
     · -- Adjacent vertices have distinct positions:
@@ -3567,7 +3566,7 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
             exact ⟨x, Finset.mem_filter.2 ⟨Finset.mem_univ _, by change T.graph.Adj (oldOf vt) (oldOf x); rw [hx]; exact hadj⟩, hx⟩
         change (Finset.univ.filter (fun x => T_red.graph.Adj vt x)).card = 1
         rw [hBij, hOldT]; exact hFull.2.1 ⟨t.val + 1, by have := t.isLt; omega⟩
-    · -- Every Steiner vertex `j' : Fin nS'` of `T_red` has `‖pos‖ < 1`, `deg = 3`, and `120°` force balance!
+    · -- Every Steiner vertex `j' : Fin nS'` of `T_red` has `‖pos‖ < 1`, `deg = 3`, and `120°` force balance.
       intro j'
       have hj'Lt : j'.val < nS' := j'.isLt
       let sj' : Fin ((k - 1) + nS') := ⟨(k - 1) + j'.val, Nat.add_lt_add_left hj'Lt (k - 1)⟩
@@ -3635,16 +3634,16 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
               exact hCollin
             · simp only [hx0, ↓reduceIte]
         rw [hSumEq, hOldS]; exact hSpec.2.2
-  -- Verify exact length identity `T.length = T_red.length + dist (unitPt ϑ) (rhoTri ψ : ℂ)`!
+  -- Verify exact length identity `T.length = T_red.length + dist (unitPt ϑ) (rhoTri ψ : ℂ)`.
   have hLenFinal : T.length = T_red.length + dist (unitPt ϑ) (rhoTri ψ : ℂ) := by
     -- Compare double sums: `2 * T.length` minus the 6 pairs touching `{s, v0}`, `{s, v1}`, `{s, w}` equals
-    -- `2 * T_red.length` minus the 2 pairs `{0, xw}`!
+    -- `2 * T_red.length` minus the 2 pairs `{0, xw}`.
     let fT (a b : Fin (k + T.nSteiner)) : ℝ := if T.graph.Adj a b then dist (T.pos a) (T.pos b) else 0
     let fR (a b : Fin ((k - 1) + nS')) : ℝ := if T_red.graph.Adj a b then dist (T_red.pos a) (T_red.pos b) else 0
     -- Partition `Fin (k + T.nSteiner) × Fin (k + T.nSteiner)` into:
     -- `E_keep`: pairs `(a, b)` with `a, b ∉ {v0, v1}` and `{a, b} ≠ {s, w}`
     -- `E_drop`: the 6 pairs `(s, v0), (v0, s), (s, v1), (v1, s), (s, w), (w, s)`
-    -- Notice EVERY OTHER pair touching `v0` or `v1` has `¬Adj` (since `v0` and `v1` have degree `1` in `T`, only neighbor `s`!)!
+    -- Notice every OTHER pair touching `v0` or `v1` has `¬Adj` (since `v0` and `v1` have degree `1` in `T`, only neighbor `s`).
     have hOnlyS0 : ∀ x, T.graph.Adj v0 x → x = s := by
       intro x hx
       have hCard1 : (T.graph.neighborFinset v0).card = 1 := by
@@ -3667,7 +3666,7 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
         2 * (dist (T.pos s) (T.pos v0) + dist (T.pos s) (T.pos v1) + dist (T.pos s) (T.pos w)) +
         ∑ x : Fin ((k - 1) + nS'), ∑ y : Fin ((k - 1) + nS'),
           if x.val = 0 ∨ y.val = 0 then 0 else fT (oldOf x) (oldOf y) := by
-      -- Peel off `v0`, `v1`, and `s` from the double sum!
+      -- Peel off `v0`, `v1`, and `s` from the double sum.
       have hInV0 : ∀ v, fT v0 v = if v = s then dist (T.pos s) (T.pos v0) else 0 := by
         intro v; dsimp only [fT]; split_ifs with h1 h2 h2
         · subst h2; rw [dist_comm]
@@ -3706,7 +3705,7 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
         · simp [h, h.symm, dist_comm]
         · have h' : ¬T.graph.Adj v u := fun ha => h ha.symm
           simp [h, h']
-      -- Split outer sum `Fin (k + T.nSteiner)` into `{v0, v1, s}` and the rest!
+      -- Split outer sum `Fin (k + T.nSteiner)` into `{v0, v1, s}` and the rest.
       have hv01 : v0 ≠ v1 := fun h => by have := congrArg Fin.val h; simp [v0, v1] at this
       have hsNe0 : s ≠ v0 := T.graph.ne_of_adj hCherry.1
       have hsNe1 : s ≠ v1 := T.graph.ne_of_adj (by
@@ -3738,7 +3737,7 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
       rw [hOuter (fun u => ∑ v, fT u v), hRow0, hRow1, hRowS,
           Finset.sum_congr rfl hRowRest, Finset.sum_add_distrib, Finset.sum_ite_eq' rest w,
           ite_eq_left hwMemRest]
-      -- Match `∑ u ∈ rest, ∑ v ∈ rest, fT u v` with `∑ x, ∑ y, if x.val = 0 ∨ y.val = 0 then 0 else fT (oldOf x) (oldOf y)`!
+      -- Match `∑ u ∈ rest, ∑ v ∈ rest, fT u v` with `∑ x, ∑ y, if x.val = 0 ∨ y.val = 0 then 0 else fT (oldOf x) (oldOf y)`.
       have hRestBij : (∑ u ∈ rest, ∑ v ∈ rest, fT u v) =
           ∑ x : Fin ((k - 1) + nS'), ∑ y : Fin ((k - 1) + nS'),
             if x.val = 0 ∨ y.val = 0 then 0 else fT (oldOf x) (oldOf y) := by
@@ -3830,14 +3829,14 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
     change (1 / 2 : ℝ) * (∑ u, ∑ v, fT u v) = (1 / 2 : ℝ) * (∑ x, ∑ y, fR x y) + dist (unitPt ϑ) (rhoTri ψ : ℂ)
     rw [hSumT, hSumR]
     linarith
-  -- Verify `T_red.IsPlanar`!
+  -- Verify `T_red.IsPlanar`.
   have hTredPlanar : T_red.IsPlanar := by
     refine ⟨?_, ?_⟩
     · -- Non-crossing edges:
       intro a b c d hab hcd hDisj t₁ ht₁ t₂ ht₂ hEq
-      -- Case 1: none of `a, b, c, d` is `0`: directly from `hPlanar.1`!
+      -- Case 1: none of `a, b, c, d` is `0`: directly from `hPlanar.1`.
       by_cases hAny0 : a.val = 0 ∨ b.val = 0 ∨ c.val = 0 ∨ d.val = 0
-      · -- WLOG edge `{a, b}` is `{0, xw}` and `{c, d}` avoids `{0, xw}`!
+      · -- WLOG edge `{a, b}` is `{0, xw}` and `{c, d}` avoids `{0, xw}`.
         have hSymCase : ∀ (x y : Fin ((k - 1) + nS')),
             T_red.graph.Adj x y →
             x ≠ ⟨0, by omega⟩ → y ≠ ⟨0, by omega⟩ → x ≠ xw → y ≠ xw →
@@ -3957,11 +3956,11 @@ lemma cherry_contraction_zero {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
           exact hPlanar.2 _ _ hab t ht
   exact ⟨S_red, T_red, ϑ, hϑ_gt, hϑ_lt, hTredFull, hTredPlanar, hLenFinal, hGap0, hGapLast, hGapMid⟩
 
-/-- **Melzak–Ptolemy Cherry Contraction at ANY Consecutive Cherry `i : Fin k`:**
+/-- **Melzak–Ptolemy Cherry Contraction at any Consecutive Cherry `i : Fin k`:**
     Shifts cherry `i` to `0` via `shiftTree T i` and applies `cherry_contraction_zero`,
     returning `S_red : CircleTerminals (k - 1)`, `T_red : CircleSteinerTree S_red`, and `ϑ ∈ (-ψ_i, ψ_i)`
     with `T_red.IsFull`, `T_red.IsPlanar`, `T.length = T_red.length + dist (unitPt ϑ) (rhoTri ψ_i : ℂ)`,
-    and exact gap formulas relative to `S' := shiftTerminals S i`! -/
+    and exact gap formulas relative to `S' := shiftTerminals S i`. -/
 lemma cherry_contraction {k : ℕ} (hk3 : 3 ≤ k) (S : CircleTerminals k)
     (T : CircleSteinerTree S) (hFull : T.IsFull) (hPlanar : T.IsPlanar)
     (i : Fin k) (j₀ : Fin T.nSteiner) (hCherry : IsConsecCherry T i j₀)

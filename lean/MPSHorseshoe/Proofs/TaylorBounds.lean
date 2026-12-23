@@ -10,7 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
-public import MPSHorseshoe.Defs.SteinerEngine
+public import MPSHorseshoe.Defs.Auxiliary
 
 /-!
 # Certified High-Order Taylor Bounds and `Fmaster` / `psi0` / `bSuper` / `uCap` Enclosures
@@ -262,7 +262,7 @@ lemma Fmaster_set_nonempty (ψ : ℝ) :
       (∀ t ∈ Set.Icc (0 : ℝ) (3 / 10 : ℝ), g1Func t ≤ a * t + b) ∧
       (∀ t : ℝ, 0 ≤ t → Phi0Func t ≤ a * t + b) ∧
       a * ψ + b = y}.Nonempty := by
-  -- Majorant `a = 2, b = 1`: on `[0, 0.30]`, `g1Func t ≤ 2t ≤ 2t + 1`; on `[0, ∞)`, `Phi0Func t ≤ 2t + 1`!
+  -- Majorant `a = 2, b = 1`: on `[0, 0.30]`, `g1Func t ≤ 2t ≤ 2t + 1`; on `[0, ∞)`, `Phi0Func t ≤ 2t + 1`.
   refine ⟨2 * ψ + 1, 2, 1, ?_, ?_, rfl⟩
   · intro t ht
     unfold g1Func
@@ -324,7 +324,7 @@ lemma Fmaster_le_bSuper_add {t : ℝ} (ht : 0 ≤ t) :
     unfold Phi0Func
     split_ifs with h
     · -- On `[0, psi0]`, `2u - (sec u - 1) ≤ bSuper + u ↔ u - (sec u - 1) ≤ psi0 - (sec psi0 - 1)`.
-      -- Derivative of `u - (sec u - 1)` is `1 - sin u / cos² u ≥ 0` on `[0, psi0]` since `sin psi0 = (√5 - 1)/2` solves `sin = cos²`!
+      -- Derivative of `u - (sec u - 1)` is `1 - sin u / cos² u ≥ 0` on `[0, psi0]` since `sin psi0 = (√5 - 1)/2` solves `sin = cos²`.
       have hf : u - (1 / Real.cos u - 1) ≤ bSuper := by
         unfold bSuper
         rcases eq_or_lt_of_le h with rfl | hlt

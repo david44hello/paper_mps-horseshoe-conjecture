@@ -1,31 +1,33 @@
-# Audit Notes
+# Notes on scope
 
-## 1. Frozen Paper Reference
+## Results of others
 
-- **Title:** *The Miranda--Paolini--Stepanov (2006) Horseshoe Conjecture Is True*
-- **Text version:** `v1.10` (37 pages: 21-page focused main paper + Appendices A--C, Zenodo `10.5281/zenodo.24907226`, concept DOI `10.5281/zenodo.24907225`)
-- **Frozen PDF MD5:** `755d01138578eee7a8437e7cac25ec3a`
-- **Frozen TeX MD5:** `54ba2296e4f0759c57072fe0deef0985`
-- **Public repository:** `https://github.com/david44hello/paper_mps-horseshoe-conjecture`
+The library declares no axiom, and no published theorem stands as a hypothesis. The paper cites the existence of minimizers, the arcwise connectedness of continua of finite length and the structure of Steiner minimal trees. The Lean proof does not use them. It proves what it needs for finite covers and for shortest networks, and existence in Theorem 1.1 is a result.
 
-## 2. Claim Coverage Summary
+## Change against the earlier versions
 
-`CLAIM_MAP.tsv` lists 32 rows (29 numbered paper results + 3 unmapped Section 9 open problems/remarks):
+The versions of this folder at the tags `v2.00` to `v3` had nine statements as inputs of theorems (`PlanarContinuumH1`, `PlanarJordanTopology`, `MDMExistenceAndSMT` in the file `Defs/ExternalInputs.lean`). A later check found that two of them were false as written, that one contained what Theorem 8.2 says, and that one was true for every set and so said nothing. So the theorems that used them were not proved. This concerned the Lean files, not the proof in the paper. The file is gone. The steps of the paper behind the nine statements are proved here or are not needed any more, and the statements of the 29 results were compared with the paper anew.
 
-- **16 rows `proved` (100% unconditional):** `prop_2_1_outer_disk`, `lem_2_2_calibrations`, `lem_4_1_nonfull_split`, `thm_4_3_Fmaster_admissible`, `thm_5_1_end_reduction`, `thm_5_2_R_elim`, `thm_5_3_lambda_star_props`, `thm_5_4_single_attach`, `thm_6_5_forest_bijection`, `thm_8_1_steiner_surplus`, `lem_B_1_M_dual`, `lem_B_2_M_half_pi`, `thm_B_3_outside_B`, `cor_B_4_halfplane_limit`, `lem_B_5_lambda_dual`, `cor_B_6_uncapped_sep`. Proved strictly from Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external hypotheses.
-- **4 rows `proved` (100% unconditional primary parts + named-`Prop` extensions):** `thm_4_2_master_engine` (Part 1 unconditional for all minimal planar Euclidean Steiner trees on $S^1$; Part 2 continuum extension given `MDMExistenceAndSMT`), `thm_5_5_multi_attach` (Parts 1--2 unconditional for Pairings 1--2; Part 3 full 3-pairing separation given `PlanarJordanTopology`), `lem_5_6_lambda_loose` (Parts 1--4 unconditional; Part 5 full 3-pairing given `PlanarJordanTopology`), `lem_6_1_pockets` (Part 1 unconditional compactness and connectedness of `coveredArc R C`; Part 2 pocket exclusion given `PlanarJordanTopology`).
-- **9 rows `proved` (explicit named `Prop` bridges from `MPSHorseshoe/Defs/ExternalInputs.lean`):** `thm_3_1_exterior_rigidity`, `lem_B_7_pairing3`, `lem_6_2_no_two_comp`, `thm_6_3_forest_reduction`, `thm_6_4_annulus_order`, `thm_7_1_chord_only`, `thm_8_2_completion`, `thm_1_1_main`, `cor_1_2_opaque`. Zero custom axioms; every analytic bound, calibration, $R$-elimination step, Melzak--Ptolemy contraction, gap bijection, chord-excess lower bound, and quantitative $+0.00020$ closure is proved constructively in Lean.
-- **3 rows `NOT COUNTED`:** Conjecture 9.1, Open Problem 9.2, and the Section 9 numerical-slack remark.
+## Where a Lean statement differs from the printed one
 
-## 3. Standalone Palomar Challenge (`RegistryChallenge.lean` / `RegistrySolution.lean`)
+1. **Theorem 1.1** also says that the horseshoe is a minimizer. So a minimizer exists.
+2. **Theorem 3.1, Lemma 6.2 and Theorem 6.3 (1)** are for sets of finite length. For infinite length there is nothing to show.
+3. **Lemma 4.1** is for every tree with the local conditions `IsMinimalPlanar`, not only for a shortest tree. The paper supposes that the tree is split at a terminal. Lean asks for degree two at this terminal and derives the splitting. Inside the disk a shortest tree has at most two edges at a terminal, so the two smaller trees are the two branches there. **Theorem 8.1** is for every planar full tree. Both cover the trees of the paper.
+4. **Theorem 4.2** is for every compact connected set that contains the points, also for infinite length. The points are at least two different points of the unit circle.
+5. **Theorems 5.1 and 5.5, Lemmas 5.6 and B.7** are for compact connected sets of finite length in the cover, with the length in its path metric. The angular reach to a half-plane is at most $\pi$, as in the paper. Lemma B.7 is for sets of every type, not only for the crossing type. It also says that the smaller tree is a shortest one inside the given set, and that no compact connected proper subset of it contains its four ends.
+6. **Lemma 6.2** is a strict length bound: such a covering set is longer than the horseshoe. It names the two outer sets and the connected set between them. The angle enters through the distance of the two points.
+7. **Theorem 6.3** has two parts. Part (1) is the construction, for every compact connected covering set of finite length in the closed disk, without minimality. Part (2) is the printed case of a minimizer with a point in the inner disk. By Theorem 8.2 there is no such minimizer, and Lean proves part (2) from that. The proof of Theorem 8.2 uses only the construction.
+8. **Theorem 6.4** is for every finite forest with at least two outer parts. The theorem provides the attachment hulls, the transition angles and the lifts of the outer parts to the cover. The numbering puts a largest gap last.
+9. **Theorem 6.5** does not ask that the trees do not cross.
+10. **Theorem 7.1** has three parts. Parts (1) and (2) are for every finite forest whose trees are chords. Part (3) is the printed case of a minimizer with a point in the inner disk. As in Theorem 6.3 there is no such minimizer, and Lean proves part (3) from that.
 
-`lean/RegistryChallenge.lean` (265 lines, pure term-mode, `0` `:= by`, `0` `ExternalInputs`, Mathlib-only imports) states five 100%-unconditional core theorems of the paper (`thm_4_3_Fmaster_admissible`, `thm_5_2_R_elim`, `thm_5_3_lambda_star_props`, `thm_5_4_single_attach`, `thm_8_1_steiner_surplus`), paired with zero-hole proofs in `lean/RegistrySolution.lean` and configured in `lean/comparator.json`.
+## The definitions
 
-## 4. Statement-Fidelity & Hygiene Notes
+- `IsMinimalPlanar` and `IsFull` are local conditions. They do not say that a tree is shortest.
+- `FiniteForest` allows one outer part and no tree. This case occurs when one part covers the circle alone.
+- `Lend`, `Mfunc` and the distances to the disks and half-planes are infima, as in the paper. They are infima of nonempty sets of non-negative numbers.
+- `Fmaster` is the infimum of the affine functions above the two branches, on $[0, \infty)$. Theorem 4.3 proves that it is the least concave majorant.
+- `H1Real` and `.toReal` turn the length into a real number, with the value 0 for infinite length. Every statement that uses them for a given set asks for finite length, or it speaks about a minimizer or a finite forest, where the length is finite.
+- Quotients, roots and inverse functions have Lean's default values outside their range. In the statements $R > r > 0$ or $R > 1$ and the conditions on the angles exclude these cases.
 
-- **Lean version & module mode:** Lean `v4.35.0` / Mathlib `v4.35.0`, `module` mode on every `.lean` file, targeted `Mathlib.*` imports only (zero bare `import Mathlib`), `autoImplicit = false`, `relaxedAutoImplicit = false`.
-- **Zero custom axioms / zero `native_decide`:** All 29 declarations in `MPSHorseshoe` and all 5 declarations in `MPSHorseshoeRegistry` depend solely on `{propext, Classical.choice, Quot.sound}`. Every numerical inequality (Taylor bounds, 6-row deficit certification, Melzak--Ptolemy barrier comparisons, and multi-attachment polynomial certificates) is proved via kernel-checked rational arithmetic (`norm_num`, `ring`, `linarith`, `nlinarith`).
-- **Real Mathlib Hausdorff measure:** `H1 S := MeasureTheory.Measure.hausdorffMeasure (1 : ℝ) S` on `ℂ`; Proposition 2.1 (`prop_2_1_outer_disk`) proves outer-disk containment unconditionally via 1-Lipschitz nearest-point projection and strict $R/R_1$-Lipschitz radial contraction on $\mathcal{H}^1$.
-- **Minimal non-tautological `ExternalInputs.lean`:** Contains 9 minimal explicit project-specific `Prop` bridge fields grouped into `PlanarContinuumH1` (2 fields: rectifiability, arcwise connectivity, 1D coarea, and local-isometry lift), `PlanarJordanTopology` (4 fields: planar Jordan cross-cut separation), and `MDMExistenceAndSMT` (3 fields: Blaschke/Gołąb MDM existence, Šura-Bura finite-forest approximation, and finite Euclidean SMT $120^\circ$ decomposition). Zero analytic inequalities or main-theorem conclusions are pre-baked into `ExternalInputs.lean`.
-
-Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `../LICENSE`.

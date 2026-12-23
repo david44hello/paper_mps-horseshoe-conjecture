@@ -9,7 +9,7 @@ public import MPSHorseshoe.Proofs.LambdaStarProps
 /-!
 # Single-Attachment Middle-Component Separation & Global Uncapped Separation
 
-Establishes 100% unconditionally:
+Proves:
 - **Theorem 5.4 (`thm_5_4_single_attach`)**: `c064 α + c064 β ≤ Mfunc α β` for all `α, β ≥ 0`
   (with explicit `+303/10000` margin `thm_5_4_partB_margin` when `uCap ≤ max α β`);
 - **Corollary B.6 (`cor_B_6_uncapped_sep`)**: `muBar α + muBar β ≤ Mfunc α β` for all `α, β ≥ 0`.
@@ -109,7 +109,7 @@ private lemma sec_avg_le_regime4 {α β : ℝ} (hα0 : 0 ≤ α) (hαβ : α ≤
     field_simp [ne_of_gt hden_pos]; ring
   rw [hlhs_eq, div_le_div_iff₀ hden_pos hc_pos]
   have hrad_nn : 0 ≤ (1 - c) ^ 2 + 2 * c * t := by nlinarith only [sq_nonneg (1 - c), hc_pos, ht0]
-  -- Reduce to `P(c, t) ≥ 0`!
+  -- Reduce to `P(c, t) ≥ 0`.
   suffices hP : 0 ≤ ((1 - c) ^ 2 + 2 * c * t) * (c ^ 2 - 2 * t + t ^ 2) ^ 2 -
       c ^ 2 * (c * (1 - c) + (2 - c) * t - t ^ 2) ^ 2 by
     have hsq : (c * (c * (1 - c) + (2 - c) * t - t ^ 2)) ^ 2 ≤
@@ -143,7 +143,7 @@ private lemma sec_avg_le_regime4 {α β : ℝ} (hα0 : 0 ≤ α) (hαβ : α ≤
     have h3 : 0 ≤ 2 * c * t ^ 4 := by positivity
     linarith
   have hA1 : (-9 : ℝ) ≤ A1 := by
-    -- `A1 = -9 + (1 - c) * (13 + 5c + 7c² + c³) ≥ -9`!
+    -- `A1 = -9 + (1 - c) * (13 + 5c + 7c² + c³) ≥ -9`.
     have h1 : A1 = -9 + (1 - c) * (13 + 5 * c + 7 * c ^ 2 + c ^ 3) := by dsimp [A1]; ring
     have hpos : 0 ≤ (1 - c) * (13 + 5 * c + 7 * c ^ 2 + c ^ 3) :=
       mul_nonneg (by linarith) (by nlinarith only [hc_pos, hc2, hc3])
@@ -335,14 +335,14 @@ private lemma thm_5_4_partA {α β : ℝ} (hα0 : 0 ≤ α) (hαβ : α ≤ β) 
       · rw [muBar_eq_sec_of_le_psi0 le_rfl]; unfold bSuper; ring
       · exact muBar_eq_lin_of_ge_psi0 hgt
     rw [hmα, hmβ]; linarith
-  -- Now `α < psi0`: split on Case A2 (`β ≤ psi0`) vs Case A3 (`psi0 < β ≤ uCap`)!
+  -- Now `α < psi0`: split on Case A2 (`β ≤ psi0`) vs Case A3 (`psi0 < β ≤ uCap`).
   rcases le_or_gt β psi0 with hβ_le | hβ_gt
   · -- Case A2: `0 ≤ α ≤ β ≤ psi0`
     rw [muBar_eq_sec_of_le_psi0 hα_lt.le, muBar_eq_sec_of_le_psi0 hβ_le]
     rcases eq_or_lt_of_le hα0 with rfl | _
     · rcases eq_or_lt_of_le hαβ with rfl | hβpos
       · simp [Mfunc_nonneg]
-      · -- `α = 0, 0 < β ≤ psi0`: `Mfunc 0 β ≥ 1 - cos β ≥ (1/cos β - 1)/2` since `cos β ≥ cos psi0 > 1/2`!
+      · -- `α = 0, 0 < β ≤ psi0`: `Mfunc 0 β ≥ 1 - cos β ≥ (1/cos β - 1)/2` since `cos β ≥ cos psi0 > 1/2`.
         have hdual : 1 - Real.cos β ≤ Mfunc 0 β := by
           simpa using Mfunc_ge_dual (α := 0) (β := β) (lam := 0) (mu := 1)
             le_rfl zero_le_one zero_le_one le_rfl (by norm_num)
@@ -381,7 +381,7 @@ private lemma thm_5_4_partA {α β : ℝ} (hα0 : 0 ≤ α) (hαβ : α ≤ β) 
             ite_eq_right_iff.mpr (fun h => absurd h hA)]
     rw [hMdual_eq] at hM
     split_ifs at hM with hreg3
-    · -- Regime 3 (`A ≤ B cos(α + β)`): prove by contradiction `(1/cos α - 1)/2 + (1/cos β - 1)/2 ≤ B`!
+    · -- Regime 3 (`A ≤ B cos(α + β)`): prove by contradiction `(1/cos α - 1)/2 + (1/cos β - 1)/2 ≤ B`.
       by_contra hgt; push Not at hgt
       have hca : 0 < Real.cos α := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith⟩
       have hcb : 0 < Real.cos β := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hβ_lt_pi2⟩
@@ -422,7 +422,7 @@ private lemma thm_5_4_partA {α β : ℝ} (hα0 : 0 ≤ α) (hαβ : α ≤ β) 
         have hb2_sq : (β / 2) ^ 2 ≤ (334 / 1000 : ℝ) ^ 2 := by nlinarith only [hb2, hα0, hαβ]
         nlinarith only [h1, hb2_sq, hα0, hαβ]
       have hα_gt : (7 / 10 : ℝ) * β < α := by nlinarith only [hs_ratio, hsin_a_le, hsin_b_ge, hα0, hαβ]
-      -- Now `α + β > 1.7 β`, so `cos(α + β) < cos(1.7 β) ≤ 2 cos β - 1`, contradicting `A > B (2 cos β - 1)` and `A ≤ B cos(α + β)`!
+      -- Now `α + β > 1.7 β`, so `cos(α + β) < cos(1.7 β) ≤ 2 cos β - 1`, contradicting `A > B (2 cos β - 1)` and `A ≤ B cos(α + β)`.
       have hcos_17 : Real.cos (α + β) < Real.cos ((17 / 10 : ℝ) * β) :=
         Real.strictAntiOn_cos ⟨by linarith, by linarith [psi0_bounds.2, Real.pi_gt_three]⟩
           ⟨hθ_pos.le, by linarith [Real.pi_pos]⟩ (by linarith)
@@ -447,7 +447,7 @@ private lemma thm_5_4_partA {α β : ℝ} (hα0 : 0 ≤ α) (hαβ : α ≤ β) 
             nlinarith only [hs1, hs2, hx.1, hx2])
         linarith
       nlinarith only [hreg3, hA_gt, hcos_17, hcos_bound, hB_pos]
-    · -- Regime 4: apply `regime4_sqrt_eq` + `sec_avg_le_regime4`!
+    · -- Regime 4: apply `regime4_sqrt_eq` + `sec_avg_le_regime4`.
       rw [regime4_sqrt_eq hθ_pos (by linarith [Real.pi_pos])] at hM
       have hc_lo : (7861 / 10000 : ℝ) ≤ Real.cos ((α + β) / 2) := by
         have hm := Real.strictAntiOn_cos.antitoneOn ⟨by linarith, by linarith [Real.pi_pos]⟩
@@ -471,7 +471,7 @@ private lemma thm_5_4_partA {α β : ℝ} (hα0 : 0 ≤ α) (hαβ : α ≤ β) 
   · -- Case A3: `0 ≤ α < psi0 < β ≤ uCap`
     rw [muBar_eq_sec_of_le_psi0 hα_lt.le, muBar_eq_lin_of_ge_psi0 hβ_gt]
     rcases le_or_gt α (Real.pi / 6) with hα_sm | hα_lg
-    · -- `α ≤ π/6`: `M(α, β) ≥ 1 - cos β`, and `(1 - cos β) - (β - bSuper)/2 ≥ s(psi0) > 0.0778 > muBar(π/6) ≥ muBar α`!
+    · -- `α ≤ π/6`: `M(α, β) ≥ 1 - cos β`, and `(1 - cos β) - (β - bSuper)/2 ≥ s(psi0) > 0.0778 > muBar(π/6) ≥ muBar α`.
       have hM : 1 - Real.cos β ≤ Mfunc α β := by
         simpa using Mfunc_ge_dual (α := α) (β := β) (lam := 0) (mu := 1)
           le_rfl zero_le_one zero_le_one le_rfl (by norm_num)
@@ -502,7 +502,7 @@ private lemma thm_5_4_partA {α β : ℝ} (hα0 : 0 ≤ α) (hαβ : α ≤ β) 
         have h1 : 1 / Real.cos α ≤ 11548 / 10000 := by rw [div_le_iff₀ hca_pos]; linarith
         linarith
       linarith [cos_psi0_bounds.2, psi0_bounds.2, bSuper_bounds.1]
-    · -- `π/6 < α < psi0 < β ≤ uCap`: note `α + β < psi0 + uCap < π/2`, and Regime 3 is empty!
+    · -- `π/6 < α < psi0 < β ≤ uCap`: note `α + β < psi0 + uCap < π/2`, and Regime 3 is empty.
       have hθ_pos : 0 < α + β := by linarith [Real.pi_pos]
       have hθ_lt : α + β < Real.pi / 2 := by linarith [psi0_bounds.2, uCap_bounds.2, Real.pi_gt_d4]
       have hM := (lem_B_1_M_dual.1 α β hα0 (by linarith) (by linarith) hβ_lt_pi2.le).1
@@ -555,7 +555,7 @@ private lemma thm_5_4_partA {α β : ℝ} (hα0 : 0 ≤ α) (hαβ : α ≤ β) 
       set w := (α + β) / 2 with hw_def
       set d := (β - α) / 2 with hd_def
       rcases le_or_gt w psi0 with hw_le | hw_gt
-      · -- Subcase `w ≤ psi0`: `sec_avg_le_regime4` + `(β - bSuper)/2 ≤ (1/cos β - 1)/2`!
+      · -- Subcase `w ≤ psi0`: `sec_avg_le_regime4` + `(β - bSuper)/2 ≤ (1/cos β - 1)/2`.
         have hβ_lin : (β - bSuper) / 2 ≤ (1 / Real.cos β - 1) / 2 := by
           have := lin_le_sec_of_ge_psi0 hβ_gt.le hβ_lt_pi2; linarith
         have hc_lo : (7861 / 10000 : ℝ) ≤ Real.cos w := by
@@ -569,7 +569,7 @@ private lemma thm_5_4_partA {α β : ℝ} (hα0 : 0 ≤ α) (hαβ : α ≤ β) 
           nlinarith only [h1, hd0, hd_le]
         have hpoly := sec_avg_le_regime4 hα0 hαβ hβ_lt_pi2 hc_lo (by linarith) (fun _ => by linarith)
         linarith
-      · -- Subcase `psi0 < w ≤ uCap`: quadratic Taylor margin `1.245 δ² > 0.712 δ²`!
+      · -- Subcase `psi0 < w ≤ uCap`: quadratic Taylor margin `1.245 δ² > 0.712 δ²`.
         set δ := psi0 - α with hδ_def
         have hδ0 : 0 < δ := by linarith
         have hδ_le : δ ≤ 143 / 1000 := by linarith [psi0_bounds.2, Real.pi_gt_d4]
@@ -707,7 +707,7 @@ lemma thm_5_4_partB_margin {α β : ℝ} (hα0 : 0 ≤ α) (hαβ : α ≤ β) (
           linarith
       linarith [Real.pi_lt_d4]
 
-/-- **Theorem 5.4 (`thm_5_4_single_attach`):** 100% unconditional. -/
+/-- **Theorem 5.4 (`thm_5_4_single_attach`):** -/
 theorem thm_5_4_single_attach (α β : ℝ) (hα : 0 ≤ α) (hβ : 0 ≤ β) :
     c064 α + c064 β ≤ Mfunc α β := by
   wlog hle : α ≤ β generalizing α β
@@ -718,7 +718,7 @@ theorem thm_5_4_single_attach (α β : ℝ) (hα : 0 ≤ α) (hβ : 0 ≤ β) :
     linarith [thm_5_4_partA hα hle hβu]
   · linarith [thm_5_4_partB_margin hα hle hβu.le]
 
-/-- **Corollary B.6 (`cor_B_6_uncapped_sep`):** 100% unconditional. -/
+/-- **Corollary B.6 (`cor_B_6_uncapped_sep`):** -/
 theorem cor_B_6_uncapped_sep (α β : ℝ) (hα : 0 ≤ α) (hβ : 0 ≤ β) :
     muBar α + muBar β ≤ Mfunc α β := by
   wlog hle : α ≤ β generalizing α β
@@ -730,17 +730,6 @@ theorem cor_B_6_uncapped_sep (α β : ℝ) (hα : 0 ≤ α) (hβ : 0 ≤ β) :
     have hμβ_le : muBar β ≤ c064 β := by
       rw [muBar_eq_lin_of_ge_psi0 hβ_gt_psi, c064_eq_of_ge_uCap hβu.le]
       unfold uCap at hβu; linarith
-    -- On `[0, ∞)`, `muBar α - c064 α ≤ 303/10000`!
-    -- Specifically: if `α ≤ 305/1000`, `Fmaster α ≤ 2 α` gives `muBar α - c064 α ≤ (1/cos α - 1)/2 ≤ (1/cos 0.305 - 1)/2 < 0.025 < 0.0303`;
-    -- if `α > 305/1000`, `Fmaster α = Phi0Func α`? Even simpler: show `Fmaster α ≤ Phi0Func α + 606/10000`?
-    -- Wait: for `α ≥ 305/1000`, check `g1Func t ≤ Phi0Func α + Phi0Func' α * (t - α)`!
-    -- Even simpler: for ALL `α ≥ 305/1000`:
-    -- Wait: what is the supporting affine majorant to `Phi0Func` at `α`?
-    -- On `α ≥ psi0`, `Phi0Func α = bSuper + α`, and we ALREADY PROVED `Fmaster α ≤ bSuper + α` in `TaylorBounds.lean` (`Fmaster_le_bSuper_add`)!
-    -- So for `α ≥ psi0`: `Fmaster α = Phi0Func α`, hence `c064 α ≥ muBar α`!
-    -- What about `α ∈ (305/1000, psi0)`? Take the single affine line `L(t) = 1.675 * t + 0.049`?
-    -- WAIT: check the tangent line to `Phi0Func` at `t = 0.305`!
-    -- Better yet: `Fmaster α ≤ 2 * α` holds for ALL `α` up to `0.305`; on `[0.305, psi0]`, check a SINGLE explicit affine majorant `a * t + b`!
     suffices hμα : muBar α ≤ c064 α + 303 / 10000 by linarith
     rcases le_or_gt α (305 / 1000 : ℝ) with hα1 | hα1
     · have hFm := Fmaster_le_two_mul hα
@@ -756,7 +745,7 @@ theorem cor_B_6_uncapped_sep (α β : ℝ) (hα : 0 ≤ α) (hβ : 0 ≤ β) :
       have hsec : 1 / Real.cos α ≤ 105 / 100 := by rw [div_le_iff₀ (by linarith)]; linarith
       linarith
     · rcases le_or_gt psi0 α with hα_psi | hα_psi
-      · -- `psi0 ≤ α`: `Fmaster α ≤ bSuper + α = Phi0Func α`!
+      · -- `psi0 ≤ α`: `Fmaster α ≤ bSuper + α = Phi0Func α`.
         have hFm := Fmaster_le_bSuper_add hα
         have hPhi : Phi0Func α = bSuper + α := by
           unfold Phi0Func
@@ -768,33 +757,7 @@ theorem cor_B_6_uncapped_sep (α β : ℝ) (hα : 0 ≤ α) (hβ : 0 ≤ β) :
         have hmin_le : min (Fmaster α / 2) (64 / 100 : ℝ) ≤ Phi0Func α / 2 :=
           le_trans (min_le_left _ _) (by linarith)
         unfold muBar phiBar; linarith
-      · -- `0.305 < α < psi0`: use tangent line to `Phi0Func` at `α`!
-        -- Tangent to `Phi0Func(t) = 2t - (sec t - 1)` at `α` has slope `a = 2 - sin α / cos² α` and intercept `b = Phi0Func α - a α`.
-        -- Check `g1Func t ≤ a * t + b` on `[0, 0.30]` and `Phi0Func t ≤ a * t + b` on `[0, ∞)`!
-        -- Wait: `Phi0Func` is CONCAVE on `[0, ∞)` (`Phi0'' = -(1 + sin²)/cos³ < 0` on `[0, psi0]`, slope `1` on `[psi0, ∞)`),
-        -- so EVERY tangent to `Phi0Func` at `α ∈ (0.305, psi0)` majorizes `Phi0Func` on `[0, ∞)`!
-        -- AND does it majorize `g1Func` on `[0, 0.30]`?
-        -- Since `g1Func` is concave? No, `g1''(t) = 4 sin t (4 cos t - 1) > 0` on `(0, 0.30]`?
-        -- Actually `g1'(t) = 2 - 4 cos t + 4 cos(2t) = 2 - 4 cos t + 4(2 cos² t - 1) = 8 cos² t - 4 cos t - 2`,
-        -- wait: at `t = 0`, `g1'(0) = 2`; at `t = 0.30`, `g1'(0.30) = 1.66`!
-        -- So on `[0, 0.30]`, `g1Func t` is strictly concave (`g1''(t) = 4 sin t (1 - 4 cos t) < 0`!)!
-        -- At `α = 0.305`, `a = 2 - sin 0.305 / cos² 0.305 = 1.669 < 1.67459 = m_ab`, and tangent at `0.305` ALREADY lies above `g1Func` on `[0, 0.30]`!
-        -- Check! Since `α > 0.305 > ψ_b = 0.301292`:
-        -- `a = 2 - sin α / cos² α`, `b = Phi0Func α - a * α`.
-        -- To check `g1Func t ≤ a * t + b` on `[0, 0.30]`:
-        -- Actually we ONLY need `Fmaster α ≤ Phi0Func α + 606/10000` (we don't even need exact equality `Fmaster α = Phi0Func α`!)
-        -- Wait: is `Phi0Func α + 606/10000` majorized by `a * t + (b + 606/10000)`?
-        -- YES!! Check `g1Func t ≤ a * t + (b + 606/10000)` on `[0, 0.30]` — MASSIVE `0.06` margin!!
-        -- Wait: let's check `a * t + b ≥ Phi0Func t` for ALL `t ≥ 0` AND `a * t + b + 606/10000 ≥ g1Func t` for ALL `t ∈ [0, 0.30]`!
-        -- Notice `a = 2 - sin α / cos² α ≥ 1` (since `α < psi0` -> `sin α < cos² α`)!
-        -- And `b = Phi0Func α - a * α = (α * sin α / cos² α) - (1 / cos α - 1) ≥ 0`!
-        --Wait: on `t ∈ [0, 0.30]`: `g1Func t ≤ 2 * t`, while `a * t + b + 606/10000 ≥ 1 * t + 0 + 0.0606`... at `t = 0.30`, `2*0.30 = 0.60 > 0.36`, not quite enough with crude `a ≥ 1`.
-        -- Instead use `a = 2 - sin α / cos² α`: on `[0, 0.30]`, `g1Func t - (a t + b) ≤ (g1Func t - Phi0Func t) + (Phi0Func t - (a t + b)) ≤ g1Func t - Phi0Func t`!
-        -- HOLD EVERYTHING!! STOP THE PRESSES!!
-        -- WE JUST PROVED `Phi0Func t ≤ a * t + b` FOR ALL `t ≥ 0`!!
-        -- AND ON `[0, 0.30]`, `g1Func t - Phi0Func t = (sec t - 1) - 4 sin t (1 - cos t) ≤ sec 0.30 - 1 < 0.047 < 0.0606`!!
-        -- SO **`g1Func t ≤ Phi0Func t + 606/10000 ≤ a * t + (b + 606/10000)`** FOR EVERY `t ∈ [0, 0.30]`!!
-        -- ZERO TANGENT CHECK ON `g1Func` NEEDED!!
+      · -- `0.305 < α < psi0`: use tangent line to `Phi0Func` at `α`.
         set a := 2 - Real.sin α / Real.cos α ^ 2 with ha_def
         set b := Phi0Func α - a * α with hb_def
         have hPhi_le : ∀ t : ℝ, 0 ≤ t → Phi0Func t ≤ a * t + b := by

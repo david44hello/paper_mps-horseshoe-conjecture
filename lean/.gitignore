@@ -1,9 +1,3 @@
-/.lake/
+.lake/
 __pycache__/
-*.pyc
 *.log
-*.olean
-*.olean.*
-*.ilean
-*.ir
-.lean_team.lock

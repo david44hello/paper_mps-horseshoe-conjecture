@@ -9,7 +9,7 @@ public import MPSHorseshoe.Proofs.EndRElim
 /-!
 # Properties of `Λ_*(v)`, Uniform Strictness, and Certified 6-Row `ℬ(R)` Deficit Bound
 
-Proves 100% unconditionally **Theorem 5.3 (`thm_5_3_lambda_star_props`)**:
+Proves **Theorem 5.3 (`thm_5_3_lambda_star_props`)**:
 1. Exactness `LambdaStar v = v + 1 - π/2 = LambdaTilde v` on `[π/2, π]`;
 2. Exactness `LambdaStar v = 1 - cos v = LambdaTilde v` on `[3π/8, π/2]`;
 3. Explicit uniform strict margin `0 < etaEnd v ≤ LambdaStar v - (v - sin v)` and
@@ -968,7 +968,7 @@ private lemma thm_5_3_part4_bound (v : ℝ) (hv0 : 0 ≤ v) (hvpi : v ≤ Real.p
   · exact row5_cert hv6 hv7
   exact row6_cert hv7 hv_lt
 
-/-- **Theorem 5.3 (`thm_5_3_lambda_star_props`):** 100% unconditional. -/
+/-- **Theorem 5.3 (`thm_5_3_lambda_star_props`):** -/
 theorem thm_5_3_lambda_star_props :
     (∀ v : ℝ, Real.pi / 2 ≤ v → v ≤ Real.pi →
       LambdaStar v = v + 1 - Real.pi / 2 ∧ LambdaStar v = LambdaTilde v) ∧

@@ -11,7 +11,7 @@ public import MPSHorseshoe.Proofs.TaylorBounds
 # Appendix B Dual Bounds: Lemma B.1 and Lemma B.2
 
 Establishes the universal half-plane and `M(α, β)` toolkit on `Ω̃_1 = [1, ∞) × ℝ` and
-proves 100% unconditionally:
+proves:
 - `distHalfPlaneExt_ge_linear`, `Mfunc_ge_dual`, `Mfunc_symm`, `distHalfPlaneExt_real_axis_ge`;
 - **Lemma B.1 (`lem_B_1_M_dual`)**: Four-regime Cauchy–Schwarz dual lower bound `Mdual α β ≤ Mfunc α β`,
   midpoint secant bound `1 / cos ((α + β)/2) - 1 ≤ Mfunc α β`, and `c064 u ≤ LambdaTilde u`;
@@ -97,7 +97,7 @@ lemma distHalfPlaneExt_triangle {θ : ℝ} {X Y : ℝ × ℝ}
     dsimp only; unfold distHalfPlaneExt distExtSet at h1; linarith
   linarith
 
-/-- Global linear half-plane lower bound: for ALL `X ∈ Ω̃_1` and ALL `θ : ℝ`,
+/-- Global linear half-plane lower bound: for all `X ∈ Ω̃_1` and all `θ : ℝ`,
     `1 - X.1 * cos(X.2 - θ) ≤ distHalfPlaneExt θ X`. -/
 lemma distHalfPlaneExt_ge_linear {θ : ℝ} {X : ℝ × ℝ} (hX : InOtildeOne X) :
     1 - X.1 * Real.cos (X.2 - θ) ≤ distHalfPlaneExt θ X := by
@@ -120,7 +120,7 @@ lemma distHalfPlaneExt_ge_linear {θ : ℝ} {X : ℝ × ℝ} (hX : InOtildeOne X
     nlinarith [dist_nonneg (x := projExt X) (y := projExt Q)]
   linarith [hQ.2.2]
 
-/-- Global mirror of Lemma 2.2(3): for ALL `X ∈ Ω̃_1` and ALL `u : ℝ`,
+/-- Global mirror of Lemma 2.2(3): for all `X ∈ Ω̃_1` and all `u : ℝ`,
     `u + X.2 - F1 X.1 + 1 - π/2 ≤ distHalfPlaneExt (-u) X`. -/
 lemma distHalfPlaneExt_neg_cal {u : ℝ} {X : ℝ × ℝ} (hX : InOtildeOne X) :
     u + X.2 - F1 X.1 + 1 - Real.pi / 2 ≤ distHalfPlaneExt (-u) X := by
@@ -181,7 +181,7 @@ lemma Mfunc_symm (u v : ℝ) : Mfunc u v = Mfunc v u := by
       simpa using distHalfPlaneExt_neg (-v) X
     rw [h0, h1, h2]; ring
 
-/-- Universal Cauchy–Schwarz dual bound for `M(α, β)`: valid for ALL `α, β ∈ ℝ` and ALL
+/-- Universal Cauchy–Schwarz dual bound for `M(α, β)`: valid for all `α, β ∈ ℝ` and all
     `(λ, μ) ∈ [0, 1]²` with `λ² + μ² + 2 λ μ cos(α + β) ≤ 1`. -/
 lemma Mfunc_ge_dual {α β lam mu : ℝ}
     (hlam0 : 0 ≤ lam) (hlam1 : lam ≤ 1) (hmu0 : 0 ≤ mu) (hmu1 : mu ≤ 1)
@@ -240,7 +240,7 @@ lemma lem_B_1_part1 {α β : ℝ} (hα0 : 0 ≤ α) (hα : α ≤ Real.pi / 2)
     Mdual α β ≤ Mfunc α β ∧
     ((α + β) / 2 ≤ Real.pi / 3 → 1 / Real.cos ((α + β) / 2) - 1 ≤ Mfunc α β) := by
   constructor
-  · -- WLOG `α ≤ β`, so `A = 1 - cos α ≤ 1 - cos β = B`!
+  · -- WLOG `α ≤ β`, so `A = 1 - cos α ≤ 1 - cos β = B`.
     wlog hle : α ≤ β generalizing α β
     · rw [Mdual_symm, Mfunc_symm]
       exact this hβ0 hβ hα0 hα (le_of_not_ge hle)
@@ -281,7 +281,7 @@ lemma lem_B_1_part1 {α β : ℝ} (hα0 : 0 ≤ α) (hα : α ≤ Real.pi / 2)
       have h := Mfunc_ge_dual (α := α) (β := β) (lam := 0) (mu := 1)
         le_rfl zero_le_one zero_le_one le_rfl (by norm_num)
       linarith
-    · -- Regime 4: unconstrained boundary ellipse maximizer `(λ*, μ*) ∈ [0, 1]²`!
+    · -- Regime 4: unconstrained boundary ellipse maximizer `(λ*, μ*) ∈ [0, 1]²`.
       have hθpos : 0 < θ := lt_of_le_of_ne hθ0 (Ne.symm h0)
       have hθlt : θ < 2 * Real.pi / 3 := lt_of_not_ge h1
       have hsin_pos : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθpos (by linarith [Real.pi_pos])
@@ -322,22 +322,6 @@ lemma lem_B_1_part1 {α β : ℝ} (hα0 : 0 ≤ α) (hα : α ≤ Real.pi / 2)
         nlinarith [Real.cos_le_one θ]
       have hmu1 : mu ≤ 1 := by
         rw [hmu_def, div_le_one hden_pos]
-        -- `B - A cos θ ≤ sin θ * R ↔ (B - A cos θ)² ≤ sin² θ * (A² + B² - 2 A B cos θ)`
-        -- Difference = `sin² θ (A² + B² - 2AB cos θ) - (B - A cos θ)² = A² (sin² θ - cos² θ) + 2AB cos θ (1 - sin² θ) - B² cos² θ`
-        -- Wait: `sin² θ (A² + B² - 2AB cos θ) - (B - A cos θ)² = (A² - B² cos² θ) ...`
-        -- Let's factor cleanly! `sin² θ (A² + B² - 2AB cos θ) - (B - A cos θ)² = A² (1 - 2 cos² θ) + 2 A B cos³ θ - B² cos² θ`
-        -- `= -A² cos(2θ) + 2AB cos³ θ - B² cos² θ`? Wait: check `(B cos θ - A cos(2θ))`!
-        -- `A² (1 - 2 cos² θ) + 2AB cos³ θ - B² cos² θ = (A - B cos θ) * (A - ...)`? NO:
-        -- `(B - A cos θ)² = B² - 2AB cos θ + A² cos² θ`
-        -- `sin² θ (A² + B² - 2AB cos θ) = (1 - cos² θ)(A² + B² - 2AB cos θ)`
-        -- Subtract: `A²(1 - 2 cos² θ) + 2AB cos³ θ - B² cos² θ = -(A cos(2θ) - B cos θ) * ...`?
-        -- WAIT: at `A = B cos θ / cos(2θ)`:
-        -- `B² cos² θ / cos²(2θ) * (-cos(2θ)) + 2 B² cos⁴ θ / cos(2θ) - B² cos² θ`
-        -- `= B² cos² θ / cos(2θ) * (-1 + 2 cos² θ - cos(2θ)) = 0`!!
-        -- YES!! EXACT FACTORIZATION:
-        -- `(1 - cos² θ)(A² + B² - 2AB cos θ) - (B - A cos θ)² = (A - B cos θ) * (-A cos(2θ) + B cos θ)`?
-        -- CHECK: `(A - B cos θ)(-A (2 cos² θ - 1) + B cos θ) = A² (1 - 2 cos² θ) + A B cos θ (1 + 2 cos² θ - 1) - B² cos² θ`
-        -- `= A² (1 - 2 cos² θ) + 2 A B cos³ θ - B² cos² θ`!! EXACT IDENTITY!!
         have hfac : (Real.sin θ * R) ^ 2 - (B - A * Real.cos θ) ^ 2 =
             (A - B * Real.cos θ) * (B * Real.cos θ - A * Real.cos (2 * θ)) := by
           rw [mul_pow, hRsq, Real.cos_two_mul]
@@ -352,7 +336,7 @@ lemma lem_B_1_part1 {α β : ℝ} (hα0 : 0 ≤ α) (hα : α ≤ Real.pi / 2)
           rcases le_or_gt θ (Real.pi / 2) with hle2 | hgt2
           · have hcos0 : 0 ≤ Real.cos θ := Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], hle2⟩
             have h2θ : Real.cos (2 * θ) = 2 * Real.cos θ ^ 2 - 1 := Real.cos_two_mul θ
-            -- `B cos θ - A (2 cos² θ - 1) = (B - A cos θ) cos θ + A (1 - cos² θ) ≥ 0`!
+            -- `B cos θ - A (2 cos² θ - 1) = (B - A cos θ) cos θ + A (1 - cos² θ) ≥ 0`.
             have hpyth := Real.sin_sq_add_cos_sq θ
             rw [h2θ]; nlinarith [sq_nonneg (Real.sin θ)]
           · have : ¬(B * Real.cos θ ≤ A * Real.cos (2 * θ)) := fun hc => h2 ⟨hgt2, hc⟩
@@ -360,7 +344,7 @@ lemma lem_B_1_part1 {α β : ℝ} (hα0 : 0 ≤ α) (hα : α ≤ Real.pi / 2)
         have hsq_le : (B - A * Real.cos θ) ^ 2 ≤ (Real.sin θ * R) ^ 2 := by nlinarith only [hfac, hpos1, hpos2]
         nlinarith only [hsq_le, hden_pos]
       have hlam1 : lam ≤ 1 := by
-        -- Since `A ≤ B` and `1 + cos θ ≥ 0`, `A - B cos θ ≤ B - A cos θ`, so `lam ≤ mu ≤ 1`!
+        -- Since `A ≤ B` and `1 + cos θ ≥ 0`, `A - B cos θ ≤ B - A cos θ`, so `lam ≤ mu ≤ 1`.
         have h1 : A - B * Real.cos θ ≤ B - A * Real.cos θ := by
           have : (B - A * Real.cos θ) - (A - B * Real.cos θ) = (B - A) * (1 + Real.cos θ) := by ring
           nlinarith [Real.neg_one_le_cos θ]
@@ -428,13 +412,13 @@ lemma lem_B_1_part2 {u : ℝ} (hu : 0 ≤ u) : c064 u ≤ LambdaTilde u := by
   · -- `0 ≤ u ≤ π/6`
     rcases le_or_gt u (3 / 10 : ℝ) with h030 | hgt030
     · exact c064_le_g1_half_of_le_030 hu h030
-    · -- `0.30 < u ≤ π/6`: `c064 u ≤ muBar u = (sec u - 1)/2 ≤ 2 sin u (1 - cos u)` since `2 sin(2u) ≥ 1`!
+    · -- `0.30 < u ≤ π/6`: `c064 u ≤ muBar u = (sec u - 1)/2 ≤ 2 sin u (1 - cos u)` since `2 sin(2u) ≥ 1`.
       have hu_psi0 : u ≤ psi0 := by linarith [psi0_bounds.1, Real.pi_lt_d4]
       have hu_uCap : u ≤ uCap := by linarith [uCap_bounds.1, Real.pi_lt_d4]
       have hle1 : c064 u ≤ (1 / Real.cos u - 1) / 2 := by
         rw [← muBar_eq_sec_of_le_psi0 hu_psi0]; exact c064_le_muBar_of_le_uCap hu hu_uCap
       have hc : 0 < Real.cos u := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
-      -- `(1/cos u - 1)/2 ≤ 2 sin u (1 - cos u) ↔ (1 - cos u) ≤ 4 sin u cos u (1 - cos u) ↔ 1 ≤ 2 sin(2u)`!
+      -- `(1/cos u - 1)/2 ≤ 2 sin u (1 - cos u) ↔ (1 - cos u) ≤ 4 sin u cos u (1 - cos u) ↔ 1 ≤ 2 sin(2u)`.
       have h2u_ge : Real.pi / 6 ≤ 2 * u := by linarith [Real.pi_lt_d4]
       have h2u_le : 2 * u ≤ Real.pi / 3 := by linarith
       have hsin2u : (1 / 2 : ℝ) ≤ Real.sin (2 * u) := by
@@ -474,7 +458,7 @@ lemma lem_B_1_part2 {u : ℝ} (hu : 0 ≤ u) : c064 u ≤ LambdaTilde u := by
       rcases le_or_gt u uCap with hle_uCap | hgt_uCap
       · have hle1 : c064 u ≤ (u - bSuper) / 2 := by
           rw [← muBar_eq_lin_of_ge_psi0 hgt_psi0]; exact c064_le_muBar_of_le_uCap hu hle_uCap
-        -- `1 - cos u - (u - bSuper)/2` has derivative `sin u - 1/2 ≥ sin(π/6) - 1/2 = 0` on `[psi0, π/2]`!
+        -- `1 - cos u - (u - bSuper)/2` has derivative `sin u - 1/2 ≥ sin(π/6) - 1/2 = 0` on `[psi0, π/2]`.
         suffices h : (u - bSuper) / 2 ≤ 1 - Real.cos u by linarith
         let f : ℝ → ℝ := fun x => 1 - Real.cos x - (x - bSuper) / 2
         have hf0 : 0 ≤ f psi0 := by
@@ -497,7 +481,7 @@ lemma lem_B_1_part2 {u : ℝ} (hu : 0 ≤ u) : c064 u ≤ LambdaTilde u := by
         rw [eq_div_iff (ne_of_gt (sub_pos.mpr hgt_psi0))] at hslope
         have hfu : 0 ≤ f u := by nlinarith
         dsimp [f] at hfu; linarith
-      · -- `uCap < u ≤ π/2`: `c064 u = u - 0.64`, `1 - cos u - (u - 0.64)` decreases on `[uCap, π/2]` to `1 - π/2 + 0.64 > 0`!
+      · -- `uCap < u ≤ π/2`: `c064 u = u - 0.64`, `1 - cos u - (u - 0.64)` decreases on `[uCap, π/2]` to `1 - π/2 + 0.64 > 0`.
         rw [c064_eq_of_ge_uCap hgt_uCap.le]
         suffices h : 0 ≤ (1 - Real.cos u) - (u - 64 / 100) by linarith
         let f : ℝ → ℝ := fun x => (1 - Real.cos x) - (x - 64 / 100)
@@ -517,12 +501,12 @@ lemma lem_B_1_part2 {u : ℝ} (hu : 0 ≤ u) : c064 u ≤ LambdaTilde u := by
           rw [eq_div_iff (ne_of_gt (sub_pos.mpr hlt))] at hslope
           have hfu : 0 ≤ f u := by nlinarith only [hslope, hder, hlt, hfpi]
           exact hfu
-  · -- `π/2 < u`: `u > uCap`, so `c064 u = u - 0.64 ≤ u + 1 - π/2`!
+  · -- `π/2 < u`: `u > uCap`, so `c064 u = u - 0.64 ≤ u + 1 - π/2`.
     push Not at h2
     rw [c064_eq_of_ge_uCap (by linarith [uCap_bounds.2, Real.pi_gt_three])]
     linarith [Real.pi_lt_d4]
 
-/-- **Lemma B.1 (`lem_B_1_M_dual`):** 100% unconditional. -/
+/-- **Lemma B.1 (`lem_B_1_M_dual`):** -/
 theorem lem_B_1_M_dual :
     (∀ α β : ℝ, 0 ≤ α → α ≤ Real.pi / 2 → 0 ≤ β → β ≤ Real.pi / 2 →
       Mdual α β ≤ Mfunc α β ∧
@@ -563,7 +547,7 @@ lemma distHalfPlaneExt_real_axis_ge {s η : ℝ} (hs : 1 ≤ s) (hη0 : 0 ≤ η
     have hQφ_gt : η < Q.2 := by linarith [(abs_lt.mp hQ.2.1).1]
     have hQφ_pos : 0 < Q.2 := lt_of_le_of_lt hη0 hQφ_gt
     by_cases hwrap : |0 - Q.2| ≤ gammaRad s + gammaRad Q.1
-    · -- Straight chord: project `projExt Q - (s, 0)` onto `e^{i(γ(s) + π/2)}`!
+    · -- Straight chord: project `projExt Q - (s, 0)` onto `e^{i(γ(s) + π/2)}`.
       dsimp only; rw [dExt_eq_norm_sub (X := (s, 0)) (Y := Q) hwrap]
       set γ := gammaRad s with hγ_def
       have hγ0 : 0 ≤ γ := gammaRad_nonneg s
@@ -597,7 +581,7 @@ lemma distHalfPlaneExt_real_axis_ge {s η : ℝ} (hs : 1 ≤ s) (hη0 : 0 ≤ η
         rw [zero_sub, Real.cos_neg, Real.cos_add_pi_div_two, sin_gammaRad hs]
         have hs0 : s ≠ 0 := by linarith
         field_simp
-      -- Cauchy-Schwarz: `⟨projExt Q - projExt (s, 0), e^{i(γ + π/2)}⟩ ≤ ‖projExt (s, 0) - projExt Q‖`!
+      -- Cauchy-Schwarz: `⟨projExt Q - projExt (s, 0), e^{i(γ + π/2)}⟩ ≤ ‖projExt (s, 0) - projExt Q‖`.
       set θu := γ + Real.pi / 2
       set dx := (projExt Q).re - (projExt (s, 0)).re with hdx_def
       set dy := (projExt Q).im - (projExt (s, 0)).im with hdy_def
@@ -615,7 +599,7 @@ lemma distHalfPlaneExt_real_axis_ge {s η : ℝ} (hs : 1 ≤ s) (hη0 : 0 ≤ η
       have htrig := one_add_le_one_add_sin_div_cos hα0 hαlt
       have hF1 : F1 s = √(s ^ 2 - 1) - γ := by unfold F1; rw [hγ_def]; rfl
       linarith
-    · -- Wrapping: `dExt (s, 0) Q = Q.2 + F1 s + F1 Q.1 ≥ F1 s + (1 + η)` via `psiPlus1_le_on_halfPlane`!
+    · -- Wrapping: `dExt (s, 0) Q = Q.2 + F1 s + F1 Q.1 ≥ F1 s + (1 + η)` via `psiPlus1_le_on_halfPlane`.
       dsimp only; rw [dExt_eq_wrap (X := (s, 0)) (Y := Q) (lt_of_not_ge hwrap), zero_sub, abs_neg, abs_of_pos hQφ_pos]
       have hpsi := psiPlus1_le_on_halfPlane hQ
       unfold psiPlus1 at hpsi
@@ -623,7 +607,7 @@ lemma distHalfPlaneExt_real_axis_ge {s η : ℝ} (hs : 1 ≤ s) (hη0 : 0 ≤ η
   refine ⟨?_, hpart2⟩
   rcases le_or_gt (gammaRad s) η with hle | hgt
   · linarith [hpart2 hle, F1_nonneg hs]
-  · -- `η < γ(s) < π/2`, so `1 / cos η < s`, hence `1 + s sin η ≥ 1 + tan η ≥ 1 + η`!
+  · -- `η < γ(s) < π/2`, so `1 / cos η < s`, hence `1 + s sin η ≥ 1 + tan η ≥ 1 + η`.
     have hηlt : η < Real.pi / 2 := lt_trans hgt (gammaRad_lt_half_pi hs)
     have hcη : 0 < Real.cos η := Real.cos_pos_of_mem_Ioo ⟨by linarith, hηlt⟩
     have hcos_lt : Real.cos (gammaRad s) < Real.cos η :=
@@ -655,7 +639,7 @@ lemma distHalfPlaneExt_real_axis_ge {s η : ℝ} (hs : 1 ≤ s) (hη0 : 0 ≤ η
       rw [this]; nlinarith
     linarith
 
-/-- For ANY `X ∈ Ω̃_1` with `X.2 ≤ 0` and `η ∈ [0, π/2]`, `1 + η ≤ distHalfPlaneExt (π/2 + η) X`. -/
+/-- For any `X ∈ Ω̃_1` with `X.2 ≤ 0` and `η ∈ [0, π/2]`, `1 + η ≤ distHalfPlaneExt (π/2 + η) X`. -/
 lemma distHalfPlaneExt_neg_angle_ge {X : ℝ × ℝ} {η : ℝ}
     (hX : InOtildeOne X) (hXφ : X.2 ≤ 0) (hη0 : 0 ≤ η) (hηpi : η ≤ Real.pi / 2) :
     1 + η ≤ distHalfPlaneExt (Real.pi / 2 + η) X := by
@@ -671,15 +655,13 @@ lemma distHalfPlaneExt_neg_angle_ge {X : ℝ × ℝ} {η : ℝ}
     rw [hEq]
     exact le_trans (distHalfPlaneExt_real_axis_ge hX1 hη0 hηpi).1 (distHalfPlaneExt_le_of_mem hX1 hQ)
   · by_cases hwrap : |X.2 - Q.2| ≤ gammaRad X.1 + gammaRad Q.1
-    · -- Straight chord from `X` (`φ < 0`) to `Q` (`φ_Q > 0`): crosses `{y = 0}` at `Z = (s', 0)` with `s' > 1`!
+    · -- Straight chord from `X` (`φ < 0`) to `Q` (`φ_Q > 0`): crosses `{y = 0}` at `Z = (s', 0)` with `s' > 1`.
       dsimp only; rw [dExt_eq_norm_sub (X := X) (Y := Q) hwrap]
       have hdpos : 0 < Q.2 - X.2 := by linarith
       have hdlt : Q.2 - X.2 < Real.pi := by
         have h1 : Q.2 - X.2 ≤ gammaRad X.1 + gammaRad Q.1 := by
           rw [abs_sub_comm, abs_of_pos hdpos] at hwrap; exact hwrap
         linarith [gammaRad_lt_half_pi hX1, gammaRad_lt_half_pi hQ1]
-      -- Find `t ∈ (0, 1)` where `(1-t) X.1 sin X.2 + t Q.1 sin Q.2 = 0`!
-      -- Wait: what if `X.2 ≤ -π`? Impossible since `Q.2 - X.2 < π` and `Q.2 > 0` forces `X.2 > -π`!
       have hX_gt_neg_pi : -Real.pi < X.2 := by linarith
       have hQ_lt_pi : Q.2 < Real.pi := by linarith
       have hsinX : Real.sin X.2 < 0 := by
@@ -687,7 +669,7 @@ lemma distHalfPlaneExt_neg_angle_ge {X : ℝ × ℝ} {η : ℝ}
         rw [Real.sin_neg] at this; linarith
       set θs := X.2 + gammaRad X.1 with hθs_def
       rcases le_or_gt η θs with hge_η | hlt_η
-      · -- Subcase A: `η ≤ X.2 + γ(X.1)` -> `X.1 * cos(η - X.2) ≥ 1`, so linear bound gives `1 + X.1 sin(η - X.2) ≥ 1 + η - X.2 > 1 + η`!
+      · -- Subcase A: `η ≤ X.2 + γ(X.1)` -> `X.1 * cos(η - X.2) ≥ 1`, so linear bound gives `1 + X.1 sin(η - X.2) ≥ 1 + η - X.2 > 1 + η`.
         have hlin : 1 - X.1 * Real.cos (X.2 - (Real.pi / 2 + η)) ≤ ‖projExt X - projExt Q‖ := by
           set dx := (projExt Q).re - (projExt X).re with hdx_def
           set dy := (projExt Q).im - (projExt X).im with hdy_def
@@ -730,7 +712,7 @@ lemma distHalfPlaneExt_neg_angle_ge {X : ℝ × ℝ} {η : ℝ}
           rw [Real.tan_eq_sin_div_cos, div_eq_mul_inv, mul_comm, ← one_div]; nlinarith
         rw [hcos_eq] at hlin; linarith
       · rcases le_or_gt 0 θs with hθs0 | hθs_neg
-        · -- Subcase B: `0 ≤ θs = X.2 + γ(X.1) < η`: project `(Q - X)` onto `e^{i(θs + π/2)}`!
+        · -- Subcase B: `0 ≤ θs = X.2 + γ(X.1) < η`: project `(Q - X)` onto `e^{i(θs + π/2)}`.
           have hdle : Q.2 - X.2 ≤ gammaRad X.1 + gammaRad Q.1 := by rw [abs_sub_comm, abs_of_pos hdpos] at hwrap; exact hwrap
           have hQ_le : Q.2 - θs ≤ gammaRad Q.1 := by linarith
           have hdot1 : 1 ≤ Q.1 * Real.cos (Q.2 - θs) := by
@@ -779,7 +761,7 @@ lemma distHalfPlaneExt_neg_angle_ge {X : ℝ × ℝ} {η : ℝ}
           have htrig := one_add_le_one_add_sin_div_cos hα0.le hαlt
           have hF1 : 0 ≤ √(X.1 ^ 2 - 1) - gammaRad X.1 := F1_nonneg hX1
           linarith only [hQ_proj, hX_proj, hle_norm, htrig, hF1, hα_def, hθs_def, hXneg]
-        · -- Subcase C: `θs = X.2 + γ(X.1) < 0` -> `Q.2 < γ(Q.1) < π/2`, so `η < π/2`, `Q.x ≥ 1`, `X.y < 0`, `‖Q - X‖ ≥ Q.y - X.y > (1 + sin η)/cos η ≥ 1 + η`!
+        · -- Subcase C: `θs = X.2 + γ(X.1) < 0` -> `Q.2 < γ(Q.1) < π/2`, so `η < π/2`, `Q.x ≥ 1`, `X.y < 0`, `‖Q - X‖ ≥ Q.y - X.y > (1 + sin η)/cos η ≥ 1 + η`.
           have hdle : Q.2 - X.2 ≤ gammaRad X.1 + gammaRad Q.1 := by rw [abs_sub_comm, abs_of_pos hdpos] at hwrap; exact hwrap
           have hQlt : Q.2 < gammaRad Q.1 := by linarith
           have hηlt : η < Real.pi / 2 := lt_trans (lt_trans hQφ_gt hQlt) (gammaRad_lt_half_pi hQ1)
@@ -806,7 +788,7 @@ lemma distHalfPlaneExt_neg_angle_ge {X : ℝ × ℝ} {η : ℝ}
           have htrig := one_add_le_one_add_sin_div_cos hη0 hηlt
           have hXsin : X.1 * Real.sin X.2 ≤ 0 := by nlinarith only [hX1, hsinX]
           linarith only [hQy, hIm_le, htrig, hXsin]
-    · -- Wrapping: `dExt X Q = (Q.2 - X.2) + F1 X.1 + F1 Q.1 ≥ Q.2 + F1 Q.1 ≥ 1 + η`!
+    · -- Wrapping: `dExt X Q = (Q.2 - X.2) + F1 X.1 + F1 Q.1 ≥ Q.2 + F1 Q.1 ≥ 1 + η`.
       dsimp only; rw [dExt_eq_wrap (X := X) (Y := Q) (lt_of_not_ge hwrap), abs_sub_comm, abs_of_pos (by linarith)]
       have hpsi := psiPlus1_le_on_halfPlane hQ
       unfold psiPlus1 at hpsi
@@ -1035,7 +1017,7 @@ lemma distHalfPlaneExt_base_le_wrap {v : ℝ} (hv : Real.pi / 2 < v) :
     ring
   linarith [distHalfPlaneExt_le_of_mem (θ := v) (X := (1, 0)) le_rfl hQ]
 
-/-- **Lemma B.2 (`lem_B_2_M_half_pi`):** 100% unconditional exact value `M(π/2, v) = 1 + Λ̃(v)`. -/
+/-- **Lemma B.2 (`lem_B_2_M_half_pi`):** the exact value `M(π/2, v) = 1 + Λ̃(v)`. -/
 theorem lem_B_2_M_half_pi (v : ℝ) (hv0 : 0 ≤ v) (hvpi : v ≤ Real.pi) :
     Mfunc (Real.pi / 2) v = 1 + LambdaTilde v := by
   apply le_antisymm
@@ -1055,9 +1037,9 @@ theorem lem_B_2_M_half_pi (v : ℝ) (hv0 : 0 ≤ v) (hvpi : v ≤ Real.pi) :
       have hM := Mfunc_le_of_witness (u := Real.pi / 2) (v := v) (X := (1, 0)) le_rfl
       rw [dExt_self, zero_add] at hM
       linarith [distHalfPlaneExt_base_neg_half_pi_le, distHalfPlaneExt_base_le_wrap h2]
-  · -- Lower bound: `1 + LambdaTilde v ≤ Mfunc (π/2) v`!
+  · -- Lower bound: `1 + LambdaTilde v ≤ Mfunc (π/2) v`.
     rcases le_or_gt v (Real.pi / 2) with hv_le | hv_gt
-    · -- `v ∈ [0, π/2]`: ONE LINE from `Mfunc_ge_dual` with `λ = 1, μ = min 1 (2 sin v)`!
+    · -- `v ∈ [0, π/2]`: ONE LINE from `Mfunc_ge_dual` with `λ = 1, μ = min 1 (2 sin v)`.
       set mu := min 1 (2 * Real.sin v) with hmu_def
       have hsinv : 0 ≤ Real.sin v := Real.sin_nonneg_of_nonneg_of_le_pi hv0 hvpi
       have hmu0 : 0 ≤ mu := le_min zero_le_one (by linarith)
@@ -1085,7 +1067,7 @@ theorem lem_B_2_M_half_pi (v : ℝ) (hv0 : 0 ≤ v) (hvpi : v ≤ Real.pi) :
             rw [Real.sin_pi_div_six] at this; linarith
           rw [hmu_def, min_eq_left hs, one_mul]
       linarith
-    · -- `v = π/2 + η ∈ (π/2, π]`: `LambdaTilde v = 1 + η`, prove `2 + η ≤ Mfunc (π/2) (π/2 + η)`!
+    · -- `v = π/2 + η ∈ (π/2, π]`: `LambdaTilde v = 1 + η`, prove `2 + η ≤ Mfunc (π/2) (π/2 + η)`.
       set η := v - Real.pi / 2 with hη_def
       have hη0 : 0 < η := by linarith
       have hηpi : η ≤ Real.pi / 2 := by linarith
@@ -1099,7 +1081,7 @@ theorem lem_B_2_M_half_pi (v : ℝ) (hv0 : 0 ≤ v) (hvpi : v ≤ Real.pi) :
       have hX1 : 1 ≤ X.1 := hX
       rcases le_or_gt X.2 0 with hXle | hXpos
       · -- `X.2 ≤ 0`: `dExt (1, 0) X + distHalfPlaneExt (-π/2) X ≥ distHalfPlaneExt (-π/2) (1, 0) ≥ 1`,
-        -- and `distHalfPlaneExt (π/2 + η) X ≥ 1 + η`!
+        -- and `distHalfPlaneExt (π/2 + η) X ≥ 1 + η`.
         have h1 : 1 ≤ distHalfPlaneExt (-(Real.pi / 2)) (1, 0) := by
           have := distHalfPlaneExt_ge_linear (θ := -(Real.pi / 2)) (X := (1, 0)) le_rfl
           simpa [Real.cos_pi_div_two] using this
@@ -1108,7 +1090,7 @@ theorem lem_B_2_M_half_pi (v : ℝ) (hv0 : 0 ≤ v) (hvpi : v ≤ Real.pi) :
           rw [show v = Real.pi / 2 + η by linarith]
           exact distHalfPlaneExt_neg_angle_ge hX hXle hη0.le hηpi
         linarith
-      · -- `X.2 > 0`: split on `X.2 < γ(X.1)` (vertical foot `Z = (X.1 cos X.2, 0)`) vs `γ(X.1) ≤ X.2` (calibrations)!
+      · -- `X.2 > 0`: split on `X.2 < γ(X.1)` (vertical foot `Z = (X.1 cos X.2, 0)`) vs `γ(X.1) ≤ X.2` (calibrations).
         rcases lt_or_ge X.2 (gammaRad X.1) with hlt | hge
         · set s' := X.1 * Real.cos X.2 with hs'_def
           have hs'_ge1 : 1 ≤ s' := by
@@ -1135,24 +1117,6 @@ theorem lem_B_2_M_half_pi (v : ℝ) (hv0 : 0 ≤ v) (hvpi : v ≤ Real.pi) :
             exact (distHalfPlaneExt_real_axis_ge hs'_ge1 hη0.le hηpi).1
           linarith [dExt_nonneg (show InOtildeOne (1, 0) from le_rfl) hX]
         · -- `γ(X.1) ≤ X.2`: wrapping gives `dExt (1, 0) X = X.2 + F1 X.1`, `distHalfPlaneExt (-π/2) X ≥ X.2 - F1 X.1 + 1`,
-          -- `distHalfPlaneExt v X ≥ v - X.2 - F1 X.1 + 1 - π/2 = 1 + η - X.2 - F1 X.1`!
-          -- Wait: sum `dExt (1, 0) X + distHalfPlaneExt (-π/2) X + distHalfPlaneExt v X`:
-          -- `(X.2 + F1 X.1) + (X.2 - F1 X.1 + 1) + (1 + η - X.2 - F1 X.1) = 2 + η + (X.2 - F1 X.1)`!
-          -- Wait: if `X.1` is huge, `X.2 - F1 X.1` could be negative! Instead:
-          -- `distHalfPlaneExt (-π/2) X ≥ 1 + X.2 + F1 X.1`?! CHECK!
-          -- For ANY `Q ∈ H̃_{-π/2}` (`|Q.2 + π/2| < π/2`, so `Q.2 < 0 < X.2`):
-          -- Wait: `dExt X Q ≥ X.2 + F1 X.1 + 1`! Why?
-          -- Since `Q.2 < 0` and `X.2 ≥ γ(X.1)`:
-          --   - If `X.2 - Q.2 ≥ γ(X.1) + γ(Q.1)` (wrapping): `dExt X Q = X.2 - Q.2 + F1 X.1 + F1 Q.1 ≥ X.2 + F1 X.1 + 1` (since `Q ∈ H̃_{-π/2}` -> `-Q.2 + F1 Q.1 ≥ 1` by `psiPlus1_le_on_halfPlane` at `-π/2`? Wait: `psiPlus1_le_on_halfPlane` at `π/2` for `(Q.1, -Q.2)` gives `Q.2 - F1 Q.1 ≤ -π/2 + π/2 - 1 = -1`, i.e., `1 ≤ -Q.2 + F1 Q.1`!!)!
-          --   - If `X.2 - Q.2 < γ(X.1) + γ(Q.1)` (straight chord): since `Q.2 < 0 < γ(X.1) ≤ X.2`, apply `distHalfPlaneExt_neg_angle_ge` reflected to `X' = (X.1, -X.2)` (`-X.2 ≤ -γ(X.1)`) at `η = 0`!
-          --     WAIT A SECOND! At `η = 0`, `γ(s) ≤ 0` fails, so instead check directly:
-          --     `X.2 - Q.2 < γ(X.1) + γ(Q.1)` and `γ(X.1) ≤ X.2` implies `-Q.2 < γ(Q.1)` -> `Q.x = Q.1 cos Q.2 ≥ 1`!
-          --     Wait: `dExt (1, 0) X + distHalfPlaneExt v X ≥ (X.2 + F1 X.1) + (1 + η - X.2 - F1 X.1) = 1 + η`!!
-          --     WE ONLY NEED **`1 ≤ distHalfPlaneExt (-π/2) X`**!!
-          --     AND IS `1 ≤ distHalfPlaneExt (-π/2) X` TRUE FOR EVERY `X` WITH `X.2 ≥ 0`?!
-          --     YES!! BY `distHalfPlaneExt_neg_angle_ge` REFLECTED (`η = 0`, `-X.2 ≤ 0`)!!
-          --     `distHalfPlaneExt (-π/2) X = distHalfPlaneExt (π/2 + 0) (X.1, -X.2) ≥ 1 + 0 = 1`!!
-          -- OH!! ONE LINE!!
           have h1 : 1 ≤ distHalfPlaneExt (-(Real.pi / 2)) X := by
             have hneg : distHalfPlaneExt (-(Real.pi / 2)) X = distHalfPlaneExt (Real.pi / 2) (X.1, -X.2) := by
               simpa using distHalfPlaneExt_neg (Real.pi / 2) (X.1, -X.2)
