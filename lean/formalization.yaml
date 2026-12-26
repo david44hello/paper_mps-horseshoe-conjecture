@@ -9,22 +9,21 @@ project:
     horseshoe conjecture of Miranda, Paolini and Stepanov (2006) for the circle: for all R > r > 0 the horseshoe, an arc of the circle of
     radius R - r with its two tangent segments, is a minimizer, its length is 2 (pi - arccos((R - r)/R)) (R - r) + 2 (sqrt(2 R r - r^2) -
     r), and every minimizer is a rotated copy of it. Existence of a minimizer is part of the result. Corollary 1.2 is the bound pi + 2
-    for the length of a compact connected set whose convex hull contains the open unit disk. The other 27 statements are the numbered
+    for the length of a compact connected set whose convex hull contains the open unit disk. The remaining 27 results are the numbered
     results on the way. From Proposition 2.1 on, r = 1 and R > 1 where a covering set occurs. They are: the containment of minimizers in
     the closed disk of radius R (2.1), the calibrations in the exterior cover (2.2), the rigidity of covering sets of finite length
-    outside the inner disk (3.1), the splitting of a tree at an end of degree two (4.1), a lower bound for every compact connected set
+    outside the inner disk (3.1), the two inequalities for a given cut of a shortest tree (4.1), a lower bound for every compact connected set
     that contains at least two given points of the unit circle (4.2) with the numbers of the function in it (4.3), bounds for one outer
     part of a covering set (5.1 to 5.6, B.1 to B.7; in 5.1, 5.5, 5.6 and B.7 the angular reach to a half-plane is at most pi), covered
     arcs and pockets (6.1), a length strictly above that of the horseshoe for every covering set of finite length in the closed disk
     whose part outside the inner disk contains two disjoint compact connected sets that together cover the circle, if a connected part of
     the covering set in the closed inner disk joins them and has length zero in them (6.2), for every covering set of finite length in
     the closed disk and every epsilon > 0 a finite forest of outer parts and full Steiner trees that covers the circle, too, and is at
-    most epsilon longer (6.3), the order of the outer parts of a forest (6.4) and the assignment of its gaps to gaps of the trees (6.5),
-    the length of forests of chords (7.1), the surplus of a full tree with at least three ends on the unit circle (8.1), and the length
+    most epsilon longer (6.3), the order of the outer parts of a forest (6.4) and the matching of all but the last gap between disjoint arcs to non-root gaps of the terminal sets (6.5),
+    the length of forests of chords (7.1), the surplus of a planar full tree with at least three ends on the unit circle (8.1), and the length
     bound for every covering set, with the result that no minimizer enters the inner disk (8.2). No statement has a result of others as a
-    hypothesis. For Lemma 4.1, Lean proves the reversed direction (assuming degree two at a terminal under IsMinimalPlanar and constructing an
-    existential split, rather than deducing degree two from a given cut of a shortest tree); the main horseshoe proof in Lean handles the cases
-    separately with no missing argument.
+    hypothesis. For Lemma 4.1 Lean deduces degree two and one outgoing edge on each side of the given cut.
+    A second statement constructs a split from degree two under local conditions.
   authors: [Dave Goel]
   license: Apache-2.0
   responsible_maintainers: [Dave Goel]
@@ -39,8 +38,7 @@ sources:
   location: https://doi.org/10.5281/zenodo.24907225
   relationship: formalizes
   note: >-
-    Preprint, December 2026. 29 numbered results of Sections 1-8 and Appendix B are formalized (with Lemma 4.1 stated in the reversed direction,
-    while the main horseshoe proof handles the cases separately). The conjecture, the open problem and
+    Preprint, December 2026. 29 numbered results of Sections 1-8 and Appendix B are formalized in 30 statements. The conjecture, the open problem and
     the remark of Section 9 are not.
 - title: "On one-dimensional continua uniformly approximating planar sets"
   authors: [Michele Miranda Jr., Emanuele Paolini, Eugene Stepanov]
@@ -102,17 +100,14 @@ summary:
     Machine-checked proofs of the main Theorem 1.1, Corollary 1.2, and 27 supporting numbered results of the source paper. For all R > r > 0 the horseshoe is a
     shortest compact connected set such that every point of the circle of radius R is within distance r of it, its length is given exactly, and every
     shortest set is a rotated copy of it. A corollary is the bound pi + 2 for the length of a compact connected set whose
-    convex hull contains the open unit disk. No statement has a result of others as a hypothesis. For Lemma 4.1, Lean proves the reversed
-    direction (assuming degree two at a terminal to construct an existential split), while the main horseshoe proof handles the cases separately
-    with no missing argument.
+    convex hull contains the open unit disk. No step of the paper or result of the literature is assumed.
 status:
   scope: >-
-    29 numbered results of Sections 1-8 and Appendix B are stated in RegistryChallenge.lean and proved in the library (with Lemma 4.1 stated
-    in the reversed direction — taking degree two at a terminal under IsMinimalPlanar to construct an existential split rather than deducing degree
-    two from a given cut of a shortest tree — while the main horseshoe proof splits into cases separately with no missing argument).
+    The 30 statements cover 29 numbered results of Sections 1-8 and Appendix B. For Lemma 4.1,
+    one statement proves both inequalities for a prescribed cut and one constructs a split from degree two.
     Theorems 6.3 (2) and 7.1 (3) speak about a minimizer with a point in the inner disk, as in the paper.
     By Theorem 8.2 there is none, and Lean proves these two parts from that. CLAIM_MAP.tsv lists the
-    conditions of each statement.
+    main conditions of each statement.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -123,15 +118,15 @@ automation:
     tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
 fidelity:
   divergences: >-
-    Lengths are Mathlib's one-dimensional Hausdorff measure. The results on one outer part are for sets in
-    the cover [1, infinity) x R with its path metric. Lemma 4.1 is stated in the reversed direction (assuming degree two at a terminal under
-    IsMinimalPlanar and constructing an existential split, rather than deducing degree two from a given cut of a shortest tree; the main horseshoe
-    proof in Lean handles the cases separately with no missing step). Theorem 8.1 is for all planar full trees, not only for shortest trees.
+    Plane sets use Mathlib's one-dimensional Hausdorff measure. In the cover [1, infinity) x R,
+    H1Ext uses the Hausdorff construction for the path metric given by its closed formula. In Lemma 4.1 the cut terminal is numbered first.
+    In Lemma 4.1 and Theorem 8.1 tree length is defined as the sum of Euclidean edge lengths. The construction from
+    degree two uses IsMinimalPlanar. Theorem 8.1 is for every planar full tree.
     Finite-length hypotheses in Theorems 5.1, 5.5 and Lemma 5.6 exclude only automatic infinite lower bounds; Lemma 6.2 takes T contained in the
     covering set. Theorem 6.3 (1) and Theorem 7.1 (1), (2) do not
     ask for minimality. Theorem 6.5 does not ask that the trees do not cross. The Lean proof does not use
     the existence of minimizers, the arcwise connectedness of continua of finite length or the Jordan curve
-    theorem. It works with finite covers and shortest networks. AUDIT_NOTES.md lists all differences.
+    theorem. It works with finite covers and shortest networks. The notes on scope list the main differences.
 review:
   status: agent-reviewed
   reviewers: [Claude]
@@ -151,7 +146,7 @@ alignment:
     lean: MPSHorseshoe.prop_2_1_outer_disk
     module: RegistryChallenge
     status: proved
-  - source: "Lemma 2.2: the involute calibrations. R > 1. With the unique contact points in the disks, both equality cases of part (1), the exact distance to a covering disk and the bound for half-planes. The bound for the second calibration holds for every real b."
+  - source: "Lemma 2.2: the involute calibrations. R > 1. With the unique contact points in the disks, both equality cases of part (1), the exact distance to a covering disk and the bound for half-planes. The bound for the second calibration holds for every real b. The boundary distance for the first contact point is computed within the proof."
     lean: MPSHorseshoe.lem_2_2_calibrations
     module: RegistryChallenge
     status: proved
@@ -163,7 +158,11 @@ alignment:
     lean: MPSHorseshoe.lem_4_1_nonfull_split
     module: RegistryChallenge
     status: proved
-  - source: "Theorem 4.2: the lower bound with a concave potential. For every W with (A1) to (A4), at least two points of the unit circle and every compact connected set that contains them, also of infinite length."
+  - source: "Lemma 4.1: given cut of a shortest tree. For a shortest embedded tree on at least three points of the unit circle and non-decreasing W on [0, pi/2]. Number from the shared terminal. Each prescribed piece has one edge there. Both inequalities hold for the given pieces and any choices of largest gaps."
+    lean: MPSHorseshoe.lem_4_1_given_cut
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.2: the lower bound with a concave potential. For every continuous W on [0, pi/2] with W(0) = 0 and (A1) to (A4), at least two points of the unit circle and every compact connected set that contains them, also of infinite length."
     lean: MPSHorseshoe.thm_4_2_master_engine
     module: RegistryChallenge
     status: proved
@@ -187,11 +186,11 @@ alignment:
     lean: MPSHorseshoe.thm_5_4_single_attach
     module: RegistryChallenge
     status: proved
-  - source: "Theorem 5.5: several attachments. For compact connected sets of finite length in the cover [1, infinity) x R, with the length in its path metric. Delta > 0, alpha and beta in [0, pi]."
+  - source: "Theorem 5.5: several attachments. For compact connected sets of finite length in the cover [1, infinity) x R, with the length in its path metric. Delta > 0, alpha and beta in [0, pi]. The set contains (1, 0) and (1, Delta) and meets both prescribed half-planes."
     lean: MPSHorseshoe.thm_5_5_multi_attach
     module: RegistryChallenge
     status: proved
-  - source: "Lemma 5.6: the bounds with Lambda_loose. For compact connected sets of finite length in the cover [1, infinity) x R, with the length in its path metric. Delta >= 0, alpha and beta in [0, pi]. The margin eta_mid is for 0 < theta_* <= pi/2 and max(alpha, beta) in [theta_*, 2.20]."
+  - source: "Lemma 5.6: the bounds with Lambda_loose. For compact connected sets of finite length in the cover [1, infinity) x R, with the length in its path metric. Delta >= 0, alpha and beta in [0, pi]. The set contains (1, 0) and (1, Delta) and meets both prescribed half-planes. The margin eta_mid is for 0 < theta_* <= pi/2 and max(alpha, beta) in [theta_*, 2.20]."
     lean: MPSHorseshoe.lem_5_6_lambda_loose
     module: RegistryChallenge
     status: proved
@@ -207,11 +206,11 @@ alignment:
     lean: MPSHorseshoe.thm_6_3_forest_reduction
     module: RegistryChallenge
     status: proved
-  - source: "Theorem 6.4: the order of the outer parts. Every finite forest with at least two outer parts. The theorem provides the attachment hulls, the transition angles and the lifts to the cover. A largest gap is last."
+  - source: "Theorem 6.4: the order of the outer parts. Every finite forest with at least two outer parts. The theorem provides the attachment hulls, the transition angles and the lifts to the cover. A largest gap is last. The proof orders the lifted coverage intervals internally. The statement bounds scaled lift lengths from above."
     lean: MPSHorseshoe.thm_6_4_annulus_order
     module: RegistryChallenge
     status: proved
-  - source: "Theorem 6.5: gaps of the forest and gaps of the trees. Disjoint arcs, and terminal sets that meet each arc at most once and have a tree as incidence graph. That the trees do not cross is not asked."
+  - source: "Theorem 6.5: gaps of the forest and gaps of the trees. Disjoint arcs, and terminal sets that meet each arc at most once and have a tree as incidence graph. The last gap is omitted and must be a largest one for the inequality with non-decreasing W on [0, pi/2]. Neither non-crossing trees nor attachment hulls are required."
     lean: MPSHorseshoe.thm_6_5_forest_bijection
     module: RegistryChallenge
     status: proved
@@ -251,7 +250,7 @@ alignment:
     lean: MPSHorseshoe.cor_B_6_uncapped_sep
     module: RegistryChallenge
     status: proved
-  - source: "Lemma B.7: the crossing pairing is not needed. For compact connected sets of finite length in the cover [1, infinity) x R that contain (1, 0) and (1, Delta) and meet both half-planes, with the length in its path metric. Delta > 0, alpha and beta in [0, pi]. For sets of every type, not only of the crossing type. The smaller tree lies in the set and is the union of five paths of type Pairing 1 or Pairing 2. Its length is the sum of their lengths. It is also a shortest one among the compact connected subsets of the given set that contain the two points and meet both half-planes."
+  - source: "Lemma B.7: the crossing pairing is not needed. For compact connected sets of finite length in the cover [1, infinity) x R that contain (1, 0) and (1, Delta) and meet both half-planes, with the length in its path metric. Delta > 0, alpha and beta in [0, pi]. The set contains (1, 0) and (1, Delta) and meets both prescribed half-planes. For sets of every type, not only of the crossing type. The smaller tree lies in the set and is the union of five paths of type Pairing 1 or Pairing 2. Its length is the sum of their lengths. It is also a shortest one among the compact connected subsets of the given set that contain the two points and meet both half-planes."
     lean: MPSHorseshoe.lem_B_7_pairing3
     module: RegistryChallenge
     status: proved

@@ -6,10 +6,14 @@ This guide explains what the Lean files prove about *The Miranda–Paolini–Ste
 
 1. All definitions that the statements use are in one file, `MPSHorseshoe/Defs.lean`.
 2. The 29 numbered results are stated in `MPSHorseshoe/Paper/Statements.lean`, each with a one-line proof that names the theorem behind it.
-3. `RegistryChallenge.lean` repeats the definitions and the 29 statements with open proofs. The library proves them under the same names. To trust the results, read this one file. Lean checks the rest.
-4. No theorem has a result of others as a hypothesis, and there is no custom axiom. For Lemma 4.1, Lean proves the reversed direction (assuming degree two at a terminal under `IsMinimalPlanar` and constructing an existential split, rather than deducing degree two from a given cut of a shortest tree); the main horseshoe proof handles the cases separately with no missing step.
+3. `RegistryChallenge.lean` repeats the definitions and the 30 statements with open proofs. The library proves them under the same names. To trust the results, read this one file. Lean checks the rest.
+4. The 30 statements cover 29 numbered results. The proofs use no custom axioms and assume no result of the literature or step of the paper.
+
+For Lemma 4.1, read `lem_4_1_given_cut` first. The two lists of terminals start at the cut and use the angles of the original list. The Boolean label records which piece contains each other vertex. In `Rows/CutDegree.lean`, a comparison with a network having one extra junction forces the incident directions to meet at angles of at least 120 degrees. All point strictly into the disk, so there are at most two. In `Rows/GivenCut.lean`, each piece needs an edge at the cut to reach its other terminals. The two branches cannot alternate around the circle, since the corresponding paths would cross. This gives the gap inequality for the supplied lists. The edge lengths add, giving the second inequality. The separate construction in `lem_4_1_nonfull_split` starts from degree two.
 
 The main theorem is `thm_1_1_main`. For all $R > r > 0$ it says three things: the horseshoe is a maximal distance minimizer (`IsMDM`), its length is `horseshoeLen R r`, and every minimizer is a rotated copy of it.
+
+In Lemma 2.2 Lean proves the boundary distance inside the proof and gives disk membership in the compared statement. In Theorem 6.4 the proof orders the lifted coverage intervals. The compared statement gives ordered attachment hulls, coverage, transition points and an upper bound on scaled lift length.
 
 ## The definitions to read first
 
@@ -21,7 +25,7 @@ The main theorem is `thm_1_1_main`. For all $R > r > 0$ it says three things: th
 | `horseshoeSet R r`, `horseshoeLen R r` | the arc of $\partial B_{R-r}(0)$ with its two tangent segments, and the printed length |
 | `rotSet φ S` | the set $S$ turned by the angle $\varphi$ |
 | `dExt`, `H1Ext` | the path metric of the cover $[1, \infty) \times \mathbb{R}$ and its Hausdorff measure |
-| `IsPathExt`, `IsTwoBranchTree` | a path in the cover, and a union of five paths of the type `{a, b} \| {c, d}` whose length is the sum of the five lengths |
+| `IsPathExt`, `IsTwoBranchTree` | a path in the cover, and a union of five paths pairing `a` with `b` and `c` with `d`, of length equal to the sum of the five lengths |
 | `CircleTerminals`, `CircleSteinerTree` | points of the unit circle in cyclic order, and a straight-line tree in the closed unit disk that contains them |
 | `IsFull`, `IsPlanar`, `IsMinimalPlanar` | local conditions on such a tree: every end has degree one and every inner node has three edges at $120^\circ$; no crossing; and the version with ends of degree one or two |
 | `FiniteForest R` | finitely many disjoint outer parts that cover the circle together, joined by full trees in the inner disk, with a tree as incidence graph |
@@ -35,7 +39,8 @@ The main theorem is `thm_1_1_main`. For all $R > r > 0$ it says three things: th
 | Proposition 2.1 | `prop_2_1_outer_disk` | `Rows/Main`, `Proofs/Lane2/OuterDiskAndPockets` |
 | Lemma 2.2 | `lem_2_2_calibrations` | `Rows/Calibrations`, `Proofs/Calibrations` |
 | Theorem 3.1 | `thm_3_1_exterior_rigidity` | `Rows/Main`, `Cover/Rigidity`, `Forest/LowerBound` |
-| Lemma 4.1 | `lem_4_1_nonfull_split` | `Rows/Splitting` |
+| Lemma 4.1, prescribed split | `lem_4_1_given_cut` | `Rows/CutDegree`, `Rows/GivenCut` |
+| Lemma 4.1, construction | `lem_4_1_nonfull_split` | `Rows/Splitting` |
 | Theorem 4.2 | `thm_4_2_master_engine` | `Rows/Master`, `Proofs/Lane2/MasterSteinerEngine` |
 | Theorem 4.3 | `thm_4_3_Fmaster_admissible` | `Rows/Bridge`, `Proofs/Lane2/FmasterAdmissible` |
 | Theorem 5.1 | `thm_5_1_end_reduction` | `Rows/Components`, `Cover/Bounds` |
@@ -73,7 +78,7 @@ The calibrations, the bounds for one outer part, the function $F_{\mathrm{master
 | A set that misses a ray has a copy in the cover, with its length in the path metric. There the bounds of Section 5 hold for sets. | `Cover/` |
 | Between disjoint outer parts there is a shortest network of straight edges with free nodes. It has no crossing, its free nodes have three edges at $120^\circ$, and it falls apart into full Steiner trees. | `Network/` |
 | So for every compact connected covering set of finite length in $\overline{B_R(0)}$ and every $\varepsilon > 0$ there is a finite forest that covers the circle, too, and is at most $\varepsilon$ longer. | `Forest/Split`, `Forest/Build` |
-| The outer parts of a forest have a cyclic order. Hall's marriage theorem assigns to each gap a gap of a tree. | `Forest/Cyclic`, `Forest/Order`, `Forest/Gaps` |
+| The outer parts of a forest have a cyclic order. Hall's marriage theorem matches all but the last gap to the non-root gaps of the terminal sets. | `Forest/Cyclic`, `Forest/Order`, `Forest/Gaps` |
 | Every finite forest has length at least $L_H(R)$. | `Forest/LowerBound` |
 | Every compact connected covering set has length at least $L_H(R)$. If a shortest set entered the inner disk, taking out a small disk and joining the rest by short chords would make it shorter. | `Forest/Unique` |
 | By Theorem 3.1 a shortest set is then a rotated horseshoe. | `Cover/Rigidity`, `Rows/Main` |

@@ -13,7 +13,17 @@ We prove the Miranda–Paolini–Stepanov (2006) horseshoe conjecture. For every
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_mps-horseshoe-conjecture/tree/v4/lean. 29 numbered theorems, propositions, lemmas and corollaries of Sections 1–8 and Appendix B — including the main Theorem 1.1 for all R > r > 0 and Corollary 1.2 — are formalized from Mathlib using only Lean's three standard axioms, with no result of the literature assumed, and are checked with lake comparator using nanoda 0.4.32 (Palomar entry: https://palomar-registry.org/entry?id=PALOMAR-2026-12-08-000028&version=2). Scope note on Lemma 4.1: Lean proves the reversed direction (assuming degree two at a terminal under the local conditions `IsMinimalPlanar` and constructing an existential split), rather than deducing degree two from a given cut of a shortest tree; the main horseshoe proof in Lean handles the cases separately and has no missing step. Finite-length hypotheses in Theorems 5.1, 5.5 and Lemma 5.6 eliminate only automatic infinite lower bounds; Lemma 6.2 takes the interior bridge T contained in the covering set. The Lean files of versions 2 and 3 passed nine statements as inputs to 13 of the 29 theorems, among them Theorem 1.1, and two of the nine were false as written. This concerned the Lean files, not the proof in the paper. Not formalized: Section 9.
+Lean 4 source: https://github.com/david44hello/paper_mps-horseshoe-conjecture/tree/main/lean
+
+The 30 statements checked with lake comparator using nanoda 0.4.32 cover all 29 numbered results of Sections 1–8 and Appendix B, including Theorem 1.1 for all R > r > 0 and Corollary 1.2. The proofs use only Lean's three standard axioms, with no external results or steps of the paper assumed. Section 9 is not formalized.
+
+Lemma 4.1 has two statements. For a given cut of a shortest tree at a terminal, Lean proves that the terminal has degree two, with one edge in each piece, and proves both inequalities for those pieces. The second formulation constructs a split at a terminal of degree two under local conditions. The [v4 tag](https://github.com/david44hello/paper_mps-horseshoe-conjecture/tree/v4/lean) and [Palomar version 2](https://palomar-registry.org/entry?id=PALOMAR-2026-12-08-000028&version=2) contain 29 statements and only the construction for Lemma 4.1. The main horseshoe proof handles the cases separately.
+
+In Lemma 2.2 Lean proves the boundary distance inside the proof and gives disk membership in the compared statement. In Theorem 6.4 the proof orders the lifted coverage intervals. The compared statement gives ordered attachment hulls, coverage, transition points and an upper bound on scaled lift length.
+
+The finite-length hypotheses in Theorems 5.1, 5.5 and Lemma 5.6 exclude only automatic infinite lower bounds. In Lemma 6.2 the covering set contains the interior bridge. See the [Lean guide](lean/README.md) for the precise conditions.
+
+The Lean files of versions 2 and 3 passed nine statements as inputs to 13 of the 29 theorems, among them Theorem 1.1, and two of the nine were false as written. This affected the Lean files. The proof in the paper was unchanged.
 
 ## Contents
 

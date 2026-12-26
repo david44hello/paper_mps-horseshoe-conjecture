@@ -18,6 +18,8 @@ public import MPSHorseshoe
 #print axioms MPSHorseshoe.thm_3_1_exterior_rigidity
 #check @MPSHorseshoe.lem_4_1_nonfull_split
 #print axioms MPSHorseshoe.lem_4_1_nonfull_split
+#check @MPSHorseshoe.lem_4_1_given_cut
+#print axioms MPSHorseshoe.lem_4_1_given_cut
 #check @MPSHorseshoe.thm_4_2_master_engine
 #print axioms MPSHorseshoe.thm_4_2_master_engine
 #check @MPSHorseshoe.thm_4_3_Fmaster_admissible

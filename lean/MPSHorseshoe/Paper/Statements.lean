@@ -10,6 +10,7 @@ import MPSHorseshoe.Rows.Bridge
 import MPSHorseshoe.Rows.Calibrations
 import MPSHorseshoe.Rows.Components
 import MPSHorseshoe.Rows.Dual
+import MPSHorseshoe.Rows.GivenCut
 import MPSHorseshoe.Rows.Main
 import MPSHorseshoe.Rows.Master
 import MPSHorseshoe.Rows.Reduction
@@ -120,6 +121,35 @@ theorem lem_4_1_nonfull_split
       ∀ (iMax₁ : Fin k₁) (iMax₂ : Fin k₂), IsMaxGapIdx S₁ iMax₁ → IsMaxGapIdx S₂ iMax₂ →
         gapSumOmit W S iMax ≤ gapSumOmit W S₁ iMax₁ + gapSumOmit W S₂ iMax₂ :=
   Rows.lem_4_1_nonfull_split W hW_mono hk3 S T hT p hp iMax hiMax
+
+open Classical in
+/-- **Lemma 4.1, given cut.** Number the terminals from the shared terminal, with the same
+angles in both pieces. An edge away from the cut has both ends on the same side. For a
+shortest embedded tree and non-decreasing potential, the cut has degree two, and the
+gap and length inequalities hold for these very pieces. -/
+theorem lem_4_1_given_cut
+    (W : ℝ → ℝ) (hW : MonotoneOn W (Set.Icc 0 (Real.pi / 2)))
+    {k k₁ k₂ : ℕ} (hk : 3 ≤ k) (S : CircleTerminals k) (T : CircleSteinerTree S)
+    (hP : T.IsPlanar) (hne : ∀ x y, T.graph.Adj x y → T.pos x ≠ T.pos y)
+    (hshort : ∀ (V : Type) [Fintype V] (E : Finset (Sym2 V)) (z : V → ℂ),
+      (SimpleGraph.fromEdgeSet (E : Set (Sym2 V))).Connected →
+      (∀ i, unitPt (S.angle i) ∈ Set.range z) →
+      T.length ≤ ∑ e ∈ E, Sym2.lift ⟨fun x y => dist (z x) (z y), fun _ _ => dist_comm _ _⟩ e)
+    (side : Fin (k + T.nSteiner) → Bool)
+    (cut : ∀ x y, T.graph.Adj x y → x.val ≠ 0 → y.val ≠ 0 → side x = side y)
+    (A : CircleTerminals k₁) (B : CircleTerminals k₂) (a : Fin k₁ ↪o Fin k) (b : Fin k₂ ↪o Fin k)
+    (ha : ∀ i, A.angle i = S.angle (a i)) (hb : ∀ j, B.angle j = S.angle (b j))
+    (sa : ∀ i : Fin k, i ∈ Set.range a ↔ i.val = 0 ∨ side ⟨i.val, Nat.lt_add_right _ i.isLt⟩ = false)
+    (sb : ∀ i : Fin k, i ∈ Set.range b ↔ i.val = 0 ∨ side ⟨i.val, Nat.lt_add_right _ i.isLt⟩ = true)
+    (m : Fin k) (ma : Fin k₁) (mb : Fin k₂)
+    (hm : IsMaxGapIdx S m) (hma : IsMaxGapIdx A ma) (hmb : IsMaxGapIdx B mb) :
+    let len := fun c : Bool => (1 / 2 : ℝ) * ∑ x, ∑ y,
+      if T.graph.Adj x y ∧ (if x.val = 0 then side y else side x) = c then dist (T.pos x) (T.pos y) else 0
+    T.deg ⟨0, Nat.lt_add_right T.nSteiner (Nat.lt_of_lt_of_le Nat.zero_lt_two S.hk)⟩ = 2 ∧
+    (∀ c, ∃! y, T.graph.Adj ⟨0, Nat.lt_add_right T.nSteiner (Nat.lt_of_lt_of_le Nat.zero_lt_two S.hk)⟩ y ∧ side y = c) ∧
+    gapSumOmit W S m ≤ gapSumOmit W A ma + gapSumOmit W B mb ∧
+    (len false - gapSumOmit W A ma) + (len true - gapSumOmit W B mb) ≤ T.length - gapSumOmit W S m :=
+  Rows.lem_4_1_given_cut W hW hk S T hP hne hshort side cut A B a b ha hb sa sb m ma mb hm hma hmb
 
 /-- **Theorem 4.2 (Concave-potential lower bound for circle-inscribed Steiner trees):**
 For every `W` with (A1)–(A4), every `k ≥ 2` points of `S¹` and every compact connected set `T` that

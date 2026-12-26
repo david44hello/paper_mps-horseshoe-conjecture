@@ -9,6 +9,7 @@
     "MPSHorseshoe.lem_2_2_calibrations",
     "MPSHorseshoe.thm_3_1_exterior_rigidity",
     "MPSHorseshoe.lem_4_1_nonfull_split",
+    "MPSHorseshoe.lem_4_1_given_cut",
     "MPSHorseshoe.thm_4_2_master_engine",
     "MPSHorseshoe.thm_4_3_Fmaster_admissible",
     "MPSHorseshoe.lem_B_1_M_dual",
