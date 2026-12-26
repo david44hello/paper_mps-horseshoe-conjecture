@@ -1,9 +1,9 @@
 # The Miranda–Paolini–Stepanov (2006) Horseshoe Conjecture Is True
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v4` (2026-12-23)  
+**Version:** `v5` (2026-12-26)  
 **Permanent record:** https://mathpreprints.org/HBXKE.RROLB  
-**Preprint (Zenodo, v4):** https://doi.org/10.5281/zenodo.25565877  
+**Preprint (Zenodo, v5):** https://doi.org/10.5281/zenodo.25663216  
 **All versions (Zenodo):** https://doi.org/10.5281/zenodo.24907225  
 **Hexagon Math:** https://hexagonmath.org/2612.00770
 
@@ -25,10 +25,14 @@ The finite-length hypotheses in Theorems 5.1, 5.5 and Lemma 5.6 exclude only aut
 
 The Lean files of versions 2 and 3 passed nine statements as inputs to 13 of the 29 theorems, among them Theorem 1.1, and two of the nine were false as written. This affected the Lean files. The proof in the paper was unchanged.
 
+Theorem numbers as in version 5 of the paper.
+
+Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_mps-horseshoe-conjecture/
+
 ## Contents
 
-- `paper/Goel_MPS_Horseshoe_Conjecture_v4.pdf`: the paper (v4, 37 pages).
-- `paper/Goel_MPS_Horseshoe_Conjecture_v4.tex`: its LaTeX source.
+- `paper/Goel_MPS_Horseshoe_Conjecture_v5.pdf`: the paper (v5, 37 pages).
+- `paper/Goel_MPS_Horseshoe_Conjecture_v5.tex`: its LaTeX source.
 - `lean/`: the Lean 4 formalization.
 - `SHA256SUMS`: checksums of the files.
 
@@ -37,7 +41,7 @@ Earlier versions remain available at their tags.
 ## License
 
 - The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now, Apache License, Version 2.0.
+- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now. Apache License, Version 2.0.
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs
