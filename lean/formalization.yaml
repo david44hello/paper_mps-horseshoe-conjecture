@@ -21,8 +21,10 @@ project:
     the closed disk and every epsilon > 0 a finite forest of outer parts and full Steiner trees that covers the circle, too, and is at
     most epsilon longer (6.3), the order of the outer parts of a forest (6.4) and the assignment of its gaps to gaps of the trees (6.5),
     the length of forests of chords (7.1), the surplus of a full tree with at least three ends on the unit circle (8.1), and the length
-    bound for every covering set, with the result that no minimizer enters the inner disk (8.2). No statement has a result of others or a
-    step of the paper as a hypothesis.
+    bound for every covering set, with the result that no minimizer enters the inner disk (8.2). No statement has a result of others as a
+    hypothesis. For Lemma 4.1, Lean proves the reversed direction (assuming degree two at a terminal under IsMinimalPlanar and constructing an
+    existential split, rather than deducing degree two from a given cut of a shortest tree); the main horseshoe proof in Lean handles the cases
+    separately with no missing argument.
   authors: [Dave Goel]
   license: Apache-2.0
   responsible_maintainers: [Dave Goel]
@@ -37,7 +39,8 @@ sources:
   location: https://doi.org/10.5281/zenodo.24907225
   relationship: formalizes
   note: >-
-    Preprint, December 2026. All 29 numbered results are formalized. The conjecture, the open problem and
+    Preprint, December 2026. 29 numbered results of Sections 1-8 and Appendix B are formalized (with Lemma 4.1 stated in the reversed direction,
+    while the main horseshoe proof handles the cases separately). The conjecture, the open problem and
     the remark of Section 9 are not.
 - title: "On one-dimensional continua uniformly approximating planar sets"
   authors: [Michele Miranda Jr., Emanuele Paolini, Eugene Stepanov]
@@ -96,13 +99,17 @@ summary:
   title: >-
     The Miranda-Paolini-Stepanov horseshoe conjecture for the circle
   abstract: >-
-    Machine-checked proofs of all 29 numbered results of the source paper. For all R > r > 0 the horseshoe is a
+    Machine-checked proofs of the main Theorem 1.1, Corollary 1.2, and 27 supporting numbered results of the source paper. For all R > r > 0 the horseshoe is a
     shortest compact connected set such that every point of the circle of radius R is within distance r of it, its length is given exactly, and every
     shortest set is a rotated copy of it. A corollary is the bound pi + 2 for the length of a compact connected set whose
-    convex hull contains the open unit disk. No statement has a result of others or a step of the paper as a hypothesis.
+    convex hull contains the open unit disk. No statement has a result of others as a hypothesis. For Lemma 4.1, Lean proves the reversed
+    direction (assuming degree two at a terminal to construct an existential split), while the main horseshoe proof handles the cases separately
+    with no missing argument.
 status:
   scope: >-
-    All 29 numbered results of the paper are stated in RegistryChallenge.lean and proved in the library.
+    29 numbered results of Sections 1-8 and Appendix B are stated in RegistryChallenge.lean and proved in the library (with Lemma 4.1 stated
+    in the reversed direction — taking degree two at a terminal under IsMinimalPlanar to construct an existential split rather than deducing degree
+    two from a given cut of a shortest tree — while the main horseshoe proof splits into cases separately with no missing argument).
     Theorems 6.3 (2) and 7.1 (3) speak about a minimizer with a point in the inner disk, as in the paper.
     By Theorem 8.2 there is none, and Lean proves these two parts from that. CLAIM_MAP.tsv lists the
     conditions of each statement.
@@ -117,8 +124,11 @@ automation:
 fidelity:
   divergences: >-
     Lengths are Mathlib's one-dimensional Hausdorff measure. The results on one outer part are for sets in
-    the cover [1, infinity) x R with its path metric. Lemma 4.1 and Theorem 8.1 are for all trees with the
-    stated local conditions, not only for shortest trees. Theorem 6.3 (1) and Theorem 7.1 (1), (2) do not
+    the cover [1, infinity) x R with its path metric. Lemma 4.1 is stated in the reversed direction (assuming degree two at a terminal under
+    IsMinimalPlanar and constructing an existential split, rather than deducing degree two from a given cut of a shortest tree; the main horseshoe
+    proof in Lean handles the cases separately with no missing step). Theorem 8.1 is for all planar full trees, not only for shortest trees.
+    Finite-length hypotheses in Theorems 5.1, 5.5 and Lemma 5.6 exclude only automatic infinite lower bounds; Lemma 6.2 takes T contained in the
+    covering set. Theorem 6.3 (1) and Theorem 7.1 (1), (2) do not
     ask for minimality. Theorem 6.5 does not ask that the trees do not cross. The Lean proof does not use
     the existence of minimizers, the arcwise connectedness of continua of finite length or the Jordan curve
     theorem. It works with finite covers and shortest networks. AUDIT_NOTES.md lists all differences.

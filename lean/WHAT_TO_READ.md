@@ -7,7 +7,7 @@ This guide explains what the Lean files prove about *The Miranda–Paolini–Ste
 1. All definitions that the statements use are in one file, `MPSHorseshoe/Defs.lean`.
 2. The 29 numbered results are stated in `MPSHorseshoe/Paper/Statements.lean`, each with a one-line proof that names the theorem behind it.
 3. `RegistryChallenge.lean` repeats the definitions and the 29 statements with open proofs. The library proves them under the same names. To trust the results, read this one file. Lean checks the rest.
-4. No theorem has a result of others or a step of the paper as a hypothesis, and there is no custom axiom.
+4. No theorem has a result of others as a hypothesis, and there is no custom axiom. For Lemma 4.1, Lean proves the reversed direction (assuming degree two at a terminal under `IsMinimalPlanar` and constructing an existential split, rather than deducing degree two from a given cut of a shortest tree); the main horseshoe proof handles the cases separately with no missing step.
 
 The main theorem is `thm_1_1_main`. For all $R > r > 0$ it says three things: the horseshoe is a maximal distance minimizer (`IsMDM`), its length is `horseshoeLen R r`, and every minimizer is a rotated copy of it.
 
