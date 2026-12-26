@@ -65,22 +65,22 @@ In Lemma 2.2 Lean proves the boundary distance inside the proof and gives disk m
 | Corollary B.6 | `cor_B_6_uncapped_sep` | `Proofs/MiddleSingle` |
 | Lemma B.7 | `lem_B_7_pairing3` | `Rows/Components`, `Cover/Pairing`, `Cover/Paths` |
 
-`CLAIM_MAP.tsv` lists every result with its conditions.
+`CLAIM_MAP.tsv` lists the numbered results and summarizes their hypotheses.
 
 ## How the proof is organized
 
-The calibrations, the bounds for one outer part, the function $F_{\mathrm{master}}$ and the surplus of Theorem 8.1 follow the paper (`Proofs/`). For plane topology and for sets of finite length the Lean proof goes its own way. It does not use that a continuum of finite length is arcwise connected, nor the Jordan curve theorem, nor the coarea formula, nor the existence of minimizers or of Steiner minimal trees.
+The calibrations, the bounds for one outer part, the function $F_{\mathrm{master}}$ and the surplus of Theorem 8.1 follow the paper (`Proofs/`). For plane topology and for sets of finite length the Lean proof goes its own way. It avoids the arcwise connectedness theorem for continua of finite length, the Jordan curve theorem and the coarea formula. It assumes no existence theorem for minimizers or Steiner minimal trees. For two or more nonempty compact terminal sets it proves that a shortest network exists and chooses one with the fewest free nodes.
 
 | Step | Files |
 | --- | --- |
 | A compact connected set of finite length is covered by finitely many small pieces. The graph of the pieces that touch is connected, and paths in it give lower bounds for the length. | `Planar/Covers`, `Planar/Nerve`, `Planar/Pieces`, `Planar/Slices` |
 | Two paths in a strip that cross in order have a common point. | `Planar/Crossing`, `Planar/NervePaths` |
-| A set that misses a ray has a copy in the cover, with its length in the path metric. There the bounds of Section 5 hold for sets. | `Cover/` |
+| For $R > 1$, a compact connected set of finite length in the closed annulus of radii $R-1$ and $R$ that misses a ray from the origin has a compact connected lift. Its length in the path metric is at most the original length divided by $(R-1)$. There the bounds of Section 5 hold for sets. | `Cover/` |
 | Between disjoint outer parts there is a shortest network of straight edges with free nodes. It has no crossing, its free nodes have three edges at $120^\circ$, and it falls apart into full Steiner trees. | `Network/` |
 | So for every compact connected covering set of finite length in $\overline{B_R(0)}$ and every $\varepsilon > 0$ there is a finite forest that covers the circle, too, and is at most $\varepsilon$ longer. | `Forest/Split`, `Forest/Build` |
 | The outer parts of a forest have a cyclic order. Hall's marriage theorem matches all but the last gap to the non-root gaps of the terminal sets. | `Forest/Cyclic`, `Forest/Order`, `Forest/Gaps` |
 | Every finite forest has length at least $L_H(R)$. | `Forest/LowerBound` |
-| Every compact connected covering set has length at least $L_H(R)$. If a shortest set entered the inner disk, taking out a small disk and joining the rest by short chords would make it shorter. | `Forest/Unique` |
+| Every compact connected covering set has length at least $L_H(R)$. If a shortest set entered the inner disk, removing a small disk, pushing the remaining components radially outward and joining selected components by short chords would give a shorter covering set. | `Forest/Unique` |
 | By Theorem 3.1 a shortest set is then a rotated horseshoe. | `Cover/Rigidity`, `Rows/Main` |
 
 ## Not here
